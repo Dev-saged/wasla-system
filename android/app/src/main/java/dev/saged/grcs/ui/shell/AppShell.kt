@@ -102,7 +102,7 @@ private enum class Tab(val label: String, val icon: ImageVector) {
 private fun tabsFor(role: String) = when (role) {
     "admin" -> listOf(Tab.Home, Tab.Camps, Tab.Chat, Tab.Accounts, Tab.Settings)
     "delegate" -> listOf(Tab.Home, Tab.People, Tab.Chat, Tab.Export, Tab.Settings)
-    "dataentry" -> listOf(Tab.Home, Tab.People, Tab.Settings)
+    "dataentry" -> listOf(Tab.Home, Tab.People, Tab.Chat, Tab.Settings)
     else -> listOf(Tab.Home, Tab.Chat, Tab.Settings)
 }
 

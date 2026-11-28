@@ -116,3 +116,4 @@ R18: ui/components/UpdateBar.kt = UpdatePrompt؛ data/ExportFiles.kt = قائم�
 R19: CampsScreen يعرض «آخر تعديل بيانات» وتنبيه المخيمات الراكدة (>3 أيام) وعدّاد «بانتظار الرفع» لكل مخيم.
 R20: Kit.HeaderBtn وزر إغلاق الورقة السفلية: منطقة لمس 44dp (المظهر 38).
 R20: ui/theme/Buzz.kt اهتزاز ok/err (People.save, إرسال الرسائل، ExportService)؛ AppShell imePadding + إخفاء NavBar أثناء الكتابة؛ Risk/Quality قابلان للضغط.
+R21: dataentry يملك تبويب الرسائل (AppShell.tabsFor, GlobalSearch, MessagesScreen؛ الويب NAV_SETS وشارة غير المقروء)؛ قواعد Firestore (isStaff) تسمح أصلاً.

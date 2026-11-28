@@ -88,7 +88,7 @@ fun MessagesScreen(auth: AuthState, data: DataRepo, start: String? = null, onExi
           AppHeader("الرسائل", "", conn = null, mark = dev.saged.grcs.ui.icons.Fa.Comments, search = auth.user.role != "beneficiary")
           Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val none = "لا توجد رسائل بعد"
-            if (auth.user.role == "delegate" && camps.size == 1) {
+            if (auth.user.role in listOf("delegate", "dataentry") && camps.size == 1) {
                 val sm = sums[camps[0].first]
                 ThreadRow("المركز الرئيسي (الإدارة العامة)", sm?.last ?: none, Fa.BuildingColumns, sm?.unread ?: 0) { thread = camps[0].first }
                 ThreadRow("رسائل المستفيدين", sm?.lastBen ?: none, Fa.Users, sm?.benUnread ?: 0) { thread = "bl:${camps[0].first}" }
@@ -115,7 +115,7 @@ fun MessagesScreen(auth: AuthState, data: DataRepo, start: String? = null, onExi
                 }
                 if (res.isNotEmpty()) Text(res, color = p.mute, fontSize = 12.sp)
             }
-            if (!(auth.user.role == "delegate" && camps.size == 1)) camps.forEach { (id, n) -> val sm = sums[id]; val benOnly = sm != null && sm.unread == 0 && sm.benUnread > 0; ThreadRow(n, if (benOnly) "${sm!!.benUnread} رسالة جديدة من المستفيدين" else sm?.last ?: none, Fa.Tent, (sm?.unread ?: 0) + (sm?.benUnread ?: 0)) { thread = if (benOnly) "bl:$id" else id } }
+            if (!(auth.user.role in listOf("delegate", "dataentry") && camps.size == 1)) camps.forEach { (id, n) -> val sm = sums[id]; val benOnly = sm != null && sm.unread == 0 && sm.benUnread > 0; ThreadRow(n, if (benOnly) "${sm!!.benUnread} رسالة جديدة من المستفيدين" else sm?.last ?: none, Fa.Tent, (sm?.unread ?: 0) + (sm?.benUnread ?: 0)) { thread = if (benOnly) "bl:$id" else id } }
           }
         } else if (t.startsWith("bl:")) BenList(auth, repo, t.removePrefix("bl:"), camps.firstOrNull { it.first == t.removePrefix("bl:") }?.second.orEmpty(), { back() }) { tid -> thread = "bt:${t.removePrefix("bl:")}:$tid" }
         else Chat(auth, t, if (t == "global") "رسائل عامة" else if (ben) "الإدارة" else if (t.startsWith("bt:")) "محادثة مستفيد" else camps.firstOrNull { it.first == t }?.second ?: t, onBenList = if (!ben && t != "global" && !t.startsWith("bt:")) ({ thread = "bl:$t" }) else null) { if (!ben) { if (t.startsWith("bt:")) thread = "bl:" + t.removePrefix("bt:").substringBefore(":") else back() } else back() }

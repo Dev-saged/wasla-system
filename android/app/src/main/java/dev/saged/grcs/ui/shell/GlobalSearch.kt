@@ -92,7 +92,7 @@ fun GlobalSearch(auth: AuthState, data: DataRepo, onClose: () -> Unit, goTab: (S
                 add(act("منشئ الاستعلامات", Fa.Filter) { ShellState.moreRoute = "query"; goTab("Settings") })
                 add(act("أوزان مؤشر الهشاشة", Fa.Sliders) { ShellState.moreRoute = "vuln"; goTab("Settings") })
             }
-            if (role != "dataentry") add(act("الرسائل", Fa.Comments) { goTab("Chat") })
+            add(act("الرسائل", Fa.Comments) { goTab("Chat") })
             add(act("تشخيص المزامنة", Fa.Rotate) { ShellState.moreRoute = "diag"; goTab("Settings") })
             add(GsAction("تبديل الصوت عند النقر", Fa.VolumeHigh) { UiPrefs.updateClick(!UiPrefs.click); onClose() })
             add(GsAction("تبديل الاهتزاز", Fa.MobileScreen) { UiPrefs.updateHaptic(!UiPrefs.haptic); onClose() })
