@@ -1726,7 +1726,7 @@ circle.ea-acc{fill:var(--teal);stroke:none}
 </div>
 <script type="module">
 /* ===================== إعدادات عامة ===================== */
-const APP_VERSION = '5.8.2';
+const APP_VERSION = '5.9.0';
 const DB_NAME = 'grcs_db';
 const DB_VERSION = 8;
 const STORES = ['persons','families','camps','users','messages','changelog','syncQueue','savedExports'];
@@ -3810,6 +3810,7 @@ const NAV_SETS = {
   dataentry: [
     {screen:'screen-dash', icon:'fa-house', label:'الرئيسية'},
     {screen:'screen-persons', icon:'fa-users', label:'الأفراد'},
+    {screen:'screen-messages-list', icon:'fa-comments', label:'الرسائل'},
     {screen:'screen-settings', icon:'fa-gear', label:'الإعدادات'}
   ]
 };
@@ -9980,7 +9981,7 @@ function threadListItemHtml(tid, name, last, icon, unread, benOnly){
 async function refreshMessagesList(){
   if(!guardRole(['admin','delegate'])) return;
   const body = document.getElementById('messages-list-body');
-  if(State.user.role === 'delegate'){
+  if(['delegate','dataentry'].includes(State.user.role)){
     const campId = State.user.campId;
     if(State.online && !(Pulse.active !== false && await pullChangedMessages())){ await Promise.all([pullThreadMessages(campId), pullThreadMessages('global'), pullBenMessagesForCamp(campId)]); }
     const own = await dbIndexAll('messages','threadId', campId);
@@ -10301,7 +10302,7 @@ async function updateMessagesBadge(){
       Object.keys(benByThread).forEach(tid=>{
         total += benByThread[tid].filter(m=>m.senderId!==State.user.id && m.timestamp>getLastRead(tid)).length;
       });
-    } else if(State.user.role === 'delegate'){
+    } else if(['delegate','dataentry'].includes(State.user.role)){
       const campId = State.user.campId;
       // قراءة واحدة لكل الرسائل (أسرع بكثير من استعلامات منفصلة)
       const allMsgsD = await dbGetAll('messages');
@@ -12327,7 +12328,7 @@ function gsActions(){
     {l:'سجل نقل الأسر', ic:'fa-right-left', ok: r === 'admin', go:()=>openTransferLog()},
     {l:'منشئ الاستعلامات', ic:'fa-filter', ok: r === 'admin', go:()=>nav('screen-query')},
     {l:'أوزان مؤشر الهشاشة', ic:'fa-sliders', ok: r === 'admin', go: openVulnWeightsEditor},
-    {l:'الرسائل', ic:'fa-comments', ok: r !== 'dataentry', go:()=>nav('screen-messages-list')},
+    {l:'الرسائل', ic:'fa-comments', ok: true, go:()=>nav('screen-messages-list')},
     {l:'تشخيص المزامنة', ic:'fa-rotate', ok: staff, go: openSyncDiag},
     {l:'تبديل الصوت عند النقر', ic:'fa-volume-high', ok: true, go:()=>{ FX.set('sound', !FX.prefs().sound); toast(FX.prefs().sound ? 'صوت النقر مفعّل' : 'صوت النقر متوقف', 'ok'); FX.pulse('ok'); }},
     {l:'تبديل الاهتزاز', ic:'fa-mobile-screen', ok: true, go:()=>{ FX.set('haptic', !FX.prefs().haptic); toast(FX.prefs().haptic ? 'الاهتزاز مفعّل' : 'الاهتزاز متوقف', 'ok'); FX.pulse('ok'); }},
