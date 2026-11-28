@@ -98,7 +98,7 @@ private fun insight(data: DataRepo, token: String, camps: List<CampSummary>, uid
 
 /** الرئيسية بتصميم الويب: ترويسة كحلية، بطاقات إحصاء بحافة ملوّنة، مؤشر الهشاشة، جودة البيانات لكل مخيم. */
 @Composable
-fun HomeScreen(auth0: AuthState, data: DataRepo, onLogout: () -> Unit, onKpi: (String) -> Unit = {}, onCamps: () -> Unit = {}, onlyCamp: String? = null, onBack: (() -> Unit)? = null, onPeople: () -> Unit = {}) {
+fun HomeScreen(auth0: AuthState, data: DataRepo, onLogout: () -> Unit, onKpi: (String) -> Unit = {}, onCamps: () -> Unit = {}, onCamp: (String) -> Unit = { onCamps() }, onlyCamp: String? = null, onBack: (() -> Unit)? = null, onPeople: () -> Unit = {}) {
     val p = LocalPalette.current
     var auth by remember { mutableStateOf(auth0) }
     var camps by remember { mutableStateOf(data.cached(auth0).let { l -> if (onlyCamp != null) l.filter { it.id == onlyCamp } else l }) }
@@ -230,7 +230,7 @@ fun HomeScreen(auth0: AuthState, data: DataRepo, onLogout: () -> Unit, onKpi: (S
                     Grid(items, t.total) { k -> if (k == "camps" || k == "criticalCamps") onCamps() else onKpi(k) }
                     if (admin) {
                         ins?.let { if (it.tiers.isNotEmpty()) Risk(it.tiers, true) { k -> onKpi("tier:$k") } }
-                        if (camps.size > 1 || ins?.quality?.isNotEmpty() == true) ins?.let { Quality(camps, it.quality, onCamps) }
+                        if (camps.size > 1 || ins?.quality?.isNotEmpty() == true) ins?.let { Quality(camps, it.quality, onCamp) }
                         if (camps.size > 1) ins?.let { HomeCharts(camps, it.critical) }
                     } else ins?.let { CampSections(it.tiers, it.qpct, it.qcounts, it.sim, t.male, t.female, t.infant, t.child, t.elderly, t.total, onKpi) { k -> sub = k } }
                     ins?.let { if (it.pyramid.any { b -> b.first + b.second > 0 }) Pyramid(it.pyramid, if (auth.user.role == "admin") "الهرم السكاني — كل المخيمات" else "الهرم السكاني") }
@@ -290,7 +290,7 @@ private fun Risk(tiers: Map<String, Int>, admin: Boolean, onTier: (String) -> Un
 }
 
 @Composable
-private fun Quality(camps: List<CampSummary>, q: Map<String, Int>, onOpen: () -> Unit = {}) {
+private fun Quality(camps: List<CampSummary>, q: Map<String, Int>, onOpen: (String) -> Unit = {}) {
     val p = LocalPalette.current
     SectionTitle("جودة البيانات حسب المخيم")
     QCard {
@@ -298,7 +298,7 @@ private fun Quality(camps: List<CampSummary>, q: Map<String, Int>, onOpen: () ->
             val s = q[c.id] ?: 0
             val col = if (s >= 80) p.success else if (s >= 60) p.warn else p.danger
             if (i > 0) Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { onOpen() }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { onOpen(c.id) }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(c.name, color = p.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 Text("$s%", color = col, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
             }

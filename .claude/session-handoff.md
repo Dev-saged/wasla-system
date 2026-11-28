@@ -1,5 +1,5 @@
 # Session handoff — GRCS native (android/)
-الفرع: main بعد دمج feature/ux-messages-exports · R21 (v5.9.0) · الويب 5.9.0 · سجل النقل: docs/web-spec/PORT.md
+الفرع: main بعد دمج feature/ux-messages-exports · R23 (v5.9.1) · الويب 5.9.1 — متطابقان · سجل النقل: docs/web-spec/PORT.md
 
 ## الحالة
 - R20: اهتزاز النجاح/الخطأ، IME، 44dp. R19: لوحة الإدارة (آخر تعديل، مخيمات راكدة). R18: إشعارات الرسائل المحلية (MsgNotifier + MsgWorker 15د)، تفريغ الصادر تلقائياً، UpdatePrompt عند الدخول، ملفاتي + إلغاء التصدير، مزامنة المستفيد بالنبض، شريط التعديلات المعلّقة.
