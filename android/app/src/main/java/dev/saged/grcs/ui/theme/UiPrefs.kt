@@ -14,6 +14,7 @@ object UiPrefs {
 
     fun init(ctx: Context) {
         if (prefs != null) return
+        Buzz.app = ctx.applicationContext
         prefs = ctx.applicationContext.getSharedPreferences("grcs_ui", Context.MODE_PRIVATE)
         haptic = prefs!!.getBoolean("haptic", true); click = prefs!!.getBoolean("click", false)
     }

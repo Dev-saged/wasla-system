@@ -78,7 +78,7 @@ fun Modifier.cardShadow(): Modifier {
 fun QCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, pad: Dp = 14.dp, content: @Composable ColumnScope.() -> Unit) {
     val p = LocalPalette.current
     val base = modifier.fillMaxWidth().cardShadow().clip(CardShape).background(p.surface)
-    val m = if (onClick != null) base.clickable(onClick = onClick) else base
+    val m = if (onClick != null) base.heightIn(min = 44.dp).clickable(onClick = onClick) else base
     Column(m.padding(pad), content = content)
 }
 
@@ -145,10 +145,9 @@ fun AppHeader(title: String, subtitle: String, conn: Conn? = ConnState.state, on
 /** زر أيقونة في الترويسة (icon-btn): 38 بزاوية 10. */
 @Composable
 fun HeaderBtn(icon: ImageVector, desc: String, onClick: () -> Unit) {
-    Box(
-        Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = .08f)).clickable(role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) { Icon(icon, desc, Modifier.size(17.dp), tint = Color.White) }
+    Box(Modifier.size(44.dp).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = .08f)), contentAlignment = Alignment.Center) { Icon(icon, desc, Modifier.size(17.dp), tint = Color.White) }
+    }
 }
 
 /** بطاقة إحصاء (stat-card): حافة 4 ملوّنة في البداية، مربع أيقونة أعلى، رقم 26 يعدّ تصاعدياً، تسمية، سطر فرعي، وحلقة نسبة اختيارية في طرف النهاية. */
@@ -261,7 +260,7 @@ fun SegTabs(items: List<String>, sel: Int, onSel: (Int) -> Unit, modifier: Modif
             Box(
                 Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(10.dp))
                     .background(if (on) p.pri.copy(alpha = if (p.dark) .16f else 1f) else Color.Transparent)
-                    .clickable(role = Role.Tab) { onSel(i) }.padding(horizontal = 6.dp),
+                    .heightIn(min = 44.dp).clickable(role = Role.Tab) { onSel(i) }.padding(horizontal = 6.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(t, color = if (on) (if (p.dark) p.tealL else p.onPri) else p.mute, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1)
@@ -349,7 +348,7 @@ fun Sheet(onClose: () -> Unit, title: String? = null, content: @Composable Colum
                 Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 12.dp).size(44.dp, 5.dp).background(p.line, CircleShape))
                 if (title != null) Row(Modifier.fillMaxWidth().padding(bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(title, color = p.head, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    Box(Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).background(p.surface2).clickable(role = Role.Button, onClick = onClose), contentAlignment = Alignment.Center) { Icon(Fa.Xmark, "إغلاق", Modifier.size(15.dp), tint = p.head) }
+                    Box(Modifier.size(44.dp).clickable(role = Role.Button, onClick = onClose), contentAlignment = Alignment.Center) { Box(Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).background(p.surface2), contentAlignment = Alignment.Center) { Icon(Fa.Xmark, "إغلاق", Modifier.size(15.dp), tint = p.head) } }
                 }
                 content()
             }
@@ -430,7 +429,7 @@ fun SegBtns(items: List<Pair<String, ImageVector?>>, sel: Int, modifier: Modifie
         items.forEachIndexed { i, (t, ic) ->
             val on = i == sel
             val fg = if (on) (if (p.dark) p.tealL else p.tealD) else p.mute
-            Row(Modifier.weight(1f).heightIn(min = 46.dp).clip(shape).background(if (on) p.pri.copy(alpha = if (p.dark) .12f else .08f) else p.surface).border(1.5.dp, if (on) p.pri else p.line, shape).clickable(role = Role.Tab) { onSel(i) },
+            Row(Modifier.weight(1f).heightIn(min = 46.dp).clip(shape).background(if (on) p.pri.copy(alpha = if (p.dark) .12f else .08f) else p.surface).border(1.5.dp, if (on) p.pri else p.line, shape).heightIn(min = 44.dp).clickable(role = Role.Tab) { onSel(i) },
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 if (ic != null) { Icon(ic, null, Modifier.size(14.dp), tint = fg); Spacer(Modifier.width(6.dp)) }
                 Text(t, color = fg, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)

@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
@@ -107,6 +109,7 @@ private fun tabsFor(role: String) = when (role) {
 private val Silk = CubicBezierEasing(.2f, .8f, .2f, 1f)
 
 /** القشرة المعتمدة: محتوى الدور وشريط سفلي بتبويبات الدور ومؤشر ينزلق. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun AppShell(auth: AuthState, data: DataRepo, onLogout: () -> Unit) {
     val p = LocalPalette.current
@@ -145,7 +148,8 @@ fun AppShell(auth: AuthState, data: DataRepo, onLogout: () -> Unit) {
     BackHandler(!importing && tab == Tab.Home && homeFilter != null) { homeFilter = null }
     BackHandler(!importing && tab == Tab.Home && homeFilter == null && adminCamp != null) { leaveCamp() }
     BackHandler(sel != 0 && !importing) { sel = 0 }
-    Column(Modifier.fillMaxSize().background(p.bg)) {
+    val imeOpen = androidx.compose.foundation.layout.WindowInsets.isImeVisible
+    Column(Modifier.fillMaxSize().background(p.bg).imePadding()) {
         Box(Modifier.weight(1f)) {
         if (importing) { dev.saged.grcs.ui.more.ImportPage(auth, data) { importing = false }; return@Box }
         AnimatedContent(
@@ -199,7 +203,7 @@ fun AppShell(auth: AuthState, data: DataRepo, onLogout: () -> Unit) {
         if (ShellState.immersive == 0) dev.saged.grcs.ui.components.UpdateBar()
         dev.saged.grcs.ui.components.UpdatePrompt()
         // كما في الويب: الضغط على «الرئيسية» يُخرج المسؤول من المخيم، و«الأفراد» تبدأ من فلتر رب الأسرة
-        if (!ben && ShellState.immersive == 0) NavBar(tabs, sel, if (tabs[sel] == Tab.Chat) 0 else unread) { i -> importing = false; ShellState.newPerson = false; if (tabs[i] == Tab.Home) { homeFilter = null; if (admin) ShellState.adminCamp = null }; sel = i }
+        if (!ben && ShellState.immersive == 0 && !imeOpen) NavBar(tabs, sel, if (tabs[sel] == Tab.Chat) 0 else unread) { i -> importing = false; ShellState.newPerson = false; if (tabs[i] == Tab.Home) { homeFilter = null; if (admin) ShellState.adminCamp = null }; sel = i }
     }
 }
 

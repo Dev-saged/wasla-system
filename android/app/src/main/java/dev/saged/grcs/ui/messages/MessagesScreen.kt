@@ -223,7 +223,7 @@ private fun Chat(auth: AuthState, thread: String, title: String, hasBack: Boolea
                     val t = text.trim()
                     if (t.isNotEmpty()) scope.launch {
                         val ok = withContext(Dispatchers.IO) { repo.send(auth, thread, t) }
-                        if (ok) { text = ""; rev++ } else failed = true
+                        if (ok) { text = ""; rev++; dev.saged.grcs.ui.theme.Buzz.ok() } else { failed = true; dev.saged.grcs.ui.theme.Buzz.err() }
                     }
             }, icon = QIcons.Broadcast)
         }
