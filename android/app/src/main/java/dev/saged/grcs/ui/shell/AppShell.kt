@@ -168,7 +168,7 @@ fun AppShell(auth: AuthState, data: DataRepo, onLogout: () -> Unit) {
                 Tab.Home -> if (ben) BenHome(auth, data, onLogout) else androidx.compose.runtime.key(adminCamp) {
                     val hf = homeFilter
                     if (hf != null) PeopleScreen(auth, data, startCamp = adminCamp, startFilter = hf) { homeFilter = null }
-                    else HomeScreen(auth, data, onLogout, { homeFilter = it }, { go(Tab.Camps) }, onlyCamp = adminCamp, onBack = if (adminCamp != null) ({ leaveCamp() }) else null, onPeople = { homeFilter = "head" })
+                    else HomeScreen(auth, data, onLogout, { homeFilter = it }, { go(Tab.Camps) }, { enterCamp(it) }, onlyCamp = adminCamp, onBack = if (adminCamp != null) ({ leaveCamp() }) else null, onPeople = { homeFilter = "head" })
                 }
                 Tab.Camps -> CampsScreen(auth, data, { enterCamp(it) }) { c, f -> enterCamp(c); ShellState.jump = Triple(c, f, ""); homeFilter = "head" }
                 Tab.People -> PeopleScreen(auth, data)

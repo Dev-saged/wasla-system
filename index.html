@@ -1359,6 +1359,7 @@ circle.ea-acc{fill:var(--teal);stroke:none}
       <div class="filter-chips" id="exp-mode-chips">
         <button class="chip active" data-mode="family">حسب الأسرة (صف واحد لكل أسرة)</button>
         <button class="chip" data-mode="individual">حسب الفرد (تصفية مفصّلة)</button>
+        <button class="chip" data-mode="heads">أرباب الأسر فقط (بدون أطفال)</button>
       </div>
     </div>
     <div id="exp-individual-filters" hidden>
@@ -1726,7 +1727,7 @@ circle.ea-acc{fill:var(--teal);stroke:none}
 </div>
 <script type="module">
 /* ===================== إعدادات عامة ===================== */
-const APP_VERSION = '5.9.0';
+const APP_VERSION = '5.9.1';
 const DB_NAME = 'grcs_db';
 const DB_VERSION = 8;
 const STORES = ['persons','families','camps','users','messages','changelog','syncQueue','savedExports'];
@@ -8937,7 +8938,7 @@ function getFilteredFamilies(){
 function updateExportPreview(){
   document.getElementById('exp-age-custom').hidden = document.getElementById('exp-age').value !== 'custom';
   const mode = getExportMode();
-  if(mode === 'family'){
+  if(mode !== 'individual'){
     const families = getFilteredFamilies();
     document.getElementById('exp-preview-count').textContent = families.length + ' أسرة';
     return families;
@@ -8964,7 +8965,7 @@ function buildIndividualExportRows(filtered){
   });
   return {header, rows};
 }
-function buildFamilyExportRows(families){
+function buildFamilyExportRows(families, headsOnly){
   const maxChildren = Math.max(0, ...families.map(f=>f.children.length));
   const header = ['#','اسم رب الأسرة','هوية رب الأسرة','تاريخ ميلاده','العمر','الجنس','الحالة الاجتماعية',
     'الهاتف','العنوان','حامل','مرضعة','مرض مزمن','تفاصيل المرض','إعاقة','تفاصيل الإعاقة','ملاحظات',
@@ -8989,6 +8990,7 @@ function buildFamilyExportRows(families){
     }
     return row;
   });
+  if(headsOnly){ const n = 19; return {header: header.slice(0,n), rows: rows.map(r=>r.slice(0,n))}; }
   return {header, rows};
 }
 
@@ -9158,17 +9160,17 @@ async function renderSavedExports(){
 async function exportToExcel(){
   const mode = getExportMode();
   const data = updateExportPreview();
-  if(!data.length){ toast(mode==='family'?'لا توجد أسر مطابقة للتصدير':'لا توجد سجلات مطابقة للتصدير','warn'); return; }
+  if(!data.length){ toast(mode!=='individual'?'لا توجد أسر مطابقة للتصدير':'لا توجد سجلات مطابقة للتصدير','warn'); return; }
   try{
-    const {header, rows} = mode==='family' ? buildFamilyExportRows(data) : buildIndividualExportRows(data);
+    const {header, rows} = mode!=='individual' ? buildFamilyExportRows(data, mode==='heads') : buildIndividualExportRows(data);
     const campId = currentCampId();
     const camp = await dbGet('camps', campId);
     const f = getExportFilters();
     const ageLabels = {all:'الكل', infant:'أقل من سنة', preschool:'1-5 سنوات', school:'6-18 سنة', youth:'شباب 18-30',
       midAdult:'بالغون 30-60', elderly:'أكثر من 60', custom:`${f.ageMin}-${f.ageMax}`};
     const summaryHeader = ['البند','القيمة'];
-    const summaryRows = mode==='family'
-      ? [['طريقة العرض','حسب الأسرة'], ['عدد الأسر المصدّرة', data.length], ['الأسرة', f.family==='all'?'كل الأسر':f.family],
+    const summaryRows = mode!=='individual'
+      ? [['طريقة العرض', mode==='heads'?'أرباب الأسر فقط':'حسب الأسرة'], ['عدد الأسر المصدّرة', data.length], ['الأسرة', f.family==='all'?'كل الأسر':f.family],
          ['المندوب', camp?.supervisor||'—'], ['التاريخ', new Date().toLocaleString('ar-EG-u-nu-latn')]]
       : [['طريقة العرض','حسب الفرد'], ['عدد السجلات المصدّرة', data.length],
          ['الجنس', f.gender==='all'?'الكل':f.gender==='male'?'ذكور':'إناث'], ['الفئة العمرية', ageLabels[f.ageMode]],
@@ -9202,8 +9204,8 @@ function rowsToCsv(rows){
 async function exportToCsv(){
   const mode = getExportMode();
   const data = updateExportPreview();
-  if(!data.length){ toast(mode==='family'?'لا توجد أسر مطابقة للتصدير':'لا توجد سجلات مطابقة للتصدير','warn'); return; }
-  const {header, rows} = mode==='family' ? buildFamilyExportRows(data) : buildIndividualExportRows(data);
+  if(!data.length){ toast(mode!=='individual'?'لا توجد أسر مطابقة للتصدير':'لا توجد سجلات مطابقة للتصدير','warn'); return; }
+  const {header, rows} = mode!=='individual' ? buildFamilyExportRows(data, mode==='heads') : buildIndividualExportRows(data);
   const csv = rowsToCsv([header, ...rows]);
   const campId = currentCampId();
   const fileName = `تقرير-${new Date().toISOString().slice(0,10)}.csv`;
@@ -9218,8 +9220,8 @@ async function exportToCsv(){
 function printReport(){
   const mode = getExportMode();
   const data = updateExportPreview();
-  if(!data.length){ toast(mode==='family'?'لا توجد أسر مطابقة للطباعة':'لا توجد سجلات مطابقة للطباعة','warn'); return; }
-  const {header, rows} = mode==='family' ? buildFamilyExportRows(data) : buildIndividualExportRows(data);
+  if(!data.length){ toast(mode!=='individual'?'لا توجد أسر مطابقة للطباعة':'لا توجد سجلات مطابقة للطباعة','warn'); return; }
+  const {header, rows} = mode!=='individual' ? buildFamilyExportRows(data, mode==='heads') : buildIndividualExportRows(data);
   const win = window.open('', '_blank');
   if(!win){ toast('يرجى السماح بالنوافذ المنبثقة للطباعة','err'); return; }
   const tbl = `<table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;width:100%;font-family:Cairo,sans-serif;font-size:12px">
@@ -12705,11 +12707,21 @@ async function refreshCampsAdminScreen(){
   await FamRecs.ensure();
   const campArrs = new Map(await Promise.all(camps.map(async c=>[c.id, await PersonStore.camp(c.id)])));
   State._campsAdminAllPersons = null; State._campsAdminAllCamps = camps;
+  const pendBy = await PQ.pendingByCamp().catch(()=>({}));
+  const DAY = 86400000, nowMs = Date.now();
+  const lastEditOf = arr => arr.reduce((m,p)=>Math.max(m, Number(p.updatedAt||p.createdAt||0)||0), 0);
+  const lastEdit = new Map(camps.map(c=>[c.id, lastEditOf(campArrs.get(c.id)||[])]));
+  const stale = camps.filter(c=>(campArrs.get(c.id)||[]).length && lastEdit.get(c.id) && nowMs - lastEdit.get(c.id) > 3*DAY);
   const body = document.getElementById('camps-list-body');
   body.classList.add('cv-list');
   if(!camps.length){ body.innerHTML = emptyStateHtml('fa-tent','لا توجد مخيمات بعد','أنشئ حساب مندوب مخيم من شاشة الحسابات'); return; }
-  body.innerHTML = camps.map(c=>{
+  const staleHtml = stale.length ? `<div class="update-banner" style="background:linear-gradient(135deg,#B45309,#0F2B52);margin-bottom:12px">
+      <div class="update-banner-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+      <div class="update-banner-body"><div class="update-banner-title">${stale.length} مخيم بلا تعديل منذ أكثر من 3 أيام</div>
+      <div class="update-banner-notes">${stale.slice(0,4).map(c=>esc(c.name)).join('، ')}${stale.length>4?'…':''}</div></div></div>` : '';
+  body.innerHTML = staleHtml + camps.map(c=>{
     const persons = campArrs.get(c.id) || [];
+    const le = lastEdit.get(c.id), leDays = le ? Math.floor((nowMs - le)/DAY) : null, pend = pendBy[c.id] || 0;
     const {st, q, critFam} = campMetrics(persons);
     const critical = st.infant>=50 || st.pregnant>=30 || st.chronic>=100;
     return `<div class="camp-card" data-cid="${esc(c.id)}">
@@ -12719,7 +12731,9 @@ async function refreshCampsAdminScreen(){
         <div class="cc-stat"><b>${st.total}</b>فرد</div>
         <div class="cc-stat"><b>${st.totalFamilies}</b>أسرة</div>
         <div class="cc-stat"><b>${fmtDate(c.lastUpdated).split(' ')[0]}</b>آخر تحديث</div>
+        ${leDays!=null?`<div class="cc-stat"><b${leDays>3?' style="color:var(--warning)"':''}>${leDays<=0?'اليوم':'قبل '+leDays+' يوم'}</b>آخر تعديل بيانات</div>`:''}
         ${critFam?`<div class="cc-stat"><b style="color:var(--gold)">${critFam}</b>أسرة حرجة</div>`:''}
+        ${pend?`<div class="cc-stat"><b style="color:var(--warning)">${pend}</b>بانتظار الرفع</div>`:''}
       </div>
       <div class="cc-quality" title="اكتمال البيانات"><span>اكتمال البيانات</span>${ringHtml(q.pct, {size: 46, cls: 'sm', color: q.pct < 60 ? 'var(--danger)' : q.pct < 85 ? 'var(--warning)' : 'var(--success)', rk: 'cq:' + c.id})}</div>
       <button class="btn btn-outline btn-sm w-full" data-action="open"><i class="fa-solid fa-arrow-left"></i> عرض التفاصيل</button>

@@ -15,6 +15,7 @@ Output: no greetings or filler. Max 3 bullets of explanation. One-line summary b
 - Never reintroduce a bug listed in repo-map.md under "Solved bugs".
 
 ## Workflow
+- App/web parity (Sajed's standing rule): every feature or fix added to the Android app is implemented in index.html in the same batch, and both are published together (main push = site; Release = APK). If something cannot apply to the web, say so explicitly in the reply and in docs/releases.
 - Feature request: plan first, wait for approval, then implement on branch feature/<name>.
 - New project: deliver a static prototype (home screen, 3 directions, sample data, no logic) and stop for my choice. Never rebuild the shell after approval.
 - Session start: read .claude/session-handoff.md and docs/repo-map.md only. Do not scan the repo.
