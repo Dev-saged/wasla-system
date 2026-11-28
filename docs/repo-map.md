@@ -117,3 +117,4 @@ R19: CampsScreen يعرض «آخر تعديل بيانات» وتنبيه الم
 R20: Kit.HeaderBtn وزر إغلاق الورقة السفلية: منطقة لمس 44dp (المظهر 38).
 R20: ui/theme/Buzz.kt اهتزاز ok/err (People.save, إرسال الرسائل، ExportService)؛ AppShell imePadding + إخفاء NavBar أثناء الكتابة؛ Risk/Quality قابلان للضغط.
 R21: dataentry يملك تبويب الرسائل (AppShell.tabsFor, GlobalSearch, MessagesScreen؛ الويب NAV_SETS وشارة غير المقروء)؛ قواعد Firestore (isStaff) تسمح أصلاً.
+R22: الويب: أيقونات هوية الفجر (icon-192/512/maskable/apple-touch + المضمّنة + شعار الدخول) من نفس متجه التطبيق؛ isIos() يشمل Chrome/Edge/iPadOS مع خطوات تثبيت؛ sw.js cache v7.
