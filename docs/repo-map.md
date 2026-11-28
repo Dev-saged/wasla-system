@@ -114,3 +114,4 @@ R17: HomeScreen يعيد المزامنة تلقائياً عند عودة ال�
 R18: data/MsgNotifier.kt (إشعارات الرسائل بنبض m/g) + MsgWorker 15د؛ Messages.Outbox يُفرَّغ بعد كل sync وبـkick؛ ShellState.openChat من نقر الإشعار.
 R18: ui/components/UpdateBar.kt = UpdatePrompt؛ data/ExportFiles.kt = قائمة ملفاتي؛ ExportJobs.cancel؛ BenHome فحص نبض + DataRepo.pendingTotal.
 R19: CampsScreen يعرض «آخر تعديل بيانات» وتنبيه المخيمات الراكدة (>3 أيام) وعدّاد «بانتظار الرفع» لكل مخيم.
+R20: Kit.HeaderBtn وزر إغلاق الورقة السفلية: منطقة لمس 44dp (المظهر 38).

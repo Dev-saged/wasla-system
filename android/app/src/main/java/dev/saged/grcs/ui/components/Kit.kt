@@ -145,10 +145,9 @@ fun AppHeader(title: String, subtitle: String, conn: Conn? = ConnState.state, on
 /** زر أيقونة في الترويسة (icon-btn): 38 بزاوية 10. */
 @Composable
 fun HeaderBtn(icon: ImageVector, desc: String, onClick: () -> Unit) {
-    Box(
-        Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = .08f)).clickable(role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) { Icon(icon, desc, Modifier.size(17.dp), tint = Color.White) }
+    Box(Modifier.size(44.dp).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = .08f)), contentAlignment = Alignment.Center) { Icon(icon, desc, Modifier.size(17.dp), tint = Color.White) }
+    }
 }
 
 /** بطاقة إحصاء (stat-card): حافة 4 ملوّنة في البداية، مربع أيقونة أعلى، رقم 26 يعدّ تصاعدياً، تسمية، سطر فرعي، وحلقة نسبة اختيارية في طرف النهاية. */
@@ -349,7 +348,7 @@ fun Sheet(onClose: () -> Unit, title: String? = null, content: @Composable Colum
                 Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 12.dp).size(44.dp, 5.dp).background(p.line, CircleShape))
                 if (title != null) Row(Modifier.fillMaxWidth().padding(bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(title, color = p.head, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    Box(Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).background(p.surface2).clickable(role = Role.Button, onClick = onClose), contentAlignment = Alignment.Center) { Icon(Fa.Xmark, "إغلاق", Modifier.size(15.dp), tint = p.head) }
+                    Box(Modifier.size(44.dp).clickable(role = Role.Button, onClick = onClose), contentAlignment = Alignment.Center) { Box(Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).background(p.surface2), contentAlignment = Alignment.Center) { Icon(Fa.Xmark, "إغلاق", Modifier.size(15.dp), tint = p.head) } }
                 }
                 content()
             }
