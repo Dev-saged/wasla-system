@@ -125,7 +125,7 @@ fun FilterLabelPlain(text: String, icon: androidx.compose.ui.graphics.vector.Ima
 fun CheckRow(text: String, on: Boolean, onChange: (Boolean) -> Unit) {
     val p = LocalPalette.current
     val sh = RoundedCornerShape(4.dp)
-    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().clickable { onChange(!on) }.padding(horizontal = 2.dp, vertical = 9.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { onChange(!on) }.padding(horizontal = 2.dp, vertical = 9.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(Modifier.size(20.dp).background(if (on) p.pri else p.surface, sh).border(1.5.dp, if (on) p.pri else p.mute, sh), contentAlignment = androidx.compose.ui.Alignment.Center) { if (on) androidx.compose.material3.Icon(dev.saged.grcs.ui.icons.Fa.Check, null, Modifier.size(12.dp), tint = androidx.compose.ui.graphics.Color.White) }
         Text(text, color = p.ink, fontSize = 14.sp, modifier = Modifier.weight(1f))
     }
@@ -147,7 +147,7 @@ fun QChip(text: String, on: Boolean, activeColor: androidx.compose.ui.graphics.C
 @Composable
 fun DateField(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    Box(modifier.clickable {
+    Box(modifier.heightIn(min = 44.dp).clickable {
         val m = Regex("^(\\d{4})-(\\d{2})-(\\d{2})$").find(value)
         val c = java.util.Calendar.getInstance()
         val y = m?.groupValues?.get(1)?.toInt() ?: (c.get(java.util.Calendar.YEAR) - 20)

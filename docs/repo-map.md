@@ -115,3 +115,4 @@ R18: data/MsgNotifier.kt (إشعارات الرسائل بنبض m/g) + MsgWorke
 R18: ui/components/UpdateBar.kt = UpdatePrompt؛ data/ExportFiles.kt = قائمة ملفاتي؛ ExportJobs.cancel؛ BenHome فحص نبض + DataRepo.pendingTotal.
 R19: CampsScreen يعرض «آخر تعديل بيانات» وتنبيه المخيمات الراكدة (>3 أيام) وعدّاد «بانتظار الرفع» لكل مخيم.
 R20: Kit.HeaderBtn وزر إغلاق الورقة السفلية: منطقة لمس 44dp (المظهر 38).
+R20: ui/theme/Buzz.kt اهتزاز ok/err (People.save, إرسال الرسائل، ExportService)؛ AppShell imePadding + إخفاء NavBar أثناء الكتابة؛ Risk/Quality قابلان للضغط.

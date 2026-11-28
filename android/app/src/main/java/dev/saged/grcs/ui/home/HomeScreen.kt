@@ -1,7 +1,9 @@
 package dev.saged.grcs.ui.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -227,8 +229,8 @@ fun HomeScreen(auth0: AuthState, data: DataRepo, onLogout: () -> Unit, onKpi: (S
                     )
                     Grid(items, t.total) { k -> if (k == "camps" || k == "criticalCamps") onCamps() else onKpi(k) }
                     if (admin) {
-                        ins?.let { if (it.tiers.isNotEmpty()) Risk(it.tiers, true) }
-                        if (camps.size > 1 || ins?.quality?.isNotEmpty() == true) ins?.let { Quality(camps, it.quality) }
+                        ins?.let { if (it.tiers.isNotEmpty()) Risk(it.tiers, true) { k -> onKpi("tier:$k") } }
+                        if (camps.size > 1 || ins?.quality?.isNotEmpty() == true) ins?.let { Quality(camps, it.quality, onCamps) }
                         if (camps.size > 1) ins?.let { HomeCharts(camps, it.critical) }
                     } else ins?.let { CampSections(it.tiers, it.qpct, it.qcounts, it.sim, t.male, t.female, t.infant, t.child, t.elderly, t.total, onKpi) { k -> sub = k } }
                     ins?.let { if (it.pyramid.any { b -> b.first + b.second > 0 }) Pyramid(it.pyramid, if (auth.user.role == "admin") "الهرم السكاني — كل المخيمات" else "الهرم السكاني") }
@@ -258,7 +260,7 @@ private fun Grid(items: List<K>, total: Int, onKpi: (String) -> Unit) {
 }
 
 @Composable
-private fun Risk(tiers: Map<String, Int>, admin: Boolean) {
+private fun Risk(tiers: Map<String, Int>, admin: Boolean, onTier: (String) -> Unit = {}) {
     val p = LocalPalette.current
     val order = listOf("critical" to p.acc, "high" to p.tierHigh, "medium" to p.tierMedium, "stable" to p.tierStable)
     val total = order.sumOf { tiers[it.first] ?: 0 }.coerceAtLeast(1)
@@ -274,7 +276,7 @@ private fun Risk(tiers: Map<String, Int>, admin: Boolean) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Vuln.tiers.forEach { (k, label) ->
                 val c = order.first { it.first == k }.second
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f).heightIn(min = 44.dp).clickable { onTier(k) }) {
                     Text(fa(tiers[k] ?: 0), color = p.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Box(Modifier.height(8.dp).widthIn(min = 8.dp, max = 8.dp).background(c, CircleShape))
@@ -288,7 +290,7 @@ private fun Risk(tiers: Map<String, Int>, admin: Boolean) {
 }
 
 @Composable
-private fun Quality(camps: List<CampSummary>, q: Map<String, Int>) {
+private fun Quality(camps: List<CampSummary>, q: Map<String, Int>, onOpen: () -> Unit = {}) {
     val p = LocalPalette.current
     SectionTitle("جودة البيانات حسب المخيم")
     QCard {
@@ -296,7 +298,7 @@ private fun Quality(camps: List<CampSummary>, q: Map<String, Int>) {
             val s = q[c.id] ?: 0
             val col = if (s >= 80) p.success else if (s >= 60) p.warn else p.danger
             if (i > 0) Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { onOpen() }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(c.name, color = p.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 Text("$s%", color = col, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
             }

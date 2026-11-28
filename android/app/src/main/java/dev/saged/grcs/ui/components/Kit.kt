@@ -78,7 +78,7 @@ fun Modifier.cardShadow(): Modifier {
 fun QCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, pad: Dp = 14.dp, content: @Composable ColumnScope.() -> Unit) {
     val p = LocalPalette.current
     val base = modifier.fillMaxWidth().cardShadow().clip(CardShape).background(p.surface)
-    val m = if (onClick != null) base.clickable(onClick = onClick) else base
+    val m = if (onClick != null) base.heightIn(min = 44.dp).clickable(onClick = onClick) else base
     Column(m.padding(pad), content = content)
 }
 
@@ -260,7 +260,7 @@ fun SegTabs(items: List<String>, sel: Int, onSel: (Int) -> Unit, modifier: Modif
             Box(
                 Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(10.dp))
                     .background(if (on) p.pri.copy(alpha = if (p.dark) .16f else 1f) else Color.Transparent)
-                    .clickable(role = Role.Tab) { onSel(i) }.padding(horizontal = 6.dp),
+                    .heightIn(min = 44.dp).clickable(role = Role.Tab) { onSel(i) }.padding(horizontal = 6.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(t, color = if (on) (if (p.dark) p.tealL else p.onPri) else p.mute, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1)
@@ -429,7 +429,7 @@ fun SegBtns(items: List<Pair<String, ImageVector?>>, sel: Int, modifier: Modifie
         items.forEachIndexed { i, (t, ic) ->
             val on = i == sel
             val fg = if (on) (if (p.dark) p.tealL else p.tealD) else p.mute
-            Row(Modifier.weight(1f).heightIn(min = 46.dp).clip(shape).background(if (on) p.pri.copy(alpha = if (p.dark) .12f else .08f) else p.surface).border(1.5.dp, if (on) p.pri else p.line, shape).clickable(role = Role.Tab) { onSel(i) },
+            Row(Modifier.weight(1f).heightIn(min = 46.dp).clip(shape).background(if (on) p.pri.copy(alpha = if (p.dark) .12f else .08f) else p.surface).border(1.5.dp, if (on) p.pri else p.line, shape).heightIn(min = 44.dp).clickable(role = Role.Tab) { onSel(i) },
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 if (ic != null) { Icon(ic, null, Modifier.size(14.dp), tint = fg); Spacer(Modifier.width(6.dp)) }
                 Text(t, color = fg, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)

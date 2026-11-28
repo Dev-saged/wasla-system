@@ -54,6 +54,7 @@ class ExportService : Service() {
         scope.launch {
             val r = runCatching { job() }.getOrElse { ExportResult(false, if (it is java.util.concurrent.CancellationException) "ألغي" else t, null, 0) }
             if (ExportJobs.cancelled) { ExportJobs.state.value = null; ExportJobs.block = null; stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(); return@launch }
+            if (r.ok) dev.saged.grcs.ui.theme.Buzz.ok(this@ExportService) else dev.saged.grcs.ui.theme.Buzz.err(this@ExportService)
             ExportJobs.state.value = JobState(t, 100, if (r.ok) "اكتمل" else "تعذّر الحفظ", r)
             ExportJobs.block = null
             stopForeground(STOP_FOREGROUND_DETACH)

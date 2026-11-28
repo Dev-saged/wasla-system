@@ -43,6 +43,7 @@ class People(private val cache: FamCache) {
         o.put("updatedAt", now)
         o.remove("syncStatus")
         cache.putPend(camp, o.getString("id"), Merge.personDocId(o), o.toString(), now)
+        dev.saged.grcs.ui.theme.Buzz.ok()
         return o
     }
 
