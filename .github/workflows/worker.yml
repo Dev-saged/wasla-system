@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || 'defa706163ab8809695e2614c2de0923' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,7 +33,9 @@ jobs:
         run: npx --yes wrangler@4.20.0 deploy
       - name: Health check
         if: env.CF_TOKEN != ''
-        run: curl -fsS https://grcs-push.dev-mr07.workers.dev/ | grep -q '"version":"3.4.0"'
+        run: |
+          v=$(grep -oE "VERSION *= *'[0-9.]+'" backend/worker/worker.js | grep -oE "[0-9.]+")
+          curl -fsS https://grcs-push.dev-mr07.workers.dev/ | grep -q "\"version\":\"$v\""
       - name: Missing token
         if: env.CF_TOKEN == ''
         run: echo "::warning::CLOUDFLARE_API_TOKEN غير مضبوط — لم يُنشر الـWorker. أضف السر من Settings > Secrets and variables > Actions."
