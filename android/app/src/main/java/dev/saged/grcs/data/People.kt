@@ -21,6 +21,25 @@ class People(private val cache: FamCache) {
         return (memo[camp]?.takeIf { it.ver == v } ?: Snap(v, build(camp)).also { memo[camp] = it }).list
     }
 
+    private class Idx(val ver: Long, val names: Array<String>, val list: List<JSONObject>)
+    private val idx = java.util.concurrent.ConcurrentHashMap<String, Idx>()
+
+    /** فهرس بحث محدَّث تلقائياً: الأسماء موحّدة الحروف مرة لكل تغيّر، والبحث بعدها مرور سريع بلا نسخ. */
+    fun search(camp: String, term: String, limit: Int = Int.MAX_VALUE): List<JSONObject> {
+        val qk = norm(term); val digits = digits(term).filter(Char::isDigit)
+        if (qk.isEmpty() && digits.isEmpty()) return emptyList()
+        val v = cache.version(camp)
+        val ix = idx[camp]?.takeIf { it.ver == v } ?: readOnly(camp).let { l -> Idx(v, Array(l.size) { norm(l[it].optString("fullName")) }, l) }.also { idx[camp] = it }
+        val out = ArrayList<JSONObject>()
+        for (i in ix.list.indices) {
+            val p = ix.list[i]
+            val hit = (qk.isNotEmpty() && ix.names[i].contains(qk)) ||
+                (digits.length >= 2 && (digits(p.optString("nationalId")).contains(digits) || digits(p.optString("phone")).contains(digits) || digits(p.optString("phone2")).contains(digits)))
+            if (hit) { out += JSONObject().also { o -> for (k in p.keys()) o.put(k, p.opt(k)) }; if (out.size >= limit) break }
+        }
+        return out
+    }
+
     private fun build(camp: String): List<JSONObject> {
         val cleared = cache.meta("cleared_$camp")?.toLongOrNull() ?: 0L
         val byId = LinkedHashMap<String, JSONObject>()
@@ -59,6 +78,12 @@ class People(private val cache: FamCache) {
 
     fun delete(camp: String, p: JSONObject) {
         cache.putTomb(camp, p.getString("id"), Merge.personDocId(p), Clock.now())
+    }
+
+    companion object {
+        /** توحيد للبحث: بلا تشكيل، الألفات واحدة، ى=ي، ة=ه. */
+        fun norm(s: String) = GenderInfer.key(s)
+        fun digits(s: String) = buildString { for (c in s) append(when (c) { in '٠'..'٩' -> '0' + (c - '٠'); in '۰'..'۹' -> '0' + (c - '۰'); else -> c }) }
     }
 
     fun pendingCount(camp: String) = cache.pending(camp).size + cache.tombs(camp).size

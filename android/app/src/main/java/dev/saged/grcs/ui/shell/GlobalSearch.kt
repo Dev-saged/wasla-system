@@ -107,9 +107,9 @@ fun GlobalSearch(auth: AuthState, data: DataRepo, onClose: () -> Unit, goTab: (S
         people = if (term.isEmpty() || (m != "all" && m != "p")) emptyList() else {
             delay(70)
             withContext(Dispatchers.IO) {
-                val digits = term.filter(Char::isDigit)
-                camps.flatMap { (id, _) -> runCatching { data.people.persons(id) }.getOrDefault(emptyList()) }
-                    .filter { key(it.optString("fullName")).contains(qk) || (digits.isNotEmpty() && (it.optString("nationalId").contains(digits) || it.optString("phone").contains(digits))) }.take(25)
+                val out = ArrayList<org.json.JSONObject>()
+                for ((id, _) in camps) { if (out.size >= 25) break; out += runCatching { data.people.search(id, term, 25 - out.size) }.getOrDefault(emptyList()) }
+                out
             }
         }
     }

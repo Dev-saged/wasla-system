@@ -8,9 +8,11 @@ object GenderInfer {
     private var female = emptySet<String>(); private var male = emptySet<String>()
     private var compound = emptySet<String>(); private var marked = emptySet<String>()
 
-    fun key(s: String) = s.replace(Regex("[\\u064B-\\u065F\\u0670\\u0640\\u200e\\u200f\\ufeff]"), "").replace(Regex("[إأآٱ]"), "ا").replace('ى', 'ي').replace('ة', 'ه')
-        .replace(Regex("[/\\-_,،]"), " ").replace(Regex("\\s+"), " ").trim().lowercase()
-        .replace('ؤ', 'و').replace('ئ', 'ي').replace(Regex("(^|\\s)(عبد|ابو)\\s+"), "$1$2").replace(Regex("\\s+"), " ").trim()
+    private val rxMarks = Regex("[\\u064B-\\u065F\\u0670\\u0640\\u200e\\u200f\\ufeff]"); private val rxAlef = Regex("[إأآٱ]")
+    private val rxSep = Regex("[/\\-_,،]"); private val rxWs = Regex("\\s+"); private val rxJoin = Regex("(^|\\s)(عبد|ابو)\\s+")
+    fun key(s: String) = s.replace(rxMarks, "").replace(rxAlef, "ا").replace('ى', 'ي').replace('ة', 'ه')
+        .replace(rxSep, " ").replace(rxWs, " ").trim().lowercase()
+        .replace('ؤ', 'و').replace('ئ', 'ي').replace(rxJoin, "$1$2").replace(rxWs, " ").trim()
 
     fun init(ctx: Context) {
         if (female.isNotEmpty()) return

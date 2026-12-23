@@ -10,7 +10,7 @@ object Http {
     fun getPublic(url: String, timeoutMs: Int = 15_000): HttpResult {
         val c = URL(url).openConnection() as HttpURLConnection
         try {
-            c.connectTimeout = timeoutMs
+            c.connectTimeout = minOf(timeoutMs, 10_000)
             c.readTimeout = timeoutMs
             c.setRequestProperty("Accept", "application/vnd.github+json")
             val code = c.responseCode
@@ -24,7 +24,7 @@ object Http {
     fun get(url: String, bearer: String, timeoutMs: Int = 30_000): HttpResult {
         val c = URL(url).openConnection() as HttpURLConnection
         try {
-            c.connectTimeout = timeoutMs
+            c.connectTimeout = minOf(timeoutMs, 10_000)
             c.readTimeout = timeoutMs
             c.setRequestProperty("Authorization", "Bearer $bearer")
             val code = c.responseCode
@@ -41,7 +41,7 @@ object Http {
         val c = URL(url).openConnection() as HttpURLConnection
         try {
             c.requestMethod = "POST"
-            c.connectTimeout = timeoutMs
+            c.connectTimeout = minOf(timeoutMs, 10_000)
             c.readTimeout = timeoutMs
             c.doOutput = true
             c.setRequestProperty("Content-Type", "application/json")

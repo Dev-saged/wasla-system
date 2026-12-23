@@ -82,8 +82,8 @@ fun CampsScreen(auth: AuthState, data: DataRepo, onOpen: (String) -> Unit = {}, 
     val fmt = remember { SimpleDateFormat("yyyy/MM/dd", Locale.US) }
 
     LaunchedEffect(camps.size) {
-        quality = withContext(Dispatchers.IO) { camps.associate { c -> c.id to (runCatching { Quality.report(data.people.persons(c.id)).first }.getOrDefault(0)) } }
-        critFam = withContext(Dispatchers.IO) { camps.associate { c -> c.id to (runCatching { dev.saged.grcs.data.Vuln.families(data.people.persons(c.id)).count { it.result.tier == "critical" } }.getOrDefault(0)) } }
+        quality = withContext(Dispatchers.IO) { camps.associate { c -> c.id to (runCatching { Quality.report(data.people.readOnly(c.id)).first }.getOrDefault(0)) } }
+        critFam = withContext(Dispatchers.IO) { camps.associate { c -> c.id to (runCatching { dev.saged.grcs.data.Vuln.families(data.people.readOnly(c.id)).count { it.result.tier == "critical" } }.getOrDefault(0)) } }
         lastEdit = withContext(Dispatchers.IO) { camps.associate { c -> c.id to (runCatching { data.people.readOnly(c.id).maxOfOrNull { it.optLong("updatedAt", it.optLong("createdAt")) } ?: 0L }.getOrDefault(0L)) } }
         waiting = withContext(Dispatchers.IO) { camps.associate { c -> c.id to data.people.pendingCount(c.id) } }
         infos = withContext(Dispatchers.IO) { camps.mapNotNull { c -> runCatching { c.id to data.campInfo(auth, c.id) }.getOrNull() }.toMap() }
@@ -91,7 +91,7 @@ fun CampsScreen(auth: AuthState, data: DataRepo, onOpen: (String) -> Unit = {}, 
     LaunchedEffect(q) {
         hits = if (q.trim().length < 2) emptyList() else withContext(Dispatchers.IO) {
             val n = q.trim()
-            data.campList(auth).flatMap { (cid, cn) -> data.people.persons(cid).filter { it.optString("fullName").contains(n) || it.optString("nationalId").contains(n) }.map { Triple(cid, cn, it) } }.take(30)
+            data.campList(auth).flatMap { (cid, cn) -> data.people.search(cid, n, 30).map { Triple(cid, cn, it) } }.take(30)
         }
     }
     when {

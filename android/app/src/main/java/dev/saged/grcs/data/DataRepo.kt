@@ -18,7 +18,9 @@ class DataRepo(ctx: Context, private val auth: AuthRepo) {
     val export = Export(ctx)
     fun savedQueries() = Query.loadSaved(cache)
     fun saveQueries(l: List<Saved>) = Query.saveAll(cache, l)
-    fun similar(camp: String) = Similar.find(people.persons(camp), Similar.ignored(cache))
+    fun similar(camp: String) = Similar.find(people.readOnly(camp), Similar.ignored(cache))
+    /** يتغيّر مع أي كتابة على المخيم: مفتاح لحفظ النتائج المحسوبة. */
+    fun version(camp: String) = cache.version(camp)
     fun ignoreSimilar(a: JSONObject, b: JSONObject) = Similar.ignore(cache, a, b)
     val trash by lazy { Trash(this) }
     val transfer by lazy { Transfer(this) }
@@ -64,19 +66,23 @@ class DataRepo(ctx: Context, private val auth: AuthRepo) {
         }
         if (st.user.role == "beneficiary") return benSync(st)
         runCatching { withToken { Fs.get("config/app", it) } }.getOrNull()?.let { secV = Fs.intField(it, "secV") }
-        val sig0 = pulseSig(st)
+        val pf = pulseFields(st)
+        val sig0 = pf?.let { sigOf(st, it) }
         for (c in cache.campsWithPending()) runCatching { withToken { t -> writer.push(c, t, st.user.id) } }
         val camps = withToken { campsOf(st, it) }
-        for ((cid, cname) in camps) runCatching { withToken { t -> accounts.run(cid, cname, t, secV) } }
         cache.setMeta("camps", org.json.JSONObject().apply { camps.forEach { put(it.first, it.second) } }.toString())
         if (st.user.role == "admin" && System.currentTimeMillis() - (cache.meta("accts_at")?.toLongOrNull() ?: 0L) > 600_000L) runCatching {
             val s = st
             storeStaff(Staff.list(s)); storeBens(Staff.allBeneficiaries(s, camps)); cache.setMeta("accts_at", System.currentTimeMillis().toString())
         }
         var n = 0
+        val now = System.currentTimeMillis()
         for ((id, _) in camps) {
             val key = "since_$id"
             val since = cache.meta(key)
+            // نبض المخيم لم يتغيّر منذ آخر سحب: لا جديد فيه (سحب كامل احتياطي كل 10 د كما يفعل الويب كل ساعة)
+            val pc = campPulse(pf, id)
+            if (since != null && pc != null && pc == cache.meta("pc_$id") && now - (cache.meta("pull_at_$id")?.toLongOrNull() ?: 0L) < 600_000L) continue
             var after: FamDoc? = null
             while (true) {
                 val page = withToken { Fs.famPage(id, since, after, it) }
@@ -88,14 +94,25 @@ class DataRepo(ctx: Context, private val auth: AuthRepo) {
             }
             val main = withToken { runCatching { Fs.get("camps/$id/data/main", it) }.getOrNull() }
             cache.setMeta("cleared_$id", Fs.intField(main, "clearedAt").toString())
+            pc?.let { cache.setMeta("pc_$id", it) }; cache.setMeta("pull_at_$id", now.toString())
         }
         sig0?.let { cache.setMeta("pulse_sig", it) }
+        // حسابات المستفيدين والفهرس الوطني بعد السحب وبمهلة 25 ث: الاستيراد الكبير يكتمل على دفعات ولا يؤخر البيانات
+        val until = System.currentTimeMillis() + 25_000
+        for ((cid, cname) in camps) runCatching { withToken { t -> accounts.run(cid, cname, t, secV, until) } }
         return st to camps.map { summary(it.first, it.second) }
     }
 
     /** توقيع عدّادات sync/pulse الخاصة بهذا الحساب: يتغيّر متى دفع أي جهاز تعديلاً على مخيمه. */
-    private fun pulseSig(st: AuthState): String? {
-        val f = runCatching { Fs.get("sync/pulse", st.idToken) }.getOrNull() ?: return null
+    private fun pulseSig(st: AuthState): String? = pulseFields(st)?.let { sigOf(st, it) }
+
+    private fun pulseFields(st: AuthState): JSONObject? = runCatching { Fs.get("sync/pulse", st.idToken) }.getOrNull()
+
+    /** عدّاد بيانات المخيم في مستند النبض (c.<مخيم>). */
+    private fun campPulse(f: JSONObject?, camp: String): String? =
+        f?.optJSONObject("c")?.optJSONObject("mapValue")?.optJSONObject("fields")?.optJSONObject(camp)?.optString("integerValue")?.takeIf { it.isNotEmpty() }
+
+    private fun sigOf(st: AuthState, f: JSONObject): String {
         val admin = st.user.role == "admin"
         val parts = ArrayList<String>()
         for (scope in listOf("c", "u", "g")) {
@@ -179,8 +196,12 @@ class DataRepo(ctx: Context, private val auth: AuthRepo) {
     }
 
     /** معلومات المخيم (للأدمن والمندوب). */
+    private val ciAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    /** معلومات المخيم: من الخادم مرة كل 5 د، وإلا آخر نسخة محفوظة على الجهاز (بلا انتظار عند انقطاع الشبكة). */
     fun campInfo(st: AuthState, camp: String): CampInfo {
-        val f = runCatching { Fs.get("camps/$camp", st.idToken) }.getOrNull()
+        val fresh = !st.offline && System.currentTimeMillis() - (ciAt[camp] ?: 0L) > 300_000L
+        val f = (if (fresh) runCatching { Fs.get("camps/$camp", st.idToken) }.getOrNull()?.also { cache.setMeta("ci_$camp", it.toString()); ciAt[camp] = System.currentTimeMillis() } else null)
+            ?: cache.meta("ci_$camp")?.let { runCatching { JSONObject(it) }.getOrNull() }
         fun s(k: String) = Fs.stringField(f, k)
         val name = s("name").ifBlank { cache.meta("camps")?.let { runCatching { org.json.JSONObject(it).optString(camp) }.getOrNull() }.orEmpty().ifBlank { camp } }
         return CampInfo(camp, name, s("region"), s("supervisor"), s("supervisorPhone"), s("deputy"), s("deputyPhone"), s("dataEntry"), s("dataEntryPhone"), s("notes"),
@@ -195,6 +216,7 @@ class DataRepo(ctx: Context, private val auth: AuthRepo) {
             Fs.pulse("g", null, st.idToken)
         }.isSuccess
         if (ok) {
+            ciAt.remove(i.id)
             val old = cache.meta("camps")?.let { runCatching { org.json.JSONObject(it).optString(i.id) }.getOrNull() }.orEmpty()
             val n = i.name.ifBlank { i.id }
             putCampName(i.id, n); if (old.isNotEmpty() && old != n) propagateName(st, i.id, n)
@@ -209,7 +231,7 @@ class DataRepo(ctx: Context, private val auth: AuthRepo) {
     }
 
     /** يمسح مؤشرات السحب فتُعاد المزامنة كاملة من الخادم (لا يحذف شيئاً). */
-    fun resetCursors(st: AuthState) { campList(st).forEach { (id, _) -> cache.setMeta("since_$id", "") } }
+    fun resetCursors(st: AuthState) { campList(st).forEach { (id, _) -> cache.setMeta("since_$id", ""); cache.setMeta("pc_$id", "") } }
 
     /** إفراغ مخيم أو حذفه (أدمن فقط): نسخة احتياطية إلزامية ثم سلة المحذوفات ثم الخادم ثم الجهاز. يعيد رسالة الخطأ أو null عند النجاح. */
     fun wipeCamp(st: AuthState, camp: String, name: String, deleteCamp: Boolean): String? {
@@ -244,14 +266,30 @@ class DataRepo(ctx: Context, private val auth: AuthRepo) {
     }
 
     fun autoBackup(camp: String, name: String) {
-        runCatching { backups.autoDaily(cache, camp, name, people.persons(camp)) }
+        runCatching { backups.autoDaily(cache, camp, name) { people.readOnly(camp) } }
     }
 
     fun clear() { if (!cache.hasPending()) cache.clear() }
 
     fun credentials(st: AuthState, nid: String, camp: String) = accounts.credentials(nid, camp, st.idToken)
 
-    fun checkNid(st: AuthState, nid: String, camp: String): String? = accounts.checkNid(nid, camp, st.idToken)
+    /** فحص الهوية في المخيمات الأخرى بحد أقصى 3.5 ث كالويب: الشبكة الضعيفة لا تحجز الحفظ. */
+    fun checkNid(st: AuthState, nid: String, camp: String): String? = if (st.offline) null else
+        runCatching { net.submit<String?> { accounts.checkNid(nid, camp, st.idToken) }.get(3_500, java.util.concurrent.TimeUnit.MILLISECONDS) }.getOrNull()
+
+    private val net = java.util.concurrent.Executors.newCachedThreadPool()
+    // عمل الشبكة بعد الحفظ (الفهرس الوطني، حسابات المستفيدين، الرفع) بالترتيب وخارج الواجهة
+    private val bg = java.util.concurrent.Executors.newSingleThreadExecutor()
+    /** نسخة في سلة المحذوفات على الخادم دون انتظار الشبكة. */
+    fun trashLater(st: AuthState, camp: String, p: JSONObject) {
+        val snap = Merge.copy(p)
+        bg.execute { runCatching { trash.put(st, camp, "person", snap.optString("fullName").ifEmpty { "—" }, listOf(snap)) } }
+    }
+
+    private fun afterLocal(st: AuthState, camp: String) {
+        val name = campList(st).firstOrNull { it.first == camp }?.second ?: camp
+        bg.execute { runCatching { accounts.run(camp, name, st.idToken, secV, System.currentTimeMillis() + 20_000) }; pushNow(st, camp) }
+    }
 
     /** بعد حفظ/حذف فرد: يؤجّل الفهرس الوطني وحساب المستفيد ثم يحاول تنفيذهما فوراً. */
     fun afterSave(st: AuthState, camp: String, p: JSONObject, deleted: Boolean) {
@@ -259,7 +297,7 @@ class DataRepo(ctx: Context, private val auth: AuthRepo) {
         Thread { Audit.log(st, camp, if (deleted) "delete_person" else "edit_person", p.optString("id"), p.optString("fullName")) }.start()
         if (deleted) accounts.enqueueDelete(camp, p) else accounts.enqueueSave(camp, p)
         val name = campList(st).firstOrNull { it.first == camp }?.second ?: camp
-        runCatching { accounts.run(camp, name, st.idToken, secV) }
+        bg.execute { runCatching { accounts.run(camp, name, st.idToken, secV, System.currentTimeMillis() + 20_000) } }
     }
 
     /**
@@ -268,20 +306,22 @@ class DataRepo(ctx: Context, private val auth: AuthRepo) {
      */
     fun saveForm(st: AuthState, camp: String, r: FormResult): String? {
         val before = people.persons(camp).associateBy { it.optString("id") }
-        if (!st.offline) for (x in listOf(r.main) + r.others) {
-            val n = x.optString("nationalId")
-            if (n.isEmpty() || Nid.status(n) != "valid" || n == before[x.optString("id")]?.optString("nationalId")) continue
-            runCatching { checkNid(st, n, camp) }.getOrNull()?.let { return it }
+        if (!st.offline) {
+            val nids = (listOf(r.main) + r.others).mapNotNull { x -> x.optString("nationalId").takeIf { n -> n.isNotEmpty() && Nid.status(n) == "valid" && n != before[x.optString("id")]?.optString("nationalId") } }.distinct()
+            if (nids.isNotEmpty()) {
+                // كل الهويات معاً بموعد واحد 3.5 ث
+                val fs = nids.map { n -> net.submit<String?> { accounts.checkNid(n, camp, st.idToken) } }
+                val end = System.currentTimeMillis() + 3_500
+                for (f in fs) runCatching { f.get(maxOf(1L, end - System.currentTimeMillis()), java.util.concurrent.TimeUnit.MILLISECONDS) }.getOrNull()?.let { return it }
+            }
         }
         val saved = people.save(camp, r.main)
         localLog(st, if (r.isNew) "add_person" else "edit_person", saved)
         Thread { Audit.log(st, camp, if (r.isNew) "add_person" else "edit_person", saved.optString("id"), saved.optString("fullName")) }.start()
         accounts.enqueueSave(camp, saved)
         for (x in r.others) { x.put("familyId", saved.optString("familyId")); accounts.enqueueSave(camp, people.save(camp, x)) }
-        for (x in r.removed) { runCatching { trash.put(st, camp, "person", x.optString("fullName").ifEmpty { "—" }, listOf(x)) }; people.delete(camp, x); accounts.enqueueDelete(camp, x) }
-        val name = campList(st).firstOrNull { it.first == camp }?.second ?: camp
-        runCatching { accounts.run(camp, name, st.idToken, secV) }
-        pushNow(st, camp)
+        for (x in r.removed) { trashLater(st, camp, x); people.delete(camp, x); accounts.enqueueDelete(camp, x) }
+        afterLocal(st, camp)
         return null
     }
 

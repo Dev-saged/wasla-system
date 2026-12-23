@@ -62,9 +62,11 @@ class Backups(private val ctx: Context) {
     fun fileName(camp: String, auto: Boolean) = "${if (auto) "auto" else "نسخة"}-$camp-" + SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date()) + ".json"
 
     /** نسخة تلقائية مرة كل يوم لكل مخيم (تُحفظ آخر 14 فقط لكل مخيم). */
-    fun autoDaily(cache: FamCache, camp: String, campName: String, persons: List<JSONObject>) {
+    fun autoDaily(cache: FamCache, camp: String, campName: String, persons0: () -> List<JSONObject>) {
         val day = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
-        if (persons.isEmpty() || cache.meta("autobak_$camp") == day) return
+        if (cache.meta("autobak_$camp") == day) return
+        val persons = persons0()
+        if (persons.isEmpty()) return
         if (!write(fileName(camp, true), build(camp, campName, persons))) return
         cache.setMeta("autobak_$camp", day)
         list().filter { it.name.startsWith("auto-$camp-") }.drop(14).forEach { b ->
