@@ -4,15 +4,15 @@
 
 <!-- repomap:auto:start (tools/repomap.py — لا تعدّل يدوياً) -->
 ## Code index (auto)
-> 143 ملفاً · 18074 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
-> الأكبر: fixture.json 694 · home-b.html 632 · home-directions.html 548 · Kit.kt 484 · CatImport.kt 471 · NatRef.kt 446 · BenHome.kt 446 · PersonForm.kt 397
+> 154 ملفاً · 18689 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
+> الأكبر: fixture.json 694 · home-b.html 632 · home-directions.html 548 · Kit.kt 509 · CatImport.kt 471 · BenHome.kt 447 · NatRef.kt 446 · PersonForm.kt 398
 
 ### ./
-- CLAUDE.md (54)
-- README.md (248)
+- CLAUDE.md (64)
+- README.md (173)
 - manifest.json (44)
 - sw.js (82)
-- version.json (8)
+- version.json (11)
 ### .github/workflows/
 - android.yml (112)
 - repomap.yml (41)
@@ -28,7 +28,7 @@
 ### android/app/src/main/assets/
 - gender_lex.json (1)
 ### android/app/src/main/java/dev/saged/grcs/
-- MainActivity.kt (105): MainActivity, Fg
+- MainActivity.kt (106): MainActivity, Fg
 ### android/app/src/main/java/dev/saged/grcs/auth/
 - AuthRepo.kt (139): AuthUser, AuthState, AuthException, AuthRepo
 - Http.kt (59): HttpResult, Http
@@ -36,17 +36,18 @@
 - SessionStore.kt (63): SessionStore, Session
 ### android/app/src/main/java/dev/saged/grcs/config/
 - Backend.kt (11): Backend
-- BrandConfig.kt (99): BrandConfig
+- BrandConfig.kt (145): BrandConfig
 ### android/app/src/main/java/dev/saged/grcs/data/
 - Accounts.kt (105): Accounts
 - Aid.kt (88): AidType, Aid
+- ArText.kt (32): ArText
 - Audit.kt (42): AuditEntry, Audit
 - BackgroundJobs.kt (77): SyncWorker, MsgWorker, UpdateWorker, BackgroundJobs
 - Backups.kt (75): BackupFile, Backups
 - CampAdmin.kt (30): CampInfo, Templates, CampDiag
 - CatImport.kt (471): Sig, CatType, CatRow, CatItem, CatApplied, Cat
 - Clock.kt (52): Clock
-- DataRepo.kt (320): CampSummary, DataRepo
+- DataRepo.kt (318): CampSummary, DataRepo
 - Derive.kt (55): Derive
 - Export.kt (262): ExportResult, Export
 - ExportFiles.kt (41): ExFile, ExportFiles
@@ -78,25 +79,26 @@
 - Vuln.kt (91): VulnResult, VulnFamily, Vuln
 - Xlsx.kt (129): Xlsx
 ### android/app/src/main/java/dev/saged/grcs/ui/ben/
-- BenHome.kt (446): BenHome
+- BenHome.kt (447): BenHome
 - BenMember.kt (190): BenMemberSheet
 ### android/app/src/main/java/dev/saged/grcs/ui/camps/
-- CampsScreen.kt (172): CampsScreen
+- CampsScreen.kt (195): CampsScreen
 - CatsPage.kt (73): CatsPage
 ### android/app/src/main/java/dev/saged/grcs/ui/components/
-- Kit.kt (484): Modifier.cardShadow, QCard, IconTile, Conn, ConnState, ConnBadge, AppHeader +26
+- Kit.kt (509): Modifier.cardShadow, QCard, IconTile, Conn, ConnState, ConnBadge, AppHeader +27
 - QField.kt (170): QField, QSelect, PickSheet, FilterLabel, FilterLabelPlain, CheckRow, QChip +1
-- UpdateBar.kt (88): UpdateBar, UpdatePrompt
+- UpdateBar.kt (91): UpdateBar, UpdatePrompt
 ### android/app/src/main/java/dev/saged/grcs/ui/home/
-- CampHome.kt (163): CampSections, DataEntryBody
+- CampHome.kt (164): CampSections, DataEntryBody
 - HomeCharts.kt (91): HomeCharts, Pyramid
-- HomeScreen.kt (316): HomeScreen
+- HomeHero.kt (139): HeroStat, HomeHero, HomeSkeleton
+- HomeScreen.kt (324): HomeScreen
 ### android/app/src/main/java/dev/saged/grcs/ui/icons/
 - Fa.kt (186): Fa
 - QIcons.kt (52): QIcons
 - Tatreez.kt (20): tatreezStar
 ### android/app/src/main/java/dev/saged/grcs/ui/login/
-- LoginScreen.kt (187): LoginScreen
+- LoginScreen.kt (191): LoginScreen
 ### android/app/src/main/java/dev/saged/grcs/ui/messages/
 - MessagesScreen.kt (232): MessagesScreen
 ### android/app/src/main/java/dev/saged/grcs/ui/more/
@@ -106,9 +108,9 @@
 - CampPages.kt (265): CampInfoPage, TransferLogPage, SyncDiagPage, CampDangerPage
 - CatImportUi.kt (218): CatImportFlow
 - ChangePwPage.kt (65): ChangePwPage
-- ExportPage.kt (203): ExportPage
+- ExportPage.kt (204): ExportPage
 - ImportPage.kt (286): ImportPage
-- MoreScreen.kt (364): MoreScreen
+- MoreScreen.kt (368): MoreScreen
 - QualityPage.kt (206): QualityPage
 - QueryPage.kt (158): QueryPage
 - RapidPage.kt (221): RapidPage
@@ -117,18 +119,25 @@
 - StaffPage.kt (244): StaffPage
 - TrashPage.kt (80): TrashPage
 - VulnPage.kt (76): VulnPage
+### android/app/src/main/java/dev/saged/grcs/ui/motion/
+- Haptics.kt (27): Haptics, rememberHaptics
+- MotionSpecs.kt (23): MotionSpecs
+- PressScale.kt (29): Modifier.pressScale
+- ReducedMotion.kt (20): rememberMotionEnabled
+- Skeleton.kt (43): Modifier.shimmer
+- Staggered.kt (43): Modifier.staggeredEntrance, AutoStagger, Modifier.autoEntrance
 ### android/app/src/main/java/dev/saged/grcs/ui/opening/
-- OpeningScreen.kt (120): OpeningScreen
+- OpeningScreen.kt (121): OpeningScreen
 ### android/app/src/main/java/dev/saged/grcs/ui/people/
 - AidDialog.kt (74): AidDialog
-- PeopleScreen.kt (351): PeopleScreen, TierChip
-- PersonDetail.kt (289): PersonDetailBody
-- PersonForm.kt (397): NidState, PersonForm, NidInput, AgeChips, IconSwitch, GenderSeg
+- PeopleScreen.kt (355): PeopleScreen, TierChip
+- PersonDetail.kt (290): PersonDetailBody
+- PersonForm.kt (398): NidState, PersonForm, NidInput, AgeChips, IconSwitch, GenderSeg
 - TagsDialog.kt (104): TagsDialog
 - TransferDialog.kt (74): TransferDialog
 ### android/app/src/main/java/dev/saged/grcs/ui/shell/
-- AppShell.kt (251): ShellState, Immersive, AppShell
-- GlobalSearch.kt (175): GlobalSearch
+- AppShell.kt (266): ShellState, Immersive, AppShell
+- GlobalSearch.kt (176): GlobalSearch
 ### android/app/src/main/java/dev/saged/grcs/ui/theme/
 - Buzz.kt (31): Buzz
 - OklchMath.kt (41): OklchMath
@@ -154,15 +163,18 @@
 - PaletteContrastTest.kt (35): PaletteContrastTest
 - ShotTest.kt (84): ShotTest
 ### android/app/src/test/java/dev/saged/grcs/data/
+- ArTextTest.kt (44): ArTextTest
 - ExportFilesTest.kt (15): ExportFilesTest
 - ExportWideTest.kt (38): ExportWideTest
 - NatRefTest.kt (181): NatRefTest, CellsTest, MergeTest, ImportBatchTest, ImportEnrichTest, CatImportTest
 - NatStreamTest.kt (69): NatStreamTest
 ### docs/
 - ARCHITECTURE.md (71)
-- NATIVE-PLAN.md (61)
 - NATIVE.md (40)
-- repo-map.md (122)
+- README.md (25)
+- repo-map.md (126)
+### docs/archive/
+- NATIVE-PLAN.md (61)
 ### docs/web-spec/
 - INDEX.md (240)
 - PORT.md (65)
@@ -183,4 +195,5 @@
 - vd.py (96): num, circ, bbox, attrs, aname, render, parse +1
 ### tools/
 - repomap.py (151): files, symbols, build, main
+- ui_audit.py (110): kt_files, audit, top, render, main
 <!-- repomap:auto:end -->
