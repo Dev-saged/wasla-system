@@ -123,3 +123,5 @@ R24: ui/home/HomeHero.kt (شمس الاكتمال + HomeSkeleton) ↔ dashHero/s
 R24: AutoStagger يعمل 700ms بعد AppHeader فقط (كان يومض عند التمرير)؛ AppShell.fabScroll ↔ fab-away؛ خط Cairo صعود 866/نزول 134 (الوسط 366 كالأصل).
 R24 أخطاء محلولة: DataRepo.cached كان يعيد كل المخيمات لأي دور (اختبار ArTextTest.cachedCampsRespectRole)؛ HomeScreen.insight بعد المزامنة يأخذ camps لا list.
 R24 تدقيق ui_audit: ألوان ثابتة 0، بلا وصف 0، إيموجي 0؛ shoot-kt.sh يستعمل --rerun (بدونه لا تتجدد اللقطات).
+R25: إشعار فوري — backend/worker/worker.js v3.4.0 (/push/register|unregister|notify، pushAudience على الخادم من مسار الرسالة ورمز المرسل، مجموعة pushTokens بحقل aud واحد، مواضيع FCM للبث بنص عام)؛ data/Push.kt (Push + PushService) ↔ pushNotify/pushRegisterCurrent/pushUnregisterCurrent في الويب.
+R25: Firebase BoM مثبّت على 34.19.0 (messaging 25.1.3، minSdk 23)؛ BoM 35 يتطلب minSdk 24 ويُسقط أندرويد 6. MsgNotifier.instant + shown (منع التكرار مع الفحص الدوري). نشر الـWorker: .github/workflows/worker.yml يحتاج سر CLOUDFLARE_API_TOKEN.

@@ -1779,7 +1779,7 @@ circle.ea-acc{fill:var(--teal);stroke:none}
 </div>
 <script type="module">
 /* ===================== إعدادات عامة ===================== */
-const APP_VERSION = '5.10.0';
+const APP_VERSION = '5.11.0';
 const DB_NAME = 'grcs_db';
 const DB_VERSION = 8;
 const STORES = ['persons','families','camps','users','messages','changelog','syncQueue','savedExports'];
@@ -3802,6 +3802,7 @@ async function logout(){
   if(State.user) await logAudit('logout', State.user, State.user.id, State.user.fullName, null, null);
   ModalLock.release(); closeModal(true);
   Pulse.stopWatch(); Pulse._cache = null; Pulse.active = null; Pulse.bumpOff = false; Pulse._own = {};
+  await pushUnregisterCurrent();
   Auth.clear();
   State._typedDefaultPw = false;
   sessionStorage.removeItem(SESSION_KEY);
@@ -10203,7 +10204,7 @@ function openBroadcastComposer(){
 async function pushBenMessageNow(msg){
   const path = `camps/${msg.campId}/benMessages/${msg.id}`;
   if(State.online){
-    try{ await fsDocSet(path, msg); msg.syncStatus='synced'; await dbPut('messages', msg); return true; }
+    try{ await fsDocSet(path, msg); msg.syncStatus='synced'; await dbPut('messages', msg); pushNotify({path}); return true; }
     catch(e){ console.error('فشل إرسال رسالة المستفيد مباشرة:', e); }
   }
   await queueSyncOp('add_ben_message', msg);
@@ -10282,7 +10283,7 @@ async function sendBeneficiaryBroadcast(campId, campName, text){
   if(State.online){
     try{
       const writes = msgs.map(m=>({update:{name: fsDocName(`camps/${campId}/benMessages/${m.id}`), fields: fsEncodeFields(m)}}));
-      await fsBatchWrite(writes);
+      await fsBatchWrite(writes); pushNotify({broadcast: true, camp: campId});
       for(const m of msgs){ m.syncStatus='synced'; await dbPut('messages', m); }
     }catch(e){
       console.error('فشل إرسال البث الجماعي دفعة واحدة:', e);
@@ -10334,7 +10335,7 @@ async function sendAllBeneficiariesBroadcast(text){
   if(State.online){
     try{
       const writes = msgs.map(m=>({update:{name: fsDocName(`camps/${m.campId}/benMessages/${m.id}`), fields: fsEncodeFields(m)}}));
-      await fsBatchWrite(writes);
+      await fsBatchWrite(writes); [...new Set(msgs.map(m=>m.campId))].forEach(c=>pushNotify({broadcast: true, camp: c}));
       for(const m of msgs){ m.syncStatus='synced'; await dbPut('messages', m); }
     }catch(e){
       console.error('فشل إرسال البث الجماعي العام دفعة واحدة:', e);
@@ -11089,7 +11090,7 @@ async function syncUserNow(user){
 async function pushMessageNow(msg){
   const path = msg.threadId === 'global' ? `globalMessages/global/messages/${msg.id}` : `camps/${msg.campId}/messages/${msg.id}`;
   if(State.online){
-    try{ await fsDocSet(path, msg); msg.syncStatus = 'synced'; await dbPut('messages', msg); return true; }
+    try{ await fsDocSet(path, msg); msg.syncStatus = 'synced'; await dbPut('messages', msg); pushNotify({path}); return true; }
     catch(e){ console.error('فشل إرسال الرسالة مباشرة، ستُضاف لطابور الانتظار:', e); }
   }
   await queueSyncOp('add_message', msg);
@@ -11200,11 +11201,11 @@ async function processSyncQueue(opts){
         else if(item.operation === 'camp_info') await fsDocSet(`camps/${item.data.id}`, item.data);
         else if(item.operation === 'add_message'){
           const path = item.data.threadId === 'global' ? `globalMessages/global/messages/${item.data.id}` : `camps/${item.data.campId}/messages/${item.data.id}`;
-          await fsDocSet(path, item.data);
+          await fsDocSet(path, item.data); pushNotify({path});
           item.data.syncStatus = 'synced'; await dbPut('messages', item.data);
         }
         else if(item.operation === 'add_ben_message'){
-          await fsDocSet(`camps/${item.data.campId}/benMessages/${item.data.id}`, item.data);
+          await fsDocSet(`camps/${item.data.campId}/benMessages/${item.data.id}`, item.data); pushNotify({path: `camps/${item.data.campId}/benMessages/${item.data.id}`});
           item.data.syncStatus = 'synced'; await dbPut('messages', item.data);
         }
         else if(item.operation === 'trash_put'){
@@ -13372,6 +13373,31 @@ async function openVulnWeightsEditor(){
 const PUSH_CONFIG = {
   workerUrl: 'https://grcs-push.dev-mr07.workers.dev'
 };
+/* إشعار فوري لكل رسالة (مطابق لـPush.kt في التطبيق): الخادم يقرأ الرسالة ويحسب مستلميها بنفسه؛ صامت عند الفشل */
+async function pushNotify(body){
+  try{
+    if(!State.online || !(await Auth.ensure())) return;
+    await fetch(`${PUSH_CONFIG.workerUrl}/push/notify`, {method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer ' + Auth.idToken}, body: JSON.stringify(body)});
+  }catch(e){ /* الفحص الدوري يغطي ما يفوت */ }
+}
+/* يربط اشتراك هذا المتصفح بصاحب رمز الدخول الحالي (الهوية من الرمز لا من الطلب) */
+async function pushRegisterCurrent(sub){
+  try{
+    if(!(await Auth.ensure())) return;
+    if(!sub){ if(!isPwaEnv() || Notification.permission !== 'granted') return; sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); }
+    if(!sub) return;
+    await fetch(`${PUSH_CONFIG.workerUrl}/push/register`, {method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer ' + Auth.idToken}, body: JSON.stringify({subscription: sub.toJSON(), device: navigator.userAgent.slice(0, 120)})});
+  }catch(e){}
+}
+/* عند الخروج: هذا المتصفح لا يستلم رسائل الحساب السابق */
+async function pushUnregisterCurrent(){
+  try{
+    if(!isPwaEnv() || !Auth.idToken) return;
+    const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if(!sub) return;
+    const ctl = new AbortController(); setTimeout(()=>ctl.abort(), 5000);
+    await fetch(`${PUSH_CONFIG.workerUrl}/push/unregister`, {method:'POST', signal: ctl.signal, headers:{'Content-Type':'application/json', Authorization:'Bearer ' + Auth.idToken}, body: JSON.stringify({subscription: sub.toJSON()})});
+  }catch(e){}
+}
 /* loadFirebaseMessagingSDK removed — WebToApp handles FCM natively */
 /* registerForPushNotifications removed — WebToApp handles FCM token registration natively via /register */
 async function sendPushNotification(title, message){
@@ -13410,6 +13436,7 @@ async function subscribeWebPush(){
       body: JSON.stringify({subscription: sub.toJSON(), userId: State.user.id, role: State.user.role, campId: State.user.campId||''})
     });
     if(!resp.ok) throw new Error('فشل تسجيل الاشتراك بالسيرفر');
+    await pushRegisterCurrent(sub);
     try{ localStorage.setItem('grcs_webpush_subscribed','1'); }catch(ex){}
     toast('تم تفعيل الإشعارات على هذا الجهاز','ok');
   }catch(e){
@@ -15250,7 +15277,7 @@ async function tryAutoSubscribeWebPush(){
   if(!isPwaEnv() || isAppInstalled()) return; // فقط في PWA الويب المباشر
   try{
     const already = localStorage.getItem('grcs_webpush_subscribed');
-    if(already) return;
+    if(already){ pushRegisterCurrent(); return; }
     const perm = typeof Notification !== 'undefined' ? Notification.permission : 'default';
     if(perm === 'granted'){
       await subscribeWebPush(); // مباشرة بلا prompt

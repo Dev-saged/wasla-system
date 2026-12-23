@@ -1,0 +1,39 @@
+# ينشر Worker الإشعارات والدخول (backend/worker) عند تغيّره على main.
+# يلزم سر واحد في المستودع: CLOUDFLARE_API_TOKEN (صلاحية Workers Scripts: Edit). بدونه يُتخطّى النشر بلا فشل.
+name: Deploy Worker
+
+on:
+  push:
+    branches: [main]
+    paths: ['backend/worker/**', '.github/workflows/worker.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test push audience rules
+        run: node backend/worker/push.test.mjs
+      - name: Deploy
+        if: env.CF_TOKEN != ''
+        working-directory: backend/worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ env.CF_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.CF_ACCOUNT }}
+        run: npx --yes wrangler@4.20.0 deploy
+      - name: Health check
+        if: env.CF_TOKEN != ''
+        run: curl -fsS https://grcs-push.dev-mr07.workers.dev/ | grep -q '"version":"3.4.0"'
+      - name: Missing token
+        if: env.CF_TOKEN == ''
+        run: echo "::warning::CLOUDFLARE_API_TOKEN غير مضبوط — لم يُنشر الـWorker. أضف السر من Settings > Secrets and variables > Actions."

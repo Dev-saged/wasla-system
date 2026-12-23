@@ -7,7 +7,7 @@
  *        2) استقبال إشعارات Web Push (RFC 8291) — بديل FCM النيتيف لـiOS Safari 16.4+
  */
 
-const CACHE_NAME = 'grcs-cache-v7';
+const CACHE_NAME = 'grcs-cache-v8';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', event => {
@@ -63,7 +63,9 @@ self.addEventListener('push', event => {
     badge: './icon-192.png',
     dir: 'rtl',
     lang: 'ar',
-    vibrate: [100, 50, 100]
+    vibrate: [100, 50, 100],
+    tag: data.tag || undefined,
+    renotify: !!data.tag
   };
   event.waitUntil(self.registration.showNotification(title, options));
 });

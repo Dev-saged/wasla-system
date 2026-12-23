@@ -1,0 +1,13 @@
+name = "grcs-push"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+# الأسرار تُضبط مرة واحدة ولا تُكتب هنا: FIREBASE_SA و VAPID_PRIVATE_JWK
+# النسخ الاحتياطي إلى R2 اختياري: أنشئ حاوية ثم أضف
+# [[r2_buckets]]
+# binding = "BACKUPS"
+# bucket_name = "grcs-backups"
+
+[triggers]
+crons = ["0 1 * * *"]
