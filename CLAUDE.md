@@ -31,6 +31,7 @@ Output: no greetings or filler. Max 3 bullets of explanation. One-line summary b
 - Next.js/TypeScript only if I ask explicitly.
 
 ## Architecture
+- backend/worker/worker.js is the live Cloudflare Worker (grcs-push): login, push, backups. Edit it there; .github/workflows/worker.yml deploys on main (needs CLOUDFLARE_API_TOKEN). Run node backend/worker/push.test.mjs before pushing.
 - One CONFIG block at the top: brand (name, logo, OKLCH palette, fonts), modules, Firebase, license expiry, update repo. No client-specific strings or colors anywhere else. New client = edit CONFIG only.
 - Each module is a schema object (fields, types, filters, KPIs). One generic engine renders forms, lists, KPIs. New module = schema only.
 - IndexedDB with versioned migrations (append to MIGRATIONS, never edit old ones). JSON export/import. Signals for state. Web Worker for search/sort. Hidden #test route covering core functions.

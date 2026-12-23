@@ -21,6 +21,22 @@ object MsgNotifier {
 
     private fun prefs(c: Context) = c.getSharedPreferences("grcs_notif", Context.MODE_PRIVATE)
 
+    /** معرّفات الرسائل التي ظهر إشعارها (الفوري أو الدوري) حتى لا يتكرر. */
+    @Synchronized private fun markShown(c: Context, ids: Collection<String>) {
+        val pr = prefs(c); val cur = pr.getString("shown", "").orEmpty().split(',').filter { it.isNotEmpty() }
+        pr.edit().putString("shown", (cur + ids).distinct().takeLast(300).joinToString(",")).apply()
+    }
+    private fun shown(c: Context) = prefs(c).getString("shown", "").orEmpty().split(',').toHashSet()
+
+    /** إشعار فوري وصل من الخادم؛ لا يظهر والتطبيق أمامك (الشارة تكفي). */
+    fun instant(ctx: Context, id: String, title: String, body: String, thread: String) {
+        val app = ctx.applicationContext
+        if (id.isNotEmpty() && id in shown(app)) return
+        if (id.isNotEmpty()) markShown(app, listOf(id))
+        if (dev.saged.grcs.Fg.on) return
+        show(app, listOf(JSONObject().put("id", id).put("senderName", title).put("text", body).put("threadId", thread).put("timestamp", System.currentTimeMillis())))
+    }
+
     private fun sig(st: AuthState): String? {
         val f = runCatching { Fs.get("sync/pulse", st.idToken) }.getOrNull() ?: return null
         val admin = st.user.role == "admin"
@@ -62,8 +78,9 @@ object MsgNotifier {
         val fresh = if (since == 0L) emptyList() else all.filter {
             val th = it.optString("threadId").ifEmpty { it.optString("campId") }
             it.optString("senderId") != st.user.id && it.optLong("timestamp") > since && it.optLong("timestamp") > Messages.Seen.get(st.user.id, th)
-        }.sortedBy { it.optLong("timestamp") }
+        }.sortedBy { it.optLong("timestamp") }.let { l -> val done = shown(app); l.filter { it.optString("id") !in done } }
         pr.edit().putString(kS, s).putLong(kT, top).apply()
+        if (fresh.isNotEmpty()) markShown(app, fresh.map { it.optString("id") })
         if (fresh.isNotEmpty() && !dev.saged.grcs.Fg.on) show(app, fresh)
         return fresh.size
     }

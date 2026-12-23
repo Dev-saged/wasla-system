@@ -93,7 +93,7 @@ class MainActivity : ComponentActivity() {
                     when (it) {
                         0 -> OpeningScreen(restored) { opening = false }
                         1 -> LoginScreen(repo) { st -> auth = st }
-                        else -> auth?.let { a -> AppShell(a, data) { repo.logout(); data.clear(); BackgroundJobs.cancelAll(applicationContext); auth = null } }
+                        else -> auth?.let { a -> AppShell(a, data) { val out = a; Thread { dev.saged.grcs.data.Push.unregister(applicationContext, out) }.start(); repo.logout(); data.clear(); BackgroundJobs.cancelAll(applicationContext); auth = null } }
                     }
                 }
             }

@@ -128,6 +128,8 @@ fun AppShell(auth: AuthState, data: DataRepo, onLogout: () -> Unit) {
             kotlinx.coroutines.delay(180_000)
         }
     }
+    val pushCtx = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(auth.idToken) { dev.saged.grcs.data.Push.register(pushCtx, auth) }
     LaunchedEffect(ShellState.openChat) { if (ShellState.openChat) { tabs.indexOf(Tab.Chat).takeIf { it >= 0 }?.let { sel = it }; ShellState.openChat = false } }
     var importing by remember { mutableStateOf(false) }
     val tab = tabs[sel.coerceIn(0, tabs.lastIndex)]

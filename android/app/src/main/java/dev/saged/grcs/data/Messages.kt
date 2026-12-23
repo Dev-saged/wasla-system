@@ -106,7 +106,7 @@ class Messages {
                 "beneficiaryName" to b.optString("fullName").ifEmpty { b.optString("username") }, "senderId" to st.user.id, "senderName" to st.user.fullName,
                 "senderRole" to st.user.role, "campId" to camp, "text" to text, "timestamp" to now)
         }
-        if (docs.isNotEmpty()) { Fs.setMany(docs, st.idToken); runCatching { Fs.pulse("m", camp, st.idToken) } }
+        if (docs.isNotEmpty()) { Fs.setMany(docs, st.idToken); runCatching { Fs.pulse("m", camp, st.idToken) }; Push.broadcast(st, camp) }
         docs.size
     } catch (e: Exception) { -1 }
 
@@ -135,6 +135,7 @@ class Messages {
                 Fs.setWithServerTime("camps/$bc/benMessages/$id", mapOf("id" to id, "threadId" to btid, "senderId" to u.id, "senderName" to u.fullName,
                     "senderRole" to u.role, "campId" to bc, "text" to text, "timestamp" to Clock.now(), "beneficiaryId" to btid.removePrefix("ben_")), "st", st.idToken)
                 runCatching { Fs.pulse("m", bc, st.idToken) }
+                Push.notify(st, "camps/$bc/benMessages/$id")
                 return true
             }
             val ben = u.role == "beneficiary"
@@ -145,6 +146,7 @@ class Messages {
             if (ben) f["beneficiaryId"] = u.id
             val path = when { ben -> "camps/${u.campId}/benMessages/$id"; thread == "global" -> "globalMessages/global/messages/$id"; else -> "camps/$camp/messages/$id" }
             Fs.setWithServerTime(path, f, "st", st.idToken)
+            Push.notify(st, path)
             runCatching { if (thread == "global" && !ben) Fs.pulse("g", null, st.idToken) else Fs.pulse("m", camp, st.idToken) }
             true
         } catch (e: Exception) { false }
