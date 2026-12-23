@@ -107,7 +107,7 @@ fun QualityPage(auth: AuthState, data: DataRepo, onBack: () -> Unit) {
     fun line(x: JSONObject, extra: String): String {
         val r = x.optString("relation")
         val role = if (x.optBoolean("isFamilyHead")) "رب الأسرة" else when (r) { "wife" -> "الزوجة"; "husband" -> "الزوج"; else -> "فرد من الأسرة" }
-        val a = Stats.ageOf(x)?.let { "$it سنة" }
+        val a = dev.saged.grcs.data.ArText.age(x)
         val tail = extra.ifEmpty { if (x.optBoolean("isFamilyHead")) x.optString("nationalId") else heads[x.optString("familyId")]?.optString("fullName")?.let { "أسرة $it" }.orEmpty() }
         return listOfNotNull(role, a, tail.ifEmpty { null }).joinToString(" · ")
     }

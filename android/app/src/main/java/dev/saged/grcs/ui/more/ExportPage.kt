@@ -1,5 +1,6 @@
 package dev.saged.grcs.ui.more
 
+import dev.saged.grcs.config.BrandConfig.Fixed
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -142,11 +143,11 @@ fun ExportPage(auth: AuthState, data: DataRepo, onBack: () -> Unit) {
         AppHeader("تصدير تقرير مخصص", "", conn = null, mark = dev.saged.grcs.ui.icons.Fa.FileExport, endBack = onBack.takeIf { auth.user.role == "admin" }, search = true)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
             FilterLabel("طريقة العرض", Fa.TableList)
-            androidx.compose.foundation.lazy.LazyRow(Modifier.padding(bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { QChip("حسب الأسرة (صف واحد لكل أسرة)", mode == "family") { mode = "family" } }
-                item { QChip("حسب الفرد (تصفية مفصّلة)", mode == "individual") { mode = "individual" } }
-                item { QChip("كشف الأسر الكامل (صف لكل أسرة بكل بياناتها)", mode == "wide") { mode = "wide" } }
-                item { QChip("أرباب الأسر فقط (بدون أطفال)", mode == "heads") { mode = "heads" } }
+            androidx.compose.foundation.layout.FlowRow(Modifier.padding(bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                QChip("حسب الأسرة (صف واحد لكل أسرة)", mode == "family") { mode = "family" } 
+                QChip("حسب الفرد (تصفية مفصّلة)", mode == "individual") { mode = "individual" } 
+                QChip("كشف الأسر الكامل (صف لكل أسرة بكل بياناتها)", mode == "wide") { mode = "wide" } 
+                QChip("أرباب الأسر فقط (بدون أطفال)", mode == "heads") { mode = "heads" } 
             }
             if (mode == "individual") {
                 FilterLabel("الجنس", Fa.VenusMars)
@@ -163,7 +164,7 @@ fun ExportPage(auth: AuthState, data: DataRepo, onBack: () -> Unit) {
             dev.saged.grcs.ui.components.QSelect(family, listOf("all" to "كل الأسر") + heads.take(300).map { famKey(it) to it.optString("fullName") }) { family = it }
             Row(Modifier.padding(vertical = 14.dp).fillMaxWidth().background(p.navy, RoundedCornerShape(12.dp)).padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 Text("سيتم تصدير ", color = androidx.compose.ui.graphics.Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                Text(if (mode == "family" || mode == "wide" || mode == "heads") "$count أسرة" else "$count", color = androidx.compose.ui.graphics.Color(0xFF7DD3E8), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text(if (mode == "family" || mode == "wide" || mode == "heads") "$count أسرة" else "$count", color = Fixed.tealGlow, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 Text(" سجل", color = androidx.compose.ui.graphics.Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

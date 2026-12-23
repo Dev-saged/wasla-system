@@ -1,6 +1,8 @@
 package dev.saged.grcs.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -43,7 +45,8 @@ fun UpdateBar() {
     var hidden by remember { mutableStateOf<String?>(null) }
     val tag = when (val s = st) { is UpState.Available -> s.info.tag; is UpState.Downloading -> s.info.tag; is UpState.Ready -> s.info.tag; else -> "" }
     val show = st !is UpState.None && !(st is UpState.Available && hidden == tag)
-    AnimatedVisibility(show, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+    val reduce = dev.saged.grcs.ui.theme.rememberReduceMotion()
+    AnimatedVisibility(show, enter = if (reduce) EnterTransition.None else expandVertically() + fadeIn(), exit = if (reduce) ExitTransition.None else shrinkVertically() + fadeOut()) {
         Column(Modifier.fillMaxWidth().background(if (st is UpState.Ready) p.success else p.pri).padding(horizontal = 16.dp, vertical = 8.dp)) {
             Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(Fa.Download, null, Modifier.size(16.dp), tint = p.onPri)

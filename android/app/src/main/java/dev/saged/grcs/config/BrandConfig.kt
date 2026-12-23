@@ -1,5 +1,7 @@
 package dev.saged.grcs.config
 
+import androidx.compose.ui.graphics.Color
+
 /** نقطة التحكم الوحيدة بالهوية: الاسم، الألوان (OKLCH)، الروابط. لا ألوان أو نصوص هوية خارجها. */
 object BrandConfig {
     const val NAME = "منظومة إدارة المخيمات"
@@ -94,5 +96,49 @@ object BrandConfig {
         val tierHigh = x("#E0663A", "#F08A5D")
         val tierMedium = x("#3E8FB0", "#5FB0D0")
         val tierStable = x("#8594A8", "#7C8CA3")
+    }
+
+    /** ألوان ثابتة بالاسم (مطابقة لهوية الويب): أي لون خارج الوضعين الفاتح/الداكن يُعرَّف هنا فقط. */
+    object Fixed {
+        val female = Color(0xFFDB2777)
+        val femaleDeep = Color(0xFF9D174D)
+        val maleDeep = Color(0xFF1D4ED8)
+        val neutralDeep = Color(0xFF475569)
+        val onNavy = Color(0xFFDCEAF3)
+        val onNavyMute = Color(0xFFBFD8E8)
+        val onNavyIcon = Color(0xFF8FB4CC)
+        val onNavyFaint = Color(0xFF7FA6C0)
+        val onCritical = Color(0xFF2E1F02)
+        val tealDeep = Color(0xFF0C5A73)
+        val warnTint = Color(0xFFFFFBEB)
+        val live = Color(0xFF22C55E)
+        val syncing = Color(0xFFFBBF24)
+        val offline = Color(0xFFEF4444)
+        val amber = Color(0xFFF59E0B)
+        val scrim = Color(0x8C0A1423)
+        val childBg = Color(0xFFFEF3C7)
+        val childFg = Color(0xFF92400E)
+        val elderBg = Color(0xFFEDE9FE)
+        val elderFg = Color(0xFF5B21B6)
+        val adultBg = Color(0xFFDBEAFE)
+        val adultFg = Color(0xFF1E40AF)
+        val errOnNavy = Color(0xFFFCA5A5)
+        val errBase = Color(0xFFDC2626)
+        val errLine = Color(0x66DC2626)
+        val errFill = Color(0x29DC2626)
+        val amberDeep = Color(0xFFD97706)
+        val onNavySoft = Color(0xFFD6E6F2)
+        val onNavyLink = Color(0xFF9FC3DB)
+        val chev = Color(0xFF94A3B8)
+        val tealGlow = Color(0xFF7DD3E8)
+        val violet = Color(0xFF7C3AED)
+        val inputInk = Color(0xFF1E293B)
+        val navyBase = Color(0xFF0F2B52)
+        val tealBase = Color(0xFF0E7490)
+        val navyNight = Color(0xFF0A1D38)
+        val sunCore = Color(0xFFFAC871)
+        val tentFar = Color(0xFF1B5F8C)
+        val tentLit = Color(0xFFBFD8E8)
+        val tentNear = Color(0xFF0C3557)
     }
 }

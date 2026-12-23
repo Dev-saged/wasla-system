@@ -1,5 +1,6 @@
 package dev.saged.grcs.ui.ben
 
+import dev.saged.grcs.config.BrandConfig.Fixed
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -78,7 +79,7 @@ private fun detailRows(x: JSONObject): List<Pair<String, String>> {
     r += "الاسم الكامل" to x.optString("fullName")
     x.optString("nationalId").takeIf { it.isNotEmpty() }?.let { r += "رقم الهوية" to it }
     x.optString("birthDate").takeIf { it.isNotEmpty() && it != "null" }?.let { r += "تاريخ الميلاد" to it }
-    age?.let { r += "العمر" to "$it سنة" }
+    dev.saged.grcs.data.ArText.age(x)?.let { r += "العمر" to it }
     x.optString("gender").takeIf { it == "male" || it == "female" }?.let { r += "الجنس" to if (it == "male") "ذكر" else "أنثى" }
     (relLabel[x.optString("relation")] ?: if (x.optBoolean("isFamilyHead")) "رب الأسرة" else null)?.let { r += "العلاقة بالأسرة" to it }
     x.optString("familyId").takeIf { it.isNotEmpty() }?.let { r += "رقم الأسرة" to it }
@@ -260,7 +261,7 @@ private fun Completeness(head: JSONObject, family: List<JSONObject>, onMember: (
                 if (missing.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     missing.forEach { m ->
                         val sh = RoundedCornerShape(50)
-                        Box(Modifier.heightIn(min = 34.dp).clip(sh).background(if (p.dark) p.warn.copy(alpha = .12f) else Color(0xFFFFFBEB)).drawBehind { drawRoundRect(p.warn.copy(alpha = .6f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2), style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 2.dp.toPx())))) }.clickable { m.m?.let(onMember) ?: goTab(m.tab) }.padding(horizontal = 12.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.heightIn(min = 34.dp).clip(sh).background(if (p.dark) p.warn.copy(alpha = .12f) else Fixed.warnTint).drawBehind { drawRoundRect(p.warn.copy(alpha = .6f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2), style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 2.dp.toPx())))) }.clickable { m.m?.let(onMember) ?: goTab(m.tab) }.padding(horizontal = 12.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
                             Text(m.label, color = p.warn, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
                         }
                     }
@@ -335,7 +336,7 @@ private fun FamilyTab(head: JSONObject, family: List<JSONObject>, onAdd: () -> U
         orphans.forEach { o ->
             val t = o.optJSONObject("tagData")?.optJSONObject("orphan")
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(o.optString("fullName") + (Stats.ageOf(o)?.let { " · $it سنة" } ?: ""), color = p.mute, fontSize = 13.sp)
+                Text(o.optString("fullName") + (dev.saged.grcs.data.ArText.age(o)?.let { " · $it" } ?: ""), color = p.mute, fontSize = 13.sp)
                 Text((if (t?.optString("type") == "both") "يتيم الأبوين" else "يتيم الأب") + if (t?.optBoolean("soleSurvivor") == true) " · الناجي الوحيد" else "", color = p.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             }
         }
@@ -356,18 +357,18 @@ private fun FamilyTab(head: JSONObject, family: List<JSONObject>, onAdd: () -> U
         Text(g.first + "  " + buckets[i].size, color = p.mute, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         buckets[i].forEach { m ->
             val g = m.optString("gender")
-            val grad = if (g == "male") listOf(p.blue, Color(0xFF1D4ED8)) else if (g == "female") listOf(Color(0xFFDB2777), Color(0xFF9D174D)) else listOf(p.mute, Color(0xFF475569))
+            val grad = if (g == "male") listOf(p.blue, Fixed.maleDeep) else if (g == "female") listOf(Fixed.female, Fixed.femaleDeep) else listOf(p.mute, Fixed.neutralDeep)
             val orphanT = m.optJSONObject("tagData")?.optJSONObject("orphan")?.optString("type")
             Row(Modifier.fillMaxWidth().cardShadow().clip(RoundedCornerShape(14.dp)).background(p.surface).clickable { onOpen(m) }.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(androidx.compose.ui.graphics.Brush.linearGradient(grad)), contentAlignment = Alignment.Center) { Icon(if (g == "male") Fa.Mars else if (g == "female") Fa.Venus else Fa.Question, null, Modifier.size(19.dp), tint = Color.White) }
                 Column(Modifier.weight(1f)) {
                     Text(m.optString("fullName"), color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                     Row {
-                        Text(dev.saged.grcs.data.Rel.label(m) + (Stats.ageOf(m)?.let { " · $it سنة" } ?: "") + (if (m.optBoolean("isPregnant")) " · حامل" else "") + (if (m.optBoolean("isBreastfeeding")) " · مرضعة" else "") + (if (isOrphan(m)) " · " + (if (orphanT == "both") "يتيم الأبوين" else "يتيم الأب") else ""), color = p.mute, fontSize = 12.5.sp)
+                        Text(dev.saged.grcs.data.Rel.label(m) + (dev.saged.grcs.data.ArText.age(m)?.let { " · $it" } ?: "") + (if (m.optBoolean("isPregnant")) " · حامل" else "") + (if (m.optBoolean("isBreastfeeding")) " · مرضعة" else "") + (if (isOrphan(m)) " · " + (if (orphanT == "both") "يتيم الأبوين" else "يتيم الأب") else ""), color = p.mute, fontSize = 12.5.sp)
                         if (m.optString("nationalId").isEmpty()) Text(" · " + if (m.optBoolean("noIdYet")) "لا هوية بعد" else "بلا هوية", color = p.warn, fontSize = 12.5.sp)
                     }
                 }
-                Icon(Fa.ChevronLeft, null, Modifier.size(13.dp), tint = Color(0xFF94A3B8))
+                Icon(Fa.ChevronLeft, null, Modifier.size(13.dp), tint = Fixed.chev)
             }
         }
     }

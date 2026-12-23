@@ -203,7 +203,7 @@ fun AidScreen(auth: AuthState, data: DataRepo, onBack: () -> Unit) {
                         Column(Modifier.weight(1f)) {
                             Text(r.p.optString("fullName"), color = p.ink, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, maxLines = 1)
                             val h = if (r.p.optBoolean("isFamilyHead")) null else heads[r.camp]?.get(r.p.optString("familyId"))
-                            Text(dev.saged.grcs.data.Rel.label(r.p) + (dev.saged.grcs.data.Stats.ageOf(r.p)?.let { " · $it سنة" } ?: "") + (h?.let { " · أسرة " + it.optString("fullName") } ?: ""), color = p.mute, fontSize = 12.sp, maxLines = 1)
+                            Text(dev.saged.grcs.data.Rel.label(r.p) + (dev.saged.grcs.data.ArText.age(r.p)?.let { " · $it" } ?: "") + (h?.let { " · أسرة " + it.optString("fullName") } ?: ""), color = p.mute, fontSize = 12.sp, maxLines = 1)
                         }
                         if (r.entry != null) {
                             Pill(r.entry.optString("d") + if (t.ask != null && r.entry.has("q")) " · " + r.entry.opt("q") else "", p.success)

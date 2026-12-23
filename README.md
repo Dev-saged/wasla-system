@@ -1,28 +1,26 @@
 <div align="center">
 
-<img src="icon-512.png" alt="GRCS" width="132">
+<img src="docs/media/cover.jpg" alt="منظومة مخيمات النزوح: شاشات المخيمات والرئيسية وملف المستفيد" width="100%">
 
 # منظومة مخيمات النزوح
 ### Gaza Refugee Camps System — GRCS
 
-**نظام متكامل لإدارة بيانات مخيمات النزوح — يعمل بدون إنترنت، ويتزامن لحظياً بين كل الأجهزة**
+**إدارة كشوف الأسر والأفراد في مخيمات النزوح: تطبيق Android أصلي + نسخة ويب مطابقة، يعملان بلا إنترنت ويتزامنان بين كل الأجهزة**
 
 <p>
-<img src="https://img.shields.io/badge/version-3.0.0-0E7490?style=for-the-badge" alt="version">
-<img src="https://img.shields.io/badge/PWA-ready-0F2B52?style=for-the-badge&logo=pwa&logoColor=white" alt="PWA">
-<img src="https://img.shields.io/badge/Android-WebToApp-059669?style=for-the-badge&logo=android&logoColor=white" alt="Android">
-<img src="https://img.shields.io/badge/iOS-Safari%20PWA-1E293B?style=for-the-badge&logo=apple&logoColor=white" alt="iOS">
+<a href="https://github.com/Dev-saged/wasla-system/releases/latest"><img src="https://img.shields.io/github/v/release/Dev-saged/wasla-system?style=for-the-badge&color=0E7490&label=%D8%A7%D9%84%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1" alt="release"></a>
+<img src="https://img.shields.io/badge/Android-Kotlin%20%2B%20Compose-0F2B52?style=for-the-badge&logo=android&logoColor=white" alt="Android">
+<img src="https://img.shields.io/badge/Web-PWA%20%2B%20iOS-1E293B?style=for-the-badge&logo=pwa&logoColor=white" alt="PWA">
 </p>
 <p>
 <img src="https://img.shields.io/badge/Offline-First-D97706?style=flat-square" alt="Offline First">
 <img src="https://img.shields.io/badge/Firestore-REST-FFCA28?style=flat-square&logo=firebase&logoColor=black" alt="Firestore">
 <img src="https://img.shields.io/badge/Cloudflare-Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white" alt="Cloudflare">
-<img src="https://img.shields.io/badge/IndexedDB-v4-6366F1?style=flat-square" alt="IndexedDB">
-<img src="https://img.shields.io/badge/Build-Zero-10B981?style=flat-square" alt="Zero build">
 <img src="https://img.shields.io/badge/UI-Arabic%20RTL-0891B2?style=flat-square" alt="RTL">
+<img src="https://img.shields.io/badge/minSdk-23-059669?style=flat-square" alt="minSdk">
 </p>
 
-[**تجربة مباشرة**](https://dev-saged.github.io/wasla-system/) · [**الإصدارات**](https://github.com/Dev-saged/wasla-system/releases) · [**الإبلاغ عن مشكلة**](https://github.com/Dev-saged/wasla-system/issues)
+[**تنزيل التطبيق**](https://github.com/Dev-saged/wasla-system/releases/latest) · [**نسخة الويب**](https://dev-saged.github.io/wasla-system/) · [**سجل الإصدارات**](docs/releases) · [**الإبلاغ عن مشكلة**](https://github.com/Dev-saged/wasla-system/issues)
 
 </div>
 
@@ -32,216 +30,143 @@
 
 ## نبذة
 
-**GRCS** منظومة لإدارة كشوف الأسر والأفراد في مخيمات النزوح بقطاع غزة. صُمّمت لبيئة ميدانية حقيقية: اتصال متقطع، هواتف متوسطة الإمكانيات، ومستخدمون بأدوار مختلفة يعملون على نفس البيانات في نفس الوقت.
+**GRCS** منظومة لإدارة كشوف الأسر والأفراد في مخيمات النزوح بقطاع غزة. صُمّمت لبيئة ميدانية حقيقية: إنترنت متقطّع، انقطاع كهرباء، هواتف متوسطة الإمكانيات، ومستخدمون بأدوار مختلفة يعملون على نفس البيانات في الوقت نفسه.
 
-ملف HTML واحد يعمل كتطبيق **Android** عبر WebToApp، وكتطبيق **PWA** قابل للتثبيت على iPhone وأي متصفح — بدون أي خطوة بناء.
+| | |
+|:--|:--|
+| **تطبيق Android** | Kotlin + Jetpack Compose، يُبنى ويُوقَّع ويُنشر تلقائياً من GitHub Actions، ويحدّث نفسه من داخل التطبيق |
+| **نسخة الويب** | ملف `index.html` واحد، يُثبَّت كتطبيق على أي متصفح وعلى iPhone و iPad |
+| **التطابق** | كل ميزة تُضاف للتطبيق تُضاف للويب في الدفعة نفسها ويُنشر الاثنان معاً |
+
+## الشاشات
+
+<div align="center">
+<img src="docs/media/camp.png" width="19%" alt="لوحة المخيم"> <img src="docs/media/people.png" width="19%" alt="كشف الأفراد"> <img src="docs/media/person.png" width="19%" alt="تفاصيل الفرد ومؤشر الهشاشة"> <img src="docs/media/export.png" width="19%" alt="تصدير الكشوف"> <img src="docs/media/dark.png" width="19%" alt="الوضع الليلي">
+</div>
+
+> **شمس الاكتمال:** في صدر الرئيسية ترتفع الشمس فوق الخيام بقدر اكتمال بيانات المخيم، من الأفق عند 0% إلى القمة عند 100%. الضغط على النسبة يفتح مركز الجودة. كل الأسماء والأرقام في الصور تجريبية.
+
+## المزايا الأساسية
 
 <table>
 <tr>
-<td align="center" width="25%"><img src="https://img.shields.io/badge/-%D8%A3%D9%88%D9%81%D9%84%D8%A7%D9%8A%D9%86-0F2B52?style=for-the-badge" alt=""><br><sub>يعمل كاملاً بلا إنترنت بعد أول دخول</sub></td>
-<td align="center" width="25%"><img src="https://img.shields.io/badge/-%D9%85%D8%B2%D8%A7%D9%85%D9%86%D8%A9-0E7490?style=for-the-badge" alt=""><br><sub>أي تعديل يظهر عند الجميع فوراً</sub></td>
-<td align="center" width="25%"><img src="https://img.shields.io/badge/-%D8%A7%D8%B3%D8%AA%D9%8A%D8%B1%D8%A7%D8%AF%20%D8%B0%D9%83%D9%8A-059669?style=for-the-badge" alt=""><br><sub>يفهم أي كشف Excel عربي تلقائياً</sub></td>
-<td align="center" width="25%"><img src="https://img.shields.io/badge/-%D8%A5%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA-D97706?style=for-the-badge" alt=""><br><sub>Push لأندرويد و iPhone</sub></td>
+<td width="50%" valign="top">
+
+**العمل الميداني**
+- يعمل كاملاً بلا إنترنت بعد أول دخول، وترفع التعديلات تلقائياً عند عودة الشبكة
+- مزامنة بنبض الخادم: فحص كل 45 ثانية أثناء الفتح، ومزامنة خلفية كل 6 ساعات
+- استيراد ذكي لأي كشف Excel عربي، ومطابقة السجل الوطني للملفات الضخمة بالتدفق
+
+</td>
+<td width="50%" valign="top">
+
+**الكشوف والتقارير**
+- كشف الأسر الكامل بصف واحد لكل أسرة، أو أرباب الأسر فقط
+- Excel منسّق وCSV وطباعة، بالخلفية مع شريط تقدّم وإشعار وإلغاء
+- «ملفاتي»: كل الكشوف المحفوظة مع فتح ومشاركة وحذف
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+**المتابعة والإدارة**
+- مؤشر الهشاشة وجودة البيانات لكل مخيم، قابلان للضغط والتعمّق
+- تنبيه المخيمات الراكدة، وآخر تعديل، والتعديلات بانتظار الرفع
+- سجل نشاط، سلة محذوفات، نسخ احتياطي يومي
+
+</td>
+<td valign="top">
+
+**التواصل**
+- رسائل المخيم والمستفيدين والرسائل العامة، مع صادر يُرسل تلقائياً
+- إشعارات الرسائل على الهاتف، ونافذة «إصدار جديد» عند الدخول
+- تنزيل التحديث بالخلفية على الواي فاي، والتحقق من توقيعه قبل التثبيت
+
+</td>
 </tr>
 </table>
-
----
 
 ## الأدوار والصلاحيات
 
 | الدور | ما يستطيع فعله |
 |:--|:--|
-| **المسؤول العام** | إدارة كل المخيمات والحسابات · رؤية كلمات مرور الحسابات · تقارير وتصدير شامل · إرسال إشعارات جماعية · سجل نشاط المناديب · حذف وإفراغ المخيمات |
-| **مندوب المخيم** | إدارة أسر وأفراد مخيمه · استيراد وتصدير Excel · تعديل معلومات المخيم · الرد على طلبات المستفيدين · مراسلة الإدارة والمستفيدين |
-| **مدخل البيانات** | إضافة وتعديل الأفراد واستيراد الكشوف لمخيمه |
-| **المستفيد (رب الأسرة)** | ملف شخصي · إدارة أفراد أسرته · طلبات مساعدة · إشعارات · تواصل مباشر مع إدارة المخيم |
+| **المسؤول العام** | كل المخيمات والحسابات · لوحة المؤشرات الموحّدة · التقارير والتصدير الشامل · مطابقة السجل الوطني · سجل النشاط · حذف وإفراغ المخيمات |
+| **مندوب المخيم** | أسر وأفراد مخيمه · الاستيراد والتصدير · معلومات المخيم · طلبات المستفيدين · المراسلة |
+| **مدخل البيانات** | إضافة وتعديل الأفراد واستيراد الكشوف لمخيمه · الرسائل |
+| **المستفيد (رب الأسرة)** | ملف أسرته وأفرادها · طلبات المساعدة · التواصل مع إدارة المخيم · مزامنة تلقائية |
 
-> حساب المستفيد يُنشأ تلقائياً عند استيراد الكشف: **اسم المستخدم = رقم الهوية**، وكلمة المرور الافتراضية قابلة للتغيير.
+> حساب المستفيد يُنشأ تلقائياً عند الاستيراد: **اسم المستخدم = رقم الهوية**، ويُطلب تغيير كلمة المرور عند أول دخول.
 
----
+## التثبيت
 
-## المزايا
+| الجهاز | الطريقة |
+|:--|:--|
+| **Android** | نزّل ملف `GRCS-vX.Y.Z-bN.apk` من [آخر إصدار](https://github.com/Dev-saged/wasla-system/releases/latest). التحديثات اللاحقة تصل من داخل التطبيق |
+| **iPhone / iPad** | افتح [نسخة الويب](https://dev-saged.github.io/wasla-system/) ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية» (يعمل من Safari وChrome وEdge) |
+| **كمبيوتر** | افتح نسخة الويب في Chrome أو Edge واضغط «تثبيت» |
 
-<details open>
-<summary><b>إدارة البيانات</b></summary>
+## المعمارية
 
-- لوحة إحصائيات لحظية: الأسر، الأفراد، الرضّع، الحوامل، المرضعات، الأمراض المزمنة، الإعاقات، الأرامل
-- بحث وتصفية متقدمة حسب العمر والجنس والحالة الصحية والاجتماعية
-- كشف التكرار الوطني: يمنع تسجيل نفس رقم الهوية في مخيمين
-- سجل تعديلات كامل لكل فرد: من عدّل، ماذا، ومتى
-- تنبيه عند تعديل نفس السجل من جهازين بنفس اللحظة
-
-</details>
-
-<details open>
-<summary><b>الاستيراد والتصدير</b></summary>
-
-- استيراد ذكي يتعرّف تلقائياً على ثلاثة أشكال للكشوف: أفقي (رب أسرة + زوجة + أبناء)، مختصر بالأعداد، وصف لكل فرد
-- تطبيع عربي للعناوين والقيم، وحفظ أي عمود غير معروف كحقل إضافي بلا فقدان بيانات
-- **توقيع GRCS:** الملف المُصدَّر يحمل نسخة كاملة مخفية من البيانات، فإعادة رفعه تسترجع كل حقل بدقة 100% بلا تكرار
-- تصدير Excel منسّق بهوية المنظومة، و CSV، وطباعة، مع نسخة محلية من كل ملف
-
-</details>
-
-<details open>
-<summary><b>صفحة المستفيد</b></summary>
-
-- **ملفي:** الاسم والهوية مقفولان · تعديل الهاتف والعنوان والحالة الصحية والوضع المعيشي والاحتياج الطارئ
-- **أسرتي:** إضافة مولود أو فرد · تحديث الحمل والرضاعة · بيانات صحية لكل فرد · حذف ابن بتأكيد مزدوج
-- **طلباتي:** غذاء، دواء، ملابس، مأوى، مساعدة مالية — مع حالة الطلب ورد المندوب
-- **إشعاراتي:** تفعيل الإشعارات، آخر الإشعارات، وسجل التعديلات على بيانات الأسرة
-
-</details>
-
-<details open>
-<summary><b>الاعتمادية</b></summary>
-
-- إعادة محاولة ذكية بتراجع أسّي لكل طلب شبكة
-- فحص اتصال فعلي (لا يعتمد على مؤشر المتصفح وحده)
-- مزامنة فورية عند العودة للتطبيق أو رجوع الإنترنت
-- طابور مزامنة ذاتي التنظيف، وترقية قاعدة بيانات تراكمية آمنة
-- تنظيف دوري تلقائي يُبقي التطبيق خفيفاً بعد أشهر من الاستخدام
-- نسخ احتياطي واستعادة كاملة، وفحص تحديثات تلقائي
-
-</details>
-
----
-
-## البنية
-
-```mermaid
-flowchart LR
-    subgraph Devices[الأجهزة]
-        A[Android APK<br/>WebToApp]
-        B[iPhone / Browser<br/>PWA]
-    end
-    subgraph Local[على الجهاز]
-        IDB[(IndexedDB)]
-        SW[Service Worker]
-    end
-    FS[(Cloud Firestore<br/>REST API)]
-    CF[Cloudflare Worker<br/>grcs-push]
-    FCM[FCM HTTP v1]
-    WP[Web Push RFC 8291]
-
-    A --> IDB
-    B --> IDB
-    B --> SW
-    IDB <-->|مزامنة ودمج| FS
-    A -. تسجيل جهاز .-> FS
-    B -. اشتراك .-> FS
-    CF --> FS
-    CF --> FCM --> A
-    CF --> WP --> SW
+```
+Android (Kotlin/Compose)          Web (index.html)
+   │  FamCache (SQLite)              │  IndexedDB
+   │  WorkManager: sync · msgs · update
+   └──────────────┬───────────────────┘
+                  ▼
+        Firestore REST  ◄── sync/pulse (عدّادات تغيّر لكل مخيم)
+                  ▲
+        Cloudflare Worker (عمليات الإدارة فقط)
 ```
 
-<details>
-<summary><b>كيف تعمل المزامنة</b></summary>
+- **الرصيد والإحصاءات مشتقة دائماً** من البيانات، والحذف ناعم إلى سلة المحذوفات.
+- **قواعد Firestore** تفرض عزل المخيمات والأدوار على الخادم؛ فحوص الواجهة تجميلية فقط.
+- **الهوية البصرية** في مكان واحد: `config/BrandConfig.kt` للتطبيق وكتلة الألوان في `index.html` للويب.
 
-- **IndexedDB** هو مصدر الحقيقة على الجهاز، فالتطبيق يعمل ويحفظ بلا إنترنت
-- بيانات كل مخيم تُحفظ سحابياً كمستند واحد مضغوط (gzip) لتقليل القراءات والكتابات
-- الدمج يتم على مستوى الفرد: التعديل الأحدث يفوز، والحذف لا يلغي تعديلاً أحدث منه
-- الإفراغ الكامل لمخيم علامة مركزية يلتقطها كل جهاز عند أول مزامنة
-- المعلومات المشتركة (اسم المخيم، اسم وهاتف المستفيد) لها مصدر حقيقة واحد يُنشر لكل من يعتمد عليه
+## بنية المستودع
 
-</details>
-
----
-
-## التقنيات
-
-| الطبقة | التقنية |
-|:--|:--|
-| الواجهة | HTML5 · CSS3 · Vanilla JavaScript (ES Modules) — ملف واحد بلا بناء |
-| التخزين المحلي | IndexedDB (مخطط تصريحي v4) · localStorage |
-| السحابة | Cloud Firestore عبر REST API مباشرة |
-| الإشعارات | Cloudflare Workers · FCM HTTP v1 · Web Push (VAPID) |
-| Excel | SheetJS للقراءة · ExcelJS للتصدير المنسّق (مخزّنة للعمل أوفلاين) |
-| التوزيع | GitHub Pages (PWA) · WebToApp (Android APK) |
-
----
-
-## هيكل المستودع
-
-```text
-wasla-system/
-├──           التطبيق الكامل (Android + PWA)
-├──         Service Worker — كاش أوفلاين واستقبال الإشعارات
-├──      هوية تطبيق الويب القابل للتثبيت
-├──   Cloudflare Worker لإرسال الإشعارات
-├── icon-192.png             أيقونة التطبيق
-├── icon-512.png             أيقونة التطبيق بدقة عالية
-├── icon-maskable-512.png    أيقونة Android التكيفية
-└── apple-touch-icon.png     أيقونة iPhone
+```
+android/                  تطبيق Android
+  app/src/main/java/dev/saged/grcs/
+    config/               BrandConfig: الاسم، الألوان، الضبط
+    auth/                 الدخول والجلسة
+    data/                 المزامنة، الاستيراد، التصدير، الرسائل، التحديث
+    ui/                   الشاشات حسب المجال + components + motion + theme
+index.html  sw.js         نسخة الويب (PWA)
+docs/
+  README.md               فهرس التوثيق
+  releases/               ملاحظات كل إصدار (الإضافات / المميزات / الإصلاحات)
+  repo-map.md             خريطة الميزات والملفات والقرارات والأخطاء المحلولة
+  ARCHITECTURE.md         تفاصيل المعمارية
+  web-spec/               مواصفة الويب وأدوات اللقطات والمقارنة
+  media/  archive/        صور README · خطط قديمة
+tools/                    ui_audit.py · repomap.py
+prototype/                اتجاهات التصميم والهوية
+.github/workflows/        بناء APK ونشر الإصدارات
 ```
 
----
+## البناء والنشر
 
-## التشغيل والنشر
+```bash
+cd android
+./gradlew testDebugUnitTest assembleDebug     # اختبارات + بناء محلي
+python3 ../tools/ui_audit.py                   # تدقيق الواجهة
+```
 
-<details open>
-<summary><b>1 — نسخة الويب (PWA)</b></summary>
+- كل push إلى `main` يبني APK موقّعاً، وينشر نسخة الويب على GitHub Pages.
+- الإصدار يُنشر من تشغيل يدوي للـworkflow بالمدخل `publish=true`، بوسم `vX.Y.Z-bN`.
+- رقم الإصدار موحّد بين `android/gradle.properties` و`version.json` و`APP_VERSION` في الويب.
 
-1. ارفع كل ملفات المستودع إلى الفرع `main`
-2. فعّل **GitHub Pages** من إعدادات المستودع على الفرع `main`
-3. افتح الرابط من الهاتف:
-   - **Android / Chrome:** سيظهر زر التثبيت تلقائياً
-   - **iPhone / Safari:** زر المشاركة ← **إضافة إلى الشاشة الرئيسية**
+## التوثيق
 
-</details>
-
-<details>
-<summary><b>2 — تطبيق Android</b></summary>
-
-1. أنشئ مشروعاً جديداً في **WebToApp** من ملف `index.html`
-2. اضبط `targetSdk` على 28 وفعّل تجاوز CORS
-3. انشر ملف APK في [الإصدارات](https://github.com/Dev-saged/wasla-system/releases) — التطبيق يفحص الإصدارات الجديدة تلقائياً
-
-</details>
-
-<details>
-<summary><b>3 — خادم الإشعارات</b></summary>
-
-1. انشر `grcs-push-worker.js` على **Cloudflare Workers**
-2. اضبط الأسرار التالية من لوحة Cloudflare (لا تضعها في الكود أبداً):
-
-| السر | الغرض |
-|:--|:--|
-| `FIREBASE_SA` | حساب خدمة Firebase للوصول إلى Firestore و FCM |
-| `VAPID_PRIVATE_JWK` | مفتاح توقيع Web Push |
-| `PUSH_ADMIN_KEY` | حماية نقطة الإرسال |
-
-</details>
-
----
-
-## الأمان والخصوصية
-
-- كلمات المرور تُشفَّر بـ **PBKDF2**، والجلسات لها مدة صلاحية مع خيار "تذكّرني"
-- الأسرار تعيش في Cloudflare Secrets فقط، ولا يوجد أي مفتاح خاص داخل الكود
-- كل نص يُعرض يمر عبر تهريب HTML لمنع حقن الشيفرات
-- المستفيد لا يستطيع تعديل اسمه أو رقم هويته، ولا حذف الزوجة أو تغيير صلة القرابة
-- حذف الحساب أو تعطيله من الإدارة يُخرج المستخدم من جهازه فوراً
-
----
-
-## سجل الإصدارات
-
-| الإصدار | أبرز ما فيه |
-|:--|:--|
-| **3.0.0** | صفحة مستفيد بأربعة تبويبات وطلبات مساعدة · توقيع التصدير وإعادة استيراد مطابقة · مزامنة ذكية وتنظيف دوري · أيقونة جديدة |
-| **2.9.x** | مصدر حقيقة موحّد لاسم المخيم وبيانات المستفيد · إفراغ مركزي للمخيم · إعادة محاولة ذكية · ترقية قاعدة البيانات |
-| **2.8.x** | إشعارات Web Push لـ iPhone · نسخة PWA على GitHub Pages |
+- [فهرس التوثيق](docs/README.md) · [خريطة المستودع](docs/repo-map.md) · [المعمارية](docs/ARCHITECTURE.md) · [سجل الإصدارات](docs/releases)
 
 ---
 
 <div align="center">
 
-**تطوير:** المهندس ساجد العبادلة · [@Dev-saged](https://github.com/Dev-saged)
-
-<sub>جميع الحقوق محفوظة © 2026</sub>
+تطوير: **المهندس ساجد العبادلة** — غزة
 
 </div>
 
 </div>
-

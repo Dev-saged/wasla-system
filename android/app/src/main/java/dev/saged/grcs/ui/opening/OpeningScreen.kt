@@ -1,5 +1,6 @@
 package dev.saged.grcs.ui.opening
 
+import dev.saged.grcs.config.BrandConfig.Fixed
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.Animatable
@@ -100,9 +101,9 @@ fun OpeningScreen(ready: Boolean = true, onDone: () -> Unit) {
             Text("منظومة مخيمات النزوح", Modifier.padding(top = 14.dp).graphicsLayer { alpha = t1.value; translationY = (1f - t1.value) * 12.dp.toPx() },
                 color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, lineHeight = 36.sp)
             Box(Modifier.padding(top = 14.dp).graphicsLayer { alpha = t2.value; scaleX = t2.value }.width(34.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Brush.horizontalGradient(listOf(p.tealL, p.pri))))
-            Text("تطوير", Modifier.padding(top = 12.dp).graphicsLayer { alpha = t2.value * .8f }, color = Color(0xFF7FA6C0), fontSize = 11.5.sp)
+            Text("تطوير", Modifier.padding(top = 12.dp).graphicsLayer { alpha = t2.value * .8f }, color = Fixed.onNavyFaint, fontSize = 11.5.sp)
             Text(BrandConfig.Dev.NAME, Modifier.padding(top = 2.dp).graphicsLayer { alpha = t2.value; translationY = (1f - t2.value) * 8.dp.toPx() },
-                color = Color(0xFFD6E6F2), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                color = Fixed.onNavySoft, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             androidx.compose.foundation.Canvas(Modifier.padding(top = 34.dp).width(220.dp).height(8.dp)) {
                 val h = 5.dp.toPx(); val y = size.height / 2; val w = size.width
                 drawRoundRect(Color.White.copy(alpha = .12f), androidx.compose.ui.geometry.Offset(0f, y - h / 2), androidx.compose.ui.geometry.Size(w, h), androidx.compose.ui.geometry.CornerRadius(h / 2))
@@ -113,7 +114,7 @@ fun OpeningScreen(ready: Boolean = true, onDone: () -> Unit) {
                 val sx = w - fw + fw * (1f - shine)
                 drawRoundRect(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = .55f), Color.Transparent), startX = sx - 30.dp.toPx(), endX = sx + 30.dp.toPx()), androidx.compose.ui.geometry.Offset(x0, y - h / 2), androidx.compose.ui.geometry.Size(fw, h), androidx.compose.ui.geometry.CornerRadius(h / 2))
             }
-            Text(if (ready && prog.value >= .99f) "جاهز" else "جارٍ تجهيز بياناتك", Modifier.padding(top = 10.dp).graphicsLayer { alpha = t2.value * .85f }, color = Color(0xFF7FA6C0), fontSize = 12.sp)
+            Text(if (ready && prog.value >= .99f) "جاهز" else "جارٍ تجهيز بياناتك", Modifier.padding(top = 10.dp).graphicsLayer { alpha = t2.value * .85f }, color = Fixed.onNavyFaint, fontSize = 12.sp)
         }
     }
 }

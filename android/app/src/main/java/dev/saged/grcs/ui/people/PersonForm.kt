@@ -1,5 +1,6 @@
 package dev.saged.grcs.ui.people
 
+import dev.saged.grcs.config.BrandConfig.Fixed
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -230,7 +231,7 @@ internal fun PersonForm(src: JSONObject, all: List<JSONObject>, campId: String, 
                 Column {
                     Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("العمر المحسوب", color = p.ink, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
-                        Text(age?.let { "$it سنة" } ?: "—", color = p.mute, fontSize = 13.sp)
+                        Text(age?.let { dev.saged.grcs.data.ArText.years(it) } ?: "—", color = p.mute, fontSize = 13.sp)
                     }
                     AgeChips(dob, gender, if (head) "head" else src.optString("relation"), head)
                 }
@@ -355,11 +356,11 @@ internal fun AgeChips(dob: String, gender: String, relation: String, head: Boole
     if (age == null) { Text("أدخل تاريخ الميلاد ليُصنَّف تلقائياً", color = p.mute, fontSize = 13.sp); return }
     val probe = JSONObject().put("birthDate", dob).put("gender", gender).put("relation", relation).put("isFamilyHead", head)
     val keys = Derive.keys(probe).filter { it in listOf("infant", "under2", "preschool", "child", "school", "youth", "midAdult", "elderly") }
-    val (bg, fg, ic, t) = when { age < 18 -> listOf(Color(0xFFFEF3C7), Color(0xFF92400E), Fa.Child, "طفل"); age >= 60 -> listOf(Color(0xFFEDE9FE), Color(0xFF5B21B6), Fa.PersonCane, "كبير سن"); else -> listOf(Color(0xFFDBEAFE), Color(0xFF1E40AF), Fa.User, "بالغ") }
+    val (bg, fg, ic, t) = when { age < 18 -> listOf(Fixed.childBg, Fixed.childFg, Fa.Child, "طفل"); age >= 60 -> listOf(Fixed.elderBg, Fixed.elderFg, Fa.PersonCane, "كبير سن"); else -> listOf(Fixed.adultBg, Fixed.adultFg, Fa.User, "بالغ") }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.background(bg as Color, CircleShape).padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             Icon(ic as ImageVector, null, Modifier.size(11.dp), tint = fg as Color)
-            Text("$t · $age سنة", color = fg, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("$t · ${dev.saged.grcs.data.ArText.years(age)}", color = fg, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
         keys.forEach { k -> Text(dev.saged.grcs.data.PFilter.label(k), color = p.ink, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.background(p.surface2, CircleShape).padding(horizontal = 10.dp, vertical = 4.dp)) }
     }
@@ -385,8 +386,8 @@ internal fun GenderSeg(gender: String, unknown: Boolean = true, onSel: (String) 
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items.forEach { (k, l, ic) ->
             val on = gender == k
-            val c = when { !on -> p.mute; k == "male" -> p.blue; k == "female" -> Color(0xFFDB2777); else -> if (p.dark) p.tealL else p.tealD }
-            val bg = when { !on -> p.surface; k == "male" -> p.blue.copy(alpha = .09f); k == "female" -> Color(0xFFDB2777).copy(alpha = .06f); else -> p.pri.copy(alpha = .08f) }
+            val c = when { !on -> p.mute; k == "male" -> p.blue; k == "female" -> Fixed.female; else -> if (p.dark) p.tealL else p.tealD }
+            val bg = when { !on -> p.surface; k == "male" -> p.blue.copy(alpha = .09f); k == "female" -> Fixed.female.copy(alpha = .06f); else -> p.pri.copy(alpha = .08f) }
             Row(Modifier.weight(1f).heightIn(min = 46.dp).clip(shape).background(bg).border(1.5.dp, if (!on) p.line else if (k == "unknown") p.pri else c, shape).clickable { onSel(k) }, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 Icon(ic, null, Modifier.size(14.dp), tint = c); Spacer(Modifier.width(6.dp))
                 Text(l, color = c, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
