@@ -1,5 +1,6 @@
 package dev.saged.grcs.ui.home
 
+import dev.saged.grcs.config.BrandConfig.Fixed
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -129,7 +130,7 @@ private fun Donut(male: Int, female: Int, unknown: Int) {
 @Composable
 private fun AgeBars(infant: Int, child: Int, adult: Int, elderly: Int) {
     val p = LocalPalette.current
-    val cats = listOf(Triple("رضّع أقل من سنة", infant, Color(0xFFDC2626)), Triple("أطفال 1-18", child, Color(0xFFD97706)), Triple("بالغون 18-60", adult, Color(0xFF0E7490)), Triple("كبار السن +60", elderly, Color(0xFF7C3AED)))
+    val cats = listOf(Triple("رضّع أقل من سنة", infant, Fixed.errBase), Triple("أطفال 1-18", child, Fixed.amberDeep), Triple("بالغون 18-60", adult, Fixed.tealBase), Triple("كبار السن +60", elderly, Fixed.violet))
     val mx = cats.maxOf { it.second }.coerceAtLeast(1)
     QCard {
         cats.forEach { (l, v, c) ->

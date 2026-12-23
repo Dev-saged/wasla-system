@@ -136,7 +136,7 @@ fun QueryPage(auth: AuthState, data: DataRepo, onBack: () -> Unit) {
                     Box(Modifier.size(40.dp).background(if (fem) p.pregnant else p.navy, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) { androidx.compose.material3.Icon(if (fem) dev.saged.grcs.ui.icons.Fa.Venus else dev.saged.grcs.ui.icons.Fa.Mars, null, Modifier.size(16.dp), tint = androidx.compose.ui.graphics.Color.White) }
                     Column(Modifier.weight(1f)) {
                         Text(x.optString("fullName"), color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                        Text(dev.saged.grcs.data.Rel.label(x) + (dev.saged.grcs.data.Stats.ageOf(x)?.let { " · $it سنة" } ?: "") + " · " + x.optString("nationalId").ifEmpty { "بلا هوية" }, color = p.mute, fontSize = 12.sp)
+                        Text(dev.saged.grcs.data.Rel.label(x) + (dev.saged.grcs.data.ArText.age(x)?.let { " · $it" } ?: "") + " · " + x.optString("nationalId").ifEmpty { "بلا هوية" }, color = p.mute, fontSize = 12.sp)
                         if (camps.size > 1) Text(camps.firstOrNull { it.first == x.optString("campId") }?.second.orEmpty(), color = p.mute, fontSize = 12.sp)
                     }
                 }

@@ -1,5 +1,13 @@
 package dev.saged.grcs.ui.camps
 
+import dev.saged.grcs.ui.components.ToolTile
+import dev.saged.grcs.data.ArText
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
@@ -98,11 +106,13 @@ fun CampsScreen(auth: AuthState, data: DataRepo, onOpen: (String) -> Unit = {}, 
         AppHeader("المخيمات", "", conn = null, mark = Fa.Tents, search = true)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (admin) {
-                Btn("مطابقة كشف وطني شامل (مطابقة وتكميل بيانات)", { sub = "reconcile" }, Modifier.fillMaxWidth(), BtnKind.Outline, Fa.UsersViewfinder)
-                Btn("كشوفات التصنيفات لكل المخيمات (أيتام، حوامل...)", { sub = "cats" }, Modifier.fillMaxWidth(), BtnKind.Outline, Fa.LayerGroup)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Btn("المساعدات — كل المخيمات", { sub = "aid" }, Modifier.weight(1f), BtnKind.Outline, Fa.BoxOpen)
-                    Btn("مركز الجودة", { sub = "quality" }, Modifier.weight(1f), BtnKind.Outline, Fa.ShieldHalved)
+                Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ToolTile(Fa.UsersViewfinder, "مطابقة كشف وطني", "مطابقة وتكميل البيانات الناقصة", Modifier.weight(1f).fillMaxHeight()) { sub = "reconcile" }
+                    ToolTile(Fa.LayerGroup, "كشوفات التصنيفات", "أيتام، حوامل، مرضى… لكل المخيمات", Modifier.weight(1f).fillMaxHeight()) { sub = "cats" }
+                }
+                Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ToolTile(Fa.BoxOpen, "المساعدات", "المستحقون والمستلمون", Modifier.weight(1f).fillMaxHeight()) { sub = "aid" }
+                    ToolTile(Fa.ShieldHalved, "مركز الجودة", "نواقص وأخطاء الكشوف", Modifier.weight(1f).fillMaxHeight()) { sub = "quality" }
                 }
                 Btn("تصدير بيانات المخيمات", { sub = "export" }, Modifier.fillMaxWidth(), BtnKind.Navy, Fa.FileExcel)
                 SearchBox(q, { q = it }, "بحث موحّد: اسم شخص أو مخيم...")
@@ -115,7 +125,7 @@ fun CampsScreen(auth: AuthState, data: DataRepo, onOpen: (String) -> Unit = {}, 
             }
             if (admin) {
                 val stale = camps.filter { c -> c.stats.total > 0 && lastEdit[c.id]?.let { it > 0 && System.currentTimeMillis() - it > 3 * 86_400_000L } == true }
-                if (stale.isNotEmpty()) dev.saged.grcs.ui.components.OfflineBanner("${fa(stale.size)} مخيم بلا تعديل منذ أكثر من 3 أيام: " + stale.take(4).joinToString("، ") { it.name } + if (stale.size > 4) "…" else "")
+                if (stale.isNotEmpty()) dev.saged.grcs.ui.components.OfflineBanner("${ArText.camps(stale.size)} بلا تعديل منذ أكثر من 3 أيام: " + stale.take(4).joinToString("، ") { it.name } + if (stale.size > 4) "…" else "")
             }
             if (note.isNotEmpty()) Text(note, color = p.mute, fontSize = 12.sp)
             if (camps.isEmpty()) EmptyState(Fa.Tent, "لا توجد مخيمات بعد", "أنشئ حساب مندوب مخيم من شاشة الحسابات")
@@ -123,31 +133,44 @@ fun CampsScreen(auth: AuthState, data: DataRepo, onOpen: (String) -> Unit = {}, 
                 val info = infos[c.id]
                 val crit = critFam[c.id] ?: 0
                 QCard(Modifier, { onOpen(c.id) }) {
-                    Text(c.name, color = p.ink, fontSize = 15.5.sp, fontWeight = FontWeight.Bold)
-                    Text(info?.supervisor?.ifEmpty { null } ?: "—", color = p.mute, fontSize = 12.5.sp, modifier = Modifier.padding(top = 2.dp, bottom = 8.dp))
-                    Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Stat(fa(c.stats.total), "فرد"); Stat(fa(c.stats.families), "أسرة")
-                        Stat(info?.lastUpdated?.takeIf { it > 0 }?.let { fmt.format(Date(it)) } ?: "—", "آخر تحديث")
-                        lastEdit[c.id]?.takeIf { it > 0 }?.let { t ->
-                            val d = ((System.currentTimeMillis() - t) / 86_400_000L).toInt()
-                            Stat(if (d <= 0) "اليوم" else "قبل ${fa(d)} يوم", "آخر تعديل بيانات", if (d > 3) p.warn else null)
+                    val pct = quality[c.id] ?: 0
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(c.name, color = p.head, fontSize = 16.5.sp, lineHeight = 25.sp, fontWeight = FontWeight.Bold)
+                            Text(info?.supervisor?.ifEmpty { null } ?: "لم يُحدَّد مسؤول", color = p.mute, fontSize = 12.5.sp)
                         }
-                        if (crit > 0) Stat(fa(crit), "أسرة حرجة", p.acc)
-                        (waiting[c.id] ?: 0).takeIf { it > 0 }?.let { Stat(fa(it), "بانتظار الرفع", p.warn) }
-                    }
-                    Row(Modifier.padding(top = 2.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("اكتمال البيانات", color = p.mute, fontSize = 12.sp)
-                        val pct = quality[c.id] ?: 0
-                        Ring(pct / 100f, if (pct >= 85) p.success else if (pct >= 60) p.warn else p.danger, 46.dp, "$pct%")
-                    }
-                    Btn("عرض التفاصيل", { onOpen(c.id) }, Modifier.fillMaxWidth(), BtnKind.Outline, Fa.ArrowLeft, small = true)
-                    Btn("تحميل كشف Excel", {
-                        scope.launch {
-                            val r = withContext(Dispatchers.IO) { data.export.run("xlsx", c.id, c.name, data.people.persons(c.id), false) }
-                            note = if (r.ok) "تم حفظ ${r.count} سجل: ${r.name}" else "تعذّر الحفظ — تحقق من إذن التخزين"
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Ring(pct / 100f, if (pct >= 85) p.success else if (pct >= 60) p.warn else p.danger, 48.dp, "$pct%")
+                            Text("اكتمال", color = p.mute, fontSize = 11.sp, lineHeight = 17.sp)
                         }
-                    }, Modifier.fillMaxWidth().padding(top = 8.dp), BtnKind.Outline, Fa.Download, small = true)
-                    if (admin) Btn("حذف المخيم", { del = c }, Modifier.fillMaxWidth().padding(top = 8.dp), BtnKind.Danger, Fa.Trash, small = true)
+                    }
+                    val days = lastEdit[c.id]?.takeIf { it > 0 }?.let { ((System.currentTimeMillis() - it) / 86_400_000L).toInt() }
+                    val wait = waiting[c.id] ?: 0
+                    val cells = listOfNotNull(
+                        Triple(fa(c.stats.total), "فرد", null), Triple(fa(c.stats.families), "أسرة", null),
+                        if (crit > 0) Triple(fa(crit), "أسرة حرجة", p.danger) else null,
+                        days?.let { Triple(if (it <= 0) "اليوم" else "قبل ${ArText.days(it)}", "آخر تعديل", if (it > 3) p.warn else null) },
+                        info?.lastUpdated?.takeIf { it > 0 }?.let { Triple(fmt.format(Date(it)), "آخر تحديث", null) },
+                        if (wait > 0) Triple(fa(wait), "بانتظار الرفع", p.warn) else null,
+                    )
+                    cells.chunked(3).forEach { row ->
+                        Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            row.forEach { (v, l, col) -> Box(Modifier.weight(1f)) { Stat(v, l, col) } }
+                            repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Btn("التفاصيل", { onOpen(c.id) }, Modifier.weight(1f), BtnKind.Outline, Fa.ArrowLeft, small = true)
+                        Btn("كشف Excel", {
+                            scope.launch {
+                                val r = withContext(Dispatchers.IO) { data.export.run("xlsx", c.id, c.name, data.people.persons(c.id), false) }
+                                note = if (r.ok) "تم حفظ ${r.count} سجل: ${r.name}" else "تعذّر الحفظ — تحقق من إذن التخزين"
+                            }
+                        }, Modifier.weight(1f), BtnKind.Outline, Fa.Download, small = true)
+                        if (admin) Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(p.danger.copy(alpha = if (p.dark) .18f else .08f)).clickable(role = androidx.compose.ui.semantics.Role.Button) { del = c }, contentAlignment = Alignment.Center) {
+                            Icon(Fa.Trash, "حذف ${c.name}", Modifier.size(15.dp), tint = p.danger)
+                        }
+                    }
                 }
             }
             Spacer(Modifier.height(16.dp))

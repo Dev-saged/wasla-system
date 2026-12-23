@@ -1,5 +1,6 @@
 package dev.saged.grcs.ui.more
 
+import dev.saged.grcs.config.BrandConfig.Fixed
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -38,6 +39,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import dev.saged.grcs.ui.motion.autoEntrance
+import dev.saged.grcs.ui.motion.pressScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -119,7 +122,7 @@ fun MoreScreen(auth: AuthState, data: DataRepo, onLogout: () -> Unit) {
 private fun Group(title: String?, tint: androidx.compose.ui.graphics.Color? = null, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
     val p = LocalPalette.current
     val shape = RoundedCornerShape(18.dp)
-    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+    Column(Modifier.autoEntrance(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
         if (title != null) Text(title, Modifier.padding(horizontal = 6.dp), color = tint ?: p.mute, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
         Column(Modifier.fillMaxWidth().clip(shape).background(p.surface).border(1.dp, p.line, shape), content = content)
     }
@@ -129,7 +132,8 @@ private fun Group(title: String?, tint: androidx.compose.ui.graphics.Color? = nu
 private fun NavRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, sub: String? = null, tint: androidx.compose.ui.graphics.Color? = null, badge: String? = null, last: Boolean = false, onClick: () -> Unit) {
     val p = LocalPalette.current
     val c = tint ?: if (p.dark) p.tealL else p.tealD
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 60.dp).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    Row(Modifier.fillMaxWidth().pressScale(src, .985f).clickable(interactionSource = src, indication = androidx.compose.material3.ripple(), onClick = onClick).heightIn(min = 60.dp).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.size(38.dp).clip(RoundedCornerShape(11.dp)).background(c.copy(alpha = .14f)), contentAlignment = Alignment.Center) { Icon(icon, null, Modifier.size(17.dp), tint = c) }
         Column(Modifier.weight(1f)) {
             Text(title, color = tint ?: p.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
@@ -189,7 +193,7 @@ private fun Settings(auth: AuthState, data: DataRepo, onLogout: () -> Unit, go: 
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(auth.user.fullName, color = androidx.compose.ui.graphics.Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                        Text(listOfNotNull(roleLabel, campName).joinToString(" · "), color = androidx.compose.ui.graphics.Color(0xFF9FC3DB), fontSize = 12.5.sp, maxLines = 1)
+                        Text(listOfNotNull(roleLabel, campName).joinToString(" · "), color = Fixed.onNavyLink, fontSize = 12.5.sp, maxLines = 1)
                     }
                     Text("v${BuildConfig.VERSION_NAME}", Modifier.background(androidx.compose.ui.graphics.Color.White.copy(alpha = .12f), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 4.dp), color = androidx.compose.ui.graphics.Color.White, fontSize = 11.5.sp)
                 }

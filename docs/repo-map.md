@@ -8,7 +8,7 @@ Keep under 5KB. No code. Update by 2 lines after every change.
 - index.html, sw.js, manifest.json, version.json — web app (served by GitHub Pages; unchanged by the native work).
 - android/ — native Kotlin + Compose app (applicationId com.w2a.xihi); config/BrandConfig.kt is the only place for brand and OKLCH palette; ui/theme = OKLCH to sRGB + forced RTL.
 - .github/workflows/android.yml — tests, signed build, cert fingerprint check; Release only by manual publish from main.
-- docs/NATIVE.md — native rebuild decisions and phase plan; docs/releases/vX.Y.Z.md — Arabic release notes.
+- docs/README.md — docs index; docs/NATIVE.md — native rebuild decisions; docs/archive — old plans; docs/releases/vX.Y.Z.md — Arabic release notes.
 
 ## Sections (SECTION markers)
 - (marker name, one-line purpose)
@@ -119,3 +119,7 @@ R20: ui/theme/Buzz.kt اهتزاز ok/err (People.save, إرسال الرسائ�
 R21: dataentry يملك تبويب الرسائل (AppShell.tabsFor, GlobalSearch, MessagesScreen؛ الويب NAV_SETS وشارة غير المقروء)؛ قواعد Firestore (isStaff) تسمح أصلاً.
 R22: الويب: أيقونات هوية الفجر (icon-192/512/maskable/apple-touch + المضمّنة + شعار الدخول) من نفس متجه التطبيق؛ isIos() يشمل Chrome/Edge/iPadOS مع خطوات تثبيت؛ sw.js cache v7.
 R23: تكافؤ الويب: وضع heads في تصدير الويب (buildFamilyExportRows(headsOnly))، تنبيه الراكدة/آخر تعديل/بانتظار الرفع في refreshCampsAdminScreen؛ التطبيق Quality→enterCamp. قاعدة التكافؤ في CLAUDE.md.
+R24: ui/home/HomeHero.kt (شمس الاكتمال + HomeSkeleton) ↔ dashHero/statGroup في الويب؛ KpiCard حلقة حول الأيقونة؛ ToolTile؛ CampsScreen بطاقة بشبكة 3 أعمدة وحذف كأيقونة؛ data/ArText.kt ↔ arCount/ageText.
+R24: AutoStagger يعمل 700ms بعد AppHeader فقط (كان يومض عند التمرير)؛ AppShell.fabScroll ↔ fab-away؛ خط Cairo صعود 866/نزول 134 (الوسط 366 كالأصل).
+R24 أخطاء محلولة: DataRepo.cached كان يعيد كل المخيمات لأي دور (اختبار ArTextTest.cachedCampsRespectRole)؛ HomeScreen.insight بعد المزامنة يأخذ camps لا list.
+R24 تدقيق ui_audit: ألوان ثابتة 0، بلا وصف 0، إيموجي 0؛ shoot-kt.sh يستعمل --rerun (بدونه لا تتجدد اللقطات).

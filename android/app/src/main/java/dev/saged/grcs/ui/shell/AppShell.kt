@@ -1,5 +1,7 @@
 package dev.saged.grcs.ui.shell
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
@@ -26,6 +28,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -148,9 +151,20 @@ fun AppShell(auth: AuthState, data: DataRepo, onLogout: () -> Unit) {
     BackHandler(!importing && tab == Tab.Home && homeFilter != null) { homeFilter = null }
     BackHandler(!importing && tab == Tab.Home && homeFilter == null && adminCamp != null) { leaveCamp() }
     BackHandler(sel != 0 && !importing) { sel = 0 }
+    // الأزرار العائمة تنسحب عند التمرير للأسفل حتى لا تغطي أزرار التعديل، وتعود عند التمرير للأعلى
+    var fabShown by remember(tab, homeFilter) { mutableStateOf(true) }
+    val fabScroll = remember(tab, homeFilter) {
+        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+            override fun onPostScroll(consumed: androidx.compose.ui.geometry.Offset, available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
+                if (consumed.y < -6f) fabShown = false else if (consumed.y > 6f) fabShown = true
+                return androidx.compose.ui.geometry.Offset.Zero
+            }
+        }
+    }
+    val fabT by androidx.compose.animation.core.animateFloatAsState(if (fabShown) 1f else 0f, tween(if (reduce) 0 else 220, easing = Silk), label = "fab")
     val imeOpen = androidx.compose.foundation.layout.WindowInsets.isImeVisible
     Column(Modifier.fillMaxSize().background(p.bg).imePadding()) {
-        Box(Modifier.weight(1f)) {
+        Box(Modifier.weight(1f).nestedScroll(fabScroll)) {
         if (importing) { dev.saged.grcs.ui.more.ImportPage(auth, data) { importing = false }; return@Box }
         AnimatedContent(
             tab, Modifier.fillMaxSize(),
@@ -183,7 +197,7 @@ fun AppShell(auth: AuthState, data: DataRepo, onLogout: () -> Unit) {
         }
         // زر الإضافة: للمندوب ومدخل البيانات، وللمسؤول داخل مخيم فقط، على الرئيسية والأفراد
         val field = auth.user.role == "delegate" || auth.user.role == "dataentry" || adminCamp != null
-        if (field && !importing && ShellState.immersive == 0 && (tab == Tab.Home || tab == Tab.People)) Column(Modifier.align(Alignment.BottomEnd).padding(start = 16.dp, end = 16.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        if (field && !importing && ShellState.immersive == 0 && (tab == Tab.Home || tab == Tab.People) && fabT > .01f) Column(Modifier.align(Alignment.BottomEnd).graphicsLayer { alpha = fabT; translationY = (1f - fabT) * 90.dp.toPx() }.padding(start = 16.dp, end = 16.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(44.dp).shadow(4.dp, CircleShape).background(p.surface, CircleShape).border(1.5.dp, p.line, CircleShape).clickable { importing = true }, contentAlignment = Alignment.Center) { Icon(Fa.FileArrowUp, "استيراد Excel", tint = p.head, modifier = Modifier.size(16.dp)) }
             Box(Modifier.size(56.dp).shadow(8.dp, CircleShape).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(p.tealL, p.tealD)), CircleShape).clickable {
                 if (tab == Tab.Home && homeFilter == null) { if (admin) homeFilter = "head" else go(Tab.People) }
@@ -210,17 +224,18 @@ fun AppShell(auth: AuthState, data: DataRepo, onLogout: () -> Unit) {
 @Composable
 private fun NavBar(tabs: List<Tab>, sel: Int, unread: Int, onSelect: (Int) -> Unit) {
     val p = LocalPalette.current
+    val reduce = rememberReduceMotion()
     val haptic = LocalHapticFeedback.current
     Column(Modifier.fillMaxWidth().shadow(8.dp).background(p.surface).navigationBarsPadding()) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
-        BoxWithConstraints(Modifier.fillMaxWidth().height(64.dp)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
             val w = maxWidth / tabs.size
-            val x by animateDpAsState(w * sel, tween(450, easing = Silk), label = "ind")
+            val x by animateDpAsState(w * sel, tween(if (reduce) 0 else 450, easing = Silk), label = "ind")
             Box(
                 Modifier.offset(x = x + (w - 40.dp) / 2).width(40.dp).height(3.dp)
                     .clip(RoundedCornerShape(bottomStart = 3.dp, bottomEnd = 3.dp)).background(p.pri),
             )
-            Row(Modifier.fillMaxSize()) {
+            Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min).heightIn(min = 64.dp)) {
                 tabs.forEachIndexed { i, d ->
                     val on = i == sel
                     val tint by animateColorAsState(if (on) p.head else p.mute, tween(200), label = "tint")
@@ -236,12 +251,12 @@ private fun NavBar(tabs: List<Tab>, sel: Int, unread: Int, onSelect: (Int) -> Un
                         verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Box {
+                        Box(Modifier.height(24.dp), contentAlignment = Alignment.Center) {
                             Icon(d.icon, null, Modifier.offset(y = lift).size(if (d.icon.viewportWidth > 512f) 24.dp else 19.dp), tint = ic)
                             if (d == Tab.Chat && unread > 0) Text(if (unread > 99) "99+" else "$unread", color = androidx.compose.ui.graphics.Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold,
                                 modifier = Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-4).dp).clip(RoundedCornerShape(8.dp)).background(p.danger).padding(horizontal = 4.dp))
                         }
-                        Text(d.label, color = tint, fontSize = 10.5.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 3.dp))
+                        Text(d.label, color = tint, fontSize = 11.5.sp, lineHeight = 17.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold, maxLines = 1, modifier = Modifier.padding(top = 3.dp))
                     }
                 }
             }

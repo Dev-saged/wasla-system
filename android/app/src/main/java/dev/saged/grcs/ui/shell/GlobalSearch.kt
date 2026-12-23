@@ -1,5 +1,6 @@
 package dev.saged.grcs.ui.shell
 
+import dev.saged.grcs.config.BrandConfig.Fixed
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -117,7 +118,7 @@ fun GlobalSearch(auth: AuthState, data: DataRepo, onClose: () -> Unit, goTab: (S
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         (androidx.compose.ui.platform.LocalView.current.parent as? DialogWindowProvider)?.window?.setDimAmount(0f)
         LaunchedEffect(Unit) { delay(60); runCatching { focus.requestFocus() } }
-        Box(Modifier.fillMaxSize().background(Color(0x8C0A1423)).clickable(remember { MutableInteractionSource() }, null, onClick = onClose), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.fillMaxSize().background(Fixed.scrim).clickable(remember { MutableInteractionSource() }, null, onClick = onClose), contentAlignment = Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = 680.dp).fillMaxWidth().heightIn(max = LocalConfiguration.current.screenHeightDp.dp * .86f).clip(RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp)).background(p.surface)
                     .clickable(remember { MutableInteractionSource() }, null) {}.statusBarsPadding().padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),

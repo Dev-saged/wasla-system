@@ -47,9 +47,7 @@ class DataRepo(ctx: Context, private val auth: AuthRepo) {
 
     /** الملخصات المخزنة دون شبكة. */
     fun cached(st: AuthState): List<CampSummary> {
-        val names = cache.meta("camps")?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }
-        val ids = names?.keys()?.asSequence()?.toList() ?: if (st.user.campId.isNotEmpty()) listOf(st.user.campId) else emptyList()
-        return ids.map { id -> summary(id, names?.optString(id).orEmpty().ifBlank { id }) }
+        return campList(st).filter { it.first.isNotEmpty() }.map { (id, name) -> summary(id, name) }
     }
 
     /** مزامنة واحدة في كل لحظة على مستوى العملية (الواجهة + العامل الخلفي). */

@@ -1,5 +1,6 @@
 package dev.saged.grcs.ui.people
 
+import dev.saged.grcs.config.BrandConfig.Fixed
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -68,7 +69,7 @@ private fun detailRows(p: JSONObject): List<Pair<String, String>> = buildList {
     add("الاسم الكامل" to p.optString("fullName"))
     p.optString("nationalId").takeIf { it.isNotEmpty() }?.let { add("رقم الهوية" to it) }
     p.optString("birthDate").takeIf { it.isNotEmpty() }?.let { add("تاريخ الميلاد" to it) }
-    if (age != null) add("العمر" to "$age سنة")
+    dev.saged.grcs.data.ArText.age(p)?.let { add("العمر" to it) }
     if (g.isNotEmpty() && g != "unknown") add("الجنس" to if (g == "male") "ذكر" else "أنثى")
     val rel = if (p.optString("relation").isNotEmpty()) relationOf(p) else if (p.optBoolean("isFamilyHead")) "رب الأسرة" else ""
     if (rel.isNotEmpty()) add("العلاقة بالأسرة" to rel)
@@ -127,7 +128,7 @@ private fun CriticalBadges(m: JSONObject) {
 private fun TierChipFlat(tier: String) {
     val p = LocalPalette.current
     val c = when (tier) { "critical" -> p.acc; "high" -> p.tierHigh; "medium" -> p.tierMedium; else -> p.tierStable }
-    Text(Vuln.tiers.firstOrNull { it.first == tier }?.second ?: tier, color = if (tier == "critical") androidx.compose.ui.graphics.Color(0xFF2E1F02) else c, fontSize = 10.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold,
+    Text(Vuln.tiers.firstOrNull { it.first == tier }?.second ?: tier, color = if (tier == "critical") Fixed.onCritical else c, fontSize = 10.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold,
         modifier = Modifier.clip(CircleShape).background(if (tier == "critical") c else c.copy(alpha = .16f)).padding(horizontal = 8.dp, vertical = 1.dp))
 }
 
@@ -249,12 +250,12 @@ internal fun PersonDetailBody(
         if (family.isEmpty()) Text("لا يوجد أفراد آخرون مسجَّلون بهذه الأسرة", color = p.mute, fontSize = 13.sp)
         family.forEach { f ->
             val fem = f.optString("gender") == "female"; val mal = f.optString("gender") == "male"
-            val grad = if (mal) listOf(p.blue, androidx.compose.ui.graphics.Color(0xFF1D4ED8)) else if (fem) listOf(androidx.compose.ui.graphics.Color(0xFFDB2777), androidx.compose.ui.graphics.Color(0xFF9D174D)) else listOf(p.mute, androidx.compose.ui.graphics.Color(0xFF475569))
+            val grad = if (mal) listOf(p.blue, Fixed.maleDeep) else if (fem) listOf(Fixed.female, Fixed.femaleDeep) else listOf(p.mute, Fixed.neutralDeep)
             Row(Modifier.padding(bottom = 6.dp).fillMaxWidth().cardShadow().clip(RoundedCornerShape(14.dp)).background(p.surface).clickable { onOpenMember(f) }.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 androidx.compose.foundation.layout.Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(androidx.compose.ui.graphics.Brush.linearGradient(grad)), contentAlignment = Alignment.Center) { Icon(if (fem) Fa.Venus else if (mal) Fa.Mars else Fa.Question, null, Modifier.size(19.dp), tint = androidx.compose.ui.graphics.Color.White) }
                 Column(Modifier.weight(1f)) {
                     Text(f.optString("fullName"), color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                    Text(relationOf(f) + (Stats.ageOf(f)?.let { " · $it سنة" } ?: ""), color = p.mute, fontSize = 12.5.sp, modifier = Modifier.padding(top = 2.dp))
+                    Text(relationOf(f) + (dev.saged.grcs.data.ArText.age(f)?.let { " · $it" } ?: ""), color = p.mute, fontSize = 12.5.sp, modifier = Modifier.padding(top = 2.dp))
                 }
             }
         }

@@ -84,9 +84,10 @@ class MainActivity : ComponentActivity() {
                         Updater.autoCheck(applicationContext, download = runCatching { !(getSystemService(CONNECTIVITY_SERVICE) as android.net.ConnectivityManager).isActiveNetworkMetered }.getOrDefault(false))
                     }
                 }
+                val reduceRoot = dev.saged.grcs.ui.theme.rememberReduceMotion()
                 AnimatedContent(
                     if (opening || !restored) 0 else if (auth == null) 1 else 2,
-                    transitionSpec = { fadeIn(tween(260)) togetherWith fadeOut(tween(200)) },
+                    transitionSpec = { if (reduceRoot) androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None else fadeIn(tween(260)) togetherWith fadeOut(tween(200)) },
                     label = "root",
                 ) {
                     when (it) {

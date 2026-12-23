@@ -1,5 +1,7 @@
 package dev.saged.grcs.ui.login
 
+import androidx.compose.ui.draw.clip
+import dev.saged.grcs.config.BrandConfig.Fixed
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -106,7 +108,7 @@ fun LoginScreen(repo: AuthRepo, onDone: (AuthState) -> Unit) {
     }
 
     val W = androidx.compose.ui.graphics.Color.White
-    Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(p.navy, Color(0xFF0A1D38), Color(0xFF0C5A73)), start = Offset(0f, 0f), end = Offset(1200f, 2400f))), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(p.navy, Fixed.navyNight, Fixed.tealDeep), start = Offset(0f, 0f), end = Offset(1200f, 2400f))), contentAlignment = Alignment.Center) {
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp)
                 .graphicsLayer { alpha = enter.value; translationY = (1f - enter.value) * 40f },
@@ -116,17 +118,19 @@ fun LoginScreen(repo: AuthRepo, onDone: (AuthState) -> Unit) {
                 Modifier.widthIn(max = 380.dp).fillMaxWidth().background(W.copy(alpha = .06f), RoundedCornerShape(20.dp)).border(1.dp, W.copy(alpha = .12f), RoundedCornerShape(20.dp)).padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Box(Modifier.size(60.dp).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(p.tealL, Color(0xFF0C5A73))), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
-                    androidx.compose.material3.Icon(Fa.ShieldHalved, null, Modifier.size(28.dp), tint = W)
+                Box(Modifier.size(84.dp).shadow(10.dp, RoundedCornerShape(22.dp)).clip(RoundedCornerShape(22.dp)), contentAlignment = Alignment.Center) {
+                    listOf(dev.saged.grcs.R.drawable.ic_launcher_background, dev.saged.grcs.R.drawable.ic_launcher_foreground).forEach {
+                        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(it), null, Modifier.fillMaxSize().graphicsLayer { scaleX = 1.5f; scaleY = 1.5f })
+                    }
                 }
                 Spacer(Modifier.height(14.dp))
                 Text("منظومة مخيمات النزوح", color = W, fontSize = 19.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(4.dp))
-                Text("تسجيل الدخول للمتابعة", color = Color(0xFFBFD8E8), fontSize = 13.sp, textAlign = TextAlign.Center)
+                Text("تسجيل الدخول للمتابعة", color = Fixed.onNavyMute, fontSize = 13.sp, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(22.dp))
                 error?.let {
-                    Row(Modifier.fillMaxWidth().padding(bottom = 12.dp).background(Color(0x29DC2626), RoundedCornerShape(10.dp)).border(1.dp, Color(0x66DC2626), RoundedCornerShape(10.dp)).padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(it, color = Color(0xFFFCA5A5), fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    Row(Modifier.fillMaxWidth().padding(bottom = 12.dp).background(Fixed.errFill, RoundedCornerShape(10.dp)).border(1.dp, Fixed.errLine, RoundedCornerShape(10.dp)).padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(it, color = Fixed.errOnNavy, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                     }
                 }
                 Field("اسم المستخدم", user, { user = it; error = null }, KeyboardType.Text, ImeAction.Next, false, null, {}, Fa.User) {}
@@ -134,24 +138,24 @@ fun LoginScreen(repo: AuthRepo, onDone: (AuthState) -> Unit) {
                 Field("كلمة المرور", pass, { pass = it; error = null }, KeyboardType.Password, ImeAction.Go, !show, if (show) "إخفاء" else "إظهار", { show = !show }, Fa.Lock) { submit() }
                 Spacer(Modifier.height(22.dp))
                 Row(
-                    Modifier.fillMaxWidth().height(48.dp).graphicsLayer { alpha = if (busy) .5f else 1f }.shadow(5.dp, RoundedCornerShape(12.dp), ambientColor = p.pri, spotColor = p.pri)
-                        .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(p.tealL, Color(0xFF0C5A73))), RoundedCornerShape(12.dp)).clickable(enabled = !busy) { submit() },
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).graphicsLayer { alpha = if (busy) .5f else 1f }.shadow(5.dp, RoundedCornerShape(12.dp), ambientColor = p.pri, spotColor = p.pri)
+                        .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(p.tealL, Fixed.tealDeep)), RoundedCornerShape(12.dp)).clickable(enabled = !busy) { submit() },
                     horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (busy) CircularProgressIndicator(Modifier.size(22.dp), color = W, strokeWidth = 2.5.dp)
                     else Text("دخول", color = W, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 }
                 Row(Modifier.fillMaxWidth().padding(start = 2.dp, end = 2.dp, top = 10.dp).heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-                    androidx.compose.material3.Icon(Fa.ClockRotateLeft, null, Modifier.size(14.dp), tint = Color(0xFFDCEAF3))
-                    Text("تذكّرني", color = Color(0xFFDCEAF3), fontSize = 14.5.sp, modifier = Modifier.padding(start = 8.dp).weight(1f))
+                    androidx.compose.material3.Icon(Fa.ClockRotateLeft, null, Modifier.size(14.dp), tint = Fixed.onNavy)
+                    Text("تذكّرني", color = Fixed.onNavy, fontSize = 14.5.sp, modifier = Modifier.padding(start = 8.dp).weight(1f))
                     dev.saged.grcs.ui.components.QSwitch(remember) { remember = it }
                 }
                 Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.size(8.dp).background(if (online) Color(0xFF22C55E) else Color(0xFFF59E0B), androidx.compose.foundation.shape.CircleShape))
-                    Text(if (online) "متصل بالخادم" else "بدون إنترنت — الدخول متاح للحسابات المحفوظة على هذا الجهاز", color = Color(0xFFBFD8E8), fontSize = 12.sp)
+                    Box(Modifier.size(8.dp).background(if (online) Fixed.live else Fixed.amber, androidx.compose.foundation.shape.CircleShape))
+                    Text(if (online) "متصل بالخادم" else "بدون إنترنت — الدخول متاح للحسابات المحفوظة على هذا الجهاز", color = Fixed.onNavyMute, fontSize = 12.sp)
                 }
                 Spacer(Modifier.height(22.dp))
-                Text("منظومة مخيمات النزوح — v${dev.saged.grcs.BuildConfig.VERSION_NAME}\nتطوير: المهندس ساجد العبادلة", color = Color(0xFF8FB4CC), fontSize = 11.5.sp, lineHeight = 20.sp, textAlign = TextAlign.Center)
+                Text("منظومة مخيمات النزوح — v${dev.saged.grcs.BuildConfig.VERSION_NAME}\nتطوير: المهندس ساجد العبادلة", color = Fixed.onNavyIcon, fontSize = 11.5.sp, lineHeight = 20.sp, textAlign = TextAlign.Center)
             }
         }
     }
@@ -165,22 +169,22 @@ private fun Field(
     val p = LocalPalette.current
     var focused by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(label, color = Color(0xFFDCEAF3), fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
+        Text(label, color = Fixed.onNavy, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
         Row(
-            Modifier.fillMaxWidth().height(48.dp).background(Color.White.copy(alpha = .94f), RoundedCornerShape(10.dp))
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).background(Color.White.copy(alpha = .94f), RoundedCornerShape(10.dp))
                 .border(1.5.dp, if (focused) p.tealL else Color.Transparent, RoundedCornerShape(10.dp)).padding(start = 14.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            androidx.compose.material3.Icon(icon, null, Modifier.padding(end = 12.dp).size(16.dp), tint = Color(0xFF8FB4CC))
+            androidx.compose.material3.Icon(icon, null, Modifier.padding(end = 12.dp).size(16.dp), tint = Fixed.onNavyIcon)
             BasicTextField(
                 value, onChange, singleLine = true, modifier = Modifier.weight(1f).onFocusChanged { focused = it.isFocused },
-                textStyle = TextStyle(color = Color(0xFF1E293B), fontSize = 16.sp, fontFamily = GrcsFonts.body, lineHeight = 1.6.em, lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center, androidx.compose.ui.text.style.LineHeightStyle.Trim.None)),
+                textStyle = TextStyle(color = Fixed.inputInk, fontSize = 16.sp, fontFamily = GrcsFonts.body, lineHeight = 1.6.em, lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center, androidx.compose.ui.text.style.LineHeightStyle.Trim.None)),
                 cursorBrush = SolidColor(p.tealL),
                 visualTransformation = if (hidden) PasswordVisualTransformation() else VisualTransformation.None,
                 keyboardOptions = KeyboardOptions(keyboardType = type, imeAction = ime, autoCorrectEnabled = false),
                 keyboardActions = androidx.compose.foundation.text.KeyboardActions(onGo = { onGo() }),
             )
-            if (toggle != null) Box(Modifier.size(36.dp).clickable(onClick = onToggle), contentAlignment = Alignment.Center) { androidx.compose.material3.Icon(if (hidden) Fa.Eye else Fa.EyeSlash, toggle, Modifier.size(17.dp), tint = Color(0xFF0F2B52)) }
+            if (toggle != null) Box(Modifier.size(44.dp).clickable(onClick = onToggle), contentAlignment = Alignment.Center) { androidx.compose.material3.Icon(if (hidden) Fa.Eye else Fa.EyeSlash, toggle, Modifier.size(17.dp), tint = Fixed.navyBase) }
         }
     }
 }

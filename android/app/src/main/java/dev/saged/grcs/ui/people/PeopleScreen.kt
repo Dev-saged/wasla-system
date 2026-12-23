@@ -1,5 +1,8 @@
 package dev.saged.grcs.ui.people
 
+import dev.saged.grcs.ui.motion.autoEntrance
+import dev.saged.grcs.ui.motion.pressScale
+import dev.saged.grcs.config.BrandConfig.Fixed
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -219,7 +222,7 @@ fun PeopleScreen(auth: AuthState, data: DataRepo, startCamp: String? = null, sta
                 androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(PFilter.chips, key = { it.first }) { (k, l) ->
                         val tc = when (k) { "tier:critical" -> p.acc; "tier:high" -> p.tierHigh; "tier:medium" -> p.tierMedium; "tier:stable" -> p.tierStable; else -> null }
-                        QChip(l, filter == k, tc, if (k == "tier:critical") androidx.compose.ui.graphics.Color(0xFF2E1F02) else null) { filter = k }
+                        QChip(l, filter == k, tc, if (k == "tier:critical") Fixed.onCritical else null) { filter = k }
                     }
                 }
                 Spacer(Modifier.height(18.dp))
@@ -275,7 +278,7 @@ private fun PersonRow(m: JSONObject, all: List<JSONObject>, tier: String?, canEd
     val p = LocalPalette.current
     val a = Stats.ageOf(m)
     val female = m.optString("gender") == "female"; val male = m.optString("gender") == "male"
-    val grad = if (male) listOf(p.blue, Color(0xFF1D4ED8)) else if (female) listOf(Color(0xFFDB2777), Color(0xFF9D174D)) else listOf(p.mute, Color(0xFF475569))
+    val grad = if (male) listOf(p.blue, Fixed.maleDeep) else if (female) listOf(Fixed.female, Fixed.femaleDeep) else listOf(p.mute, Fixed.neutralDeep)
     val head = remember(m) { all.firstOrNull { it.optString("familyId") == m.optString("familyId") && it.optBoolean("isFamilyHead") } }
     val ms = m.optString("maritalStatus")
     val tags = m.optJSONArray("tags")?.let { t -> (0 until t.length()).map { t.optString(it) } }.orEmpty()
@@ -292,7 +295,8 @@ private fun PersonRow(m: JSONObject, all: List<JSONObject>, tier: String?, canEd
         tags.forEach { t -> add(when (t) { "orphan" -> Fa.ChildReaching to p.warn; "injured" -> Fa.UserInjured to p.danger; "martyr_family" -> Fa.Dove to p.gray; else -> Fa.Tag to p.blue }) }
     }
     val shape = RoundedCornerShape(14.dp)
-    Row(Modifier.fillMaxWidth().cardShadow().clip(shape).background(p.surface).clickable(onClick = onOpen).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    Row(Modifier.fillMaxWidth().autoEntrance().pressScale(src, .985f).cardShadow().clip(shape).background(p.surface).clickable(interactionSource = src, indication = androidx.compose.material3.ripple(), onClick = onOpen).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(androidx.compose.ui.graphics.Brush.linearGradient(grad)), contentAlignment = Alignment.Center) {
             androidx.compose.material3.Icon(if (female) Fa.Venus else if (male) Fa.Mars else Fa.Question, null, Modifier.size(19.dp), tint = Color.White)
         }
@@ -301,7 +305,7 @@ private fun PersonRow(m: JSONObject, all: List<JSONObject>, tier: String?, canEd
                 Text(m.optString("fullName").ifEmpty { "—" }, color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 if (tier != null && m.optBoolean("isFamilyHead")) TierChip(tier)
             }
-            Text((a?.let { "$it سنة" } ?: "العمر غير محدد") + (if (!m.optBoolean("isFamilyHead") && head != null) " · أسرة ${head.optString("fullName")}" else ""), color = p.mute, fontSize = 12.5.sp, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
+            Text((dev.saged.grcs.data.ArText.age(m) ?: "العمر غير محدد") + (if (!m.optBoolean("isFamilyHead") && head != null) " · أسرة ${head.optString("fullName")}" else ""), color = p.mute, fontSize = 12.5.sp, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
             if (badges.isNotEmpty()) FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 badges.forEach { (ic, c) -> Box(Modifier.size(22.dp).clip(RoundedCornerShape(7.dp)).background(c), contentAlignment = Alignment.Center) { androidx.compose.material3.Icon(ic, null, Modifier.size(12.dp), tint = Color.White) } }
             }
@@ -315,7 +319,7 @@ private fun PersonRow(m: JSONObject, all: List<JSONObject>, tier: String?, canEd
 internal fun TierChip(tier: String) {
     val p = LocalPalette.current
     val c = when (tier) { "critical" -> p.acc; "high" -> p.tierHigh; "medium" -> p.tierMedium; else -> p.tierStable }
-    Text(Vuln.tiers.firstOrNull { it.first == tier }?.second ?: tier, color = if (tier == "critical") Color(0xFF2E1F02) else c, fontSize = 10.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1,
+    Text(Vuln.tiers.firstOrNull { it.first == tier }?.second ?: tier, color = if (tier == "critical") Fixed.onCritical else c, fontSize = 10.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1,
         modifier = Modifier.padding(start = 6.dp).clip(CircleShape).background(if (tier == "critical") c else c.copy(alpha = .16f)).padding(horizontal = 8.dp, vertical = 1.dp))
 }
 

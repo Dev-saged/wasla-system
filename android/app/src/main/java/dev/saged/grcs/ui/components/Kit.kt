@@ -1,5 +1,8 @@
 package dev.saged.grcs.ui.components
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import dev.saged.grcs.config.BrandConfig.Fixed
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.animation.core.animateIntAsState
@@ -39,6 +42,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import dev.saged.grcs.ui.motion.autoEntrance
+import dev.saged.grcs.ui.motion.pressScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
@@ -77,8 +82,9 @@ fun Modifier.cardShadow(): Modifier {
 @Composable
 fun QCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, pad: Dp = 14.dp, content: @Composable ColumnScope.() -> Unit) {
     val p = LocalPalette.current
-    val base = modifier.fillMaxWidth().cardShadow().clip(CardShape).background(p.surface)
-    val m = if (onClick != null) base.heightIn(min = 44.dp).clickable(onClick = onClick) else base
+    val src = remember { MutableInteractionSource() }
+    val base = modifier.autoEntrance().let { if (onClick != null) it.pressScale(src) else it }.fillMaxWidth().cardShadow().clip(CardShape).background(p.surface)
+    val m = if (onClick != null) base.heightIn(min = 44.dp).clickable(interactionSource = src, indication = androidx.compose.material3.ripple(), onClick = onClick) else base
     Column(m.padding(pad), content = content)
 }
 
@@ -103,23 +109,26 @@ object ConnState {
 /** شارة الاتصال في الترويسة (conn-badge): نقطة 7 بهالة، ونص 11.5. */
 @Composable
 fun ConnBadge(state: Conn) {
-    val c = when (state) { Conn.On -> Color(0xFF22C55E); Conn.Sync -> Color(0xFFFBBF24); Conn.Off -> Color(0xFFEF4444) }
+    val c = when (state) { Conn.On -> Fixed.live; Conn.Sync -> Fixed.syncing; Conn.Off -> Fixed.offline }
     val t = when (state) { Conn.On -> "متصل"; Conn.Sync -> "مزامنة جارية..."; Conn.Off -> "غير متصل" }
+    val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360
     Row(
-        Modifier.clip(CircleShape).background(Color.White.copy(alpha = .1f)).padding(horizontal = 10.dp, vertical = 5.dp),
+        Modifier.semantics { contentDescription = t }.clip(CircleShape).background(Color.White.copy(alpha = .1f)).padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(Modifier.size(13.dp), contentAlignment = Alignment.Center) {
             if (state != Conn.Sync) Box(Modifier.size(13.dp).background(c.copy(alpha = .25f), CircleShape))
             Box(Modifier.size(7.dp).background(c, CircleShape))
         }
-        Text(t, color = Color.White, fontSize = 11.5.sp)
+        // الشاشات الضيقة: النقطة وحدها حتى لا يُقصّ اسم المخيم، والنص يبقى لقارئ الشاشة
+        if (!narrow) Text(t, color = Color.White, fontSize = 11.5.sp, maxLines = 1)
     }
 }
 
 /** ترويسة كحلية ثابتة (app-header): زر رجوع اختياري، شعار متدرج بأيقونة الشاشة، عنوانان، أزرار، وشارة اتصال. */
 @Composable
 fun AppHeader(title: String, subtitle: String, conn: Conn? = ConnState.state, onBack: (() -> Unit)? = null, mark: ImageVector = Fa.PeopleRoof, backIcon: ImageVector = Fa.ArrowRight, endBack: (() -> Unit)? = null, search: Boolean = false, actions: @Composable RowScope.() -> Unit = {}) {
+    remember { dev.saged.grcs.ui.motion.AutoStagger.screen() }
     val p = LocalPalette.current
     Row(
         Modifier.fillMaxWidth().shadow(4.dp).background(p.navy).statusBarsPadding()
@@ -133,7 +142,7 @@ fun AppHeader(title: String, subtitle: String, conn: Conn? = ConnState.state, on
         ) { Icon(mark, null, Modifier.size(19.dp), tint = Color.White) }
         Column(Modifier.weight(1f)) {
             Text(title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (subtitle.isNotEmpty()) Text(subtitle, color = Color(0xFFBFD8E8), fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (subtitle.isNotEmpty()) Text(subtitle, color = Fixed.onNavyMute, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (search) HeaderBtn(Fa.MagnifyingGlass, "بحث شامل") { dev.saged.grcs.ui.shell.ShellState.search = true }
         actions()
@@ -150,45 +159,44 @@ fun HeaderBtn(icon: ImageVector, desc: String, onClick: () -> Unit) {
     }
 }
 
-/** بطاقة إحصاء (stat-card): حافة 4 ملوّنة في البداية، مربع أيقونة أعلى، رقم 26 يعدّ تصاعدياً، تسمية، سطر فرعي، وحلقة نسبة اختيارية في طرف النهاية. */
+/** بطاقة إحصاء مضغوطة (stat-card): أيقونة داخل حلقة نسبتها من الإجمالي، ثم الرقم يعدّ تصاعدياً والتسمية بجانبها. */
 @Composable
 fun KpiCard(label: String, value: Int, color: Color, icon: ImageVector, modifier: Modifier = Modifier, sub: String? = null, index: Int = 0, onClick: (() -> Unit)? = null, text: String? = null, ring: Float? = null) {
     val p = LocalPalette.current
     val reduce = rememberReduceMotion()
     val n by animateIntAsState(value, tween(if (reduce) 0 else 800), label = "kpi")
-    val enter = remember { androidx.compose.animation.core.Animatable(if (reduce) 1f else 0f) }
-    androidx.compose.runtime.LaunchedEffect(Unit) {
-        if (!reduce) { kotlinx.coroutines.delay(minOf(index, 8) * 30L); enter.animateTo(1f, tween(500, easing = androidx.compose.animation.core.CubicBezierEasing(.22f, .8f, .2f, 1f))) }
-    }
-    val m = modifier.graphicsLayer { alpha = enter.value; translationY = (1f - enter.value) * 12.dp.toPx(); val sc = .98f + .02f * enter.value; scaleX = sc; scaleY = sc }
-        .cardShadow().clip(CardShape).background(p.surface).let { if (onClick != null) it.clickable(onClick = onClick) else it }
-    Row(m.height(IntrinsicSize.Min)) {
-        Box(Modifier.width(4.dp).fillMaxHeight().background(color))
-        Box(Modifier.weight(1f)) {
-            Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                Box(Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)).background(color), contentAlignment = Alignment.Center) { Icon(icon, null, Modifier.size(16.dp), tint = Color.White) }
-                Spacer(Modifier.height(8.dp))
+    val src = remember { MutableInteractionSource() }
+    val m = modifier.autoEntrance()
+        .let { if (onClick != null) it.pressScale(src) else it }
+        .cardShadow().clip(CardShape).background(p.surface).let { if (onClick != null) it.clickable(interactionSource = src, indication = androidx.compose.material3.ripple(), onClick = onClick) else it }
+    val c = if (p.dark) androidx.compose.ui.graphics.lerp(color, Color.White, .38f) else color
+    Row(m.heightIn(min = 72.dp).padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) {
+            MiniRing(ring ?: 0f, 42.dp, c, .075f)
+            Icon(icon, null, Modifier.size(17.dp), tint = c)
+        }
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (text != null) Text(text, color = p.head, fontWeight = FontWeight.ExtraBold, fontSize = 14.5.sp, lineHeight = 22.sp)
-                else Text(fa(n), color = p.head, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp, lineHeight = 31.sp)
-                Text(label, color = p.mute, fontSize = 12.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 2.dp))
-                if (sub != null) Text(sub, color = p.mute, fontSize = 11.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 4.dp))
+                else Text(fa(n), color = p.head, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, lineHeight = 28.sp)
+                if (sub != null) Text(sub, color = p.mute, fontSize = 11.5.sp, lineHeight = 17.sp)
             }
-            if (ring != null && text == null) Box(Modifier.align(Alignment.TopEnd).padding(10.dp)) { MiniRing(ring) }
+            Text(label, color = p.mute, fontSize = 12.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
 
-/** حلقة نسبة صغيرة 34 بلا نص (sc-ring). */
+/** حلقة نسبة صغيرة بلا نص (sc-ring). */
 @Composable
-fun MiniRing(frac: Float, size: Dp = 34.dp) {
+fun MiniRing(frac: Float, size: Dp = 34.dp, color: Color = LocalPalette.current.pri, stroke: Float = .12f) {
     val p = LocalPalette.current
     val reduce = rememberReduceMotion()
     val f by animateFloatAsState(frac.coerceIn(0f, 1f), tween(if (reduce) 0 else 1000), label = "mring")
     Canvas(Modifier.size(size)) {
-        val w = this.size.minDimension * .12f
+        val w = this.size.minDimension * stroke
         val sz = Size(this.size.width - w, this.size.height - w)
         drawArc(p.track, 0f, 360f, false, Offset(w / 2, w / 2), sz, style = Stroke(w))
-        if (f > 0f) drawArc(p.pri, -90f, 360f * f, false, Offset(w / 2, w / 2), sz, style = Stroke(w, cap = StrokeCap.Round))
+        if (f > 0f) drawArc(color, -90f, 360f * f, false, Offset(w / 2, w / 2), sz, style = Stroke(w, cap = StrokeCap.Round))
     }
 }
 
@@ -199,8 +207,8 @@ fun fa(n: Int): String = String.format(java.util.Locale.US, "%,d", n)
 @Composable
 fun SectionTitle(text: String, trailing: @Composable () -> Unit = {}) {
     val p = LocalPalette.current
-    Row(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Text(text, color = p.head, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+    Row(Modifier.fillMaxWidth().padding(top = 22.dp, bottom = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text(text, color = p.head, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         trailing()
     }
 }
@@ -225,15 +233,31 @@ fun Btn(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, kind: 
     val scale by animateFloatAsState(if (pressed && enabled && !reduce) .965f else 1f, tween(if (pressed) 70 else 160), label = "btnpress")
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     Row(
-        base.graphicsLayer { alpha = if (enabled) 1f else .5f; scaleX = scale; scaleY = scale }.heightIn(min = if (small) 38.dp else if (kind == BtnKind.Ghost) 40.dp else 48.dp)
+        base.graphicsLayer { alpha = if (enabled) 1f else .5f; scaleX = scale; scaleY = scale }.heightIn(min = if (small || kind == BtnKind.Ghost) 44.dp else 48.dp)
             .clickable(src, androidx.compose.foundation.LocalIndication.current, enabled = enabled, role = Role.Button) {
                 if (!reduce && dev.saged.grcs.ui.theme.UiPrefs.haptic) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
                 onClick()
-            }.padding(horizontal = if (kind == BtnKind.Ghost) 10.dp else if (small) 14.dp else 20.dp),
+            }.padding(horizontal = if (kind == BtnKind.Ghost) 10.dp else if (small) 12.dp else 20.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) { Icon(icon, null, Modifier.size(if (small) 14.dp else 16.dp), tint = fg); Spacer(Modifier.width(8.dp)) }
-        Text(text, color = fg, fontSize = if (small) 13.5.sp else 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(text, color = fg, fontSize = if (small) 13.5.sp else 15.sp, lineHeight = if (small) 20.sp else 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+    }
+}
+
+/** بلاطة أداة: أيقونة مظللة وعنوان قصير وسطر يشرح الغرض، بضغط وتموّج. */
+@Composable
+fun ToolTile(icon: ImageVector, title: String, sub: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val p = LocalPalette.current
+    val src = remember { MutableInteractionSource() }
+    Column(
+        modifier.autoEntrance().pressScale(src).cardShadow().clip(CardShape).background(p.surface)
+            .clickable(interactionSource = src, indication = androidx.compose.material3.ripple(), role = Role.Button, onClick = onClick).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        IconTile(icon, p.pri, 36.dp, solid = false)
+        Text(title, color = p.head, fontSize = 14.5.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
+        Text(sub, color = p.mute, fontSize = 12.sp, lineHeight = 18.sp)
     }
 }
 
@@ -302,8 +326,9 @@ fun Bar(frac: Float, color: Color, modifier: Modifier = Modifier, h: Dp = 8.dp) 
 @Composable
 fun MenuRow(icon: ImageVector, title: String, sub: String? = null, color: Color? = null, trailing: @Composable () -> Unit = { Icon(QIcons.Chev, null, Modifier.size(18.dp), tint = LocalPalette.current.mute) }, onClick: () -> Unit) {
     val p = LocalPalette.current
+    val src = remember { MutableInteractionSource() }
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button, onClick = onClick).padding(vertical = 8.dp),
+        Modifier.fillMaxWidth().pressScale(src, .98f).heightIn(min = 52.dp).clickable(interactionSource = src, indication = androidx.compose.material3.ripple(), role = Role.Button, onClick = onClick).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         IconTile(icon, color ?: p.pri, 36.dp, solid = false)
@@ -339,7 +364,7 @@ fun Sheet(onClose: () -> Unit, title: String? = null, content: @Composable Colum
         (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.setDimAmount(0f)
         val enter = remember { androidx.compose.animation.core.Animatable(if (reduce) 0f else 1f) }
         androidx.compose.runtime.LaunchedEffect(Unit) { enter.animateTo(0f, tween(280, easing = androidx.compose.animation.core.CubicBezierEasing(.4f, 0f, .2f, 1f))) }
-        Box(Modifier.fillMaxSize().background(Color(0x8C0A1423).copy(alpha = .55f * (1f - enter.value))).clickable(remember { MutableInteractionSource() }, null, onClick = onClose), contentAlignment = Alignment.BottomCenter) {
+        Box(Modifier.fillMaxSize().background(Fixed.scrim.copy(alpha = .55f * (1f - enter.value))).clickable(remember { MutableInteractionSource() }, null, onClick = onClose), contentAlignment = Alignment.BottomCenter) {
             Column(
                 Modifier.widthIn(max = 640.dp).fillMaxWidth().heightIn(max = maxH).graphicsLayer { translationY = size.height * enter.value }
                     .clip(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)).background(p.surface).clickable(remember { MutableInteractionSource() }, null) {}
@@ -378,7 +403,7 @@ fun ConfirmSheet(message: String, title: String = "تأكيد", okText: String =
 fun OfflineBanner(text: String) {
     val p = LocalPalette.current
     Text(text, color = p.warn, fontSize = 12.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(bottom = 12.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (p.dark) p.warn.copy(alpha = .12f) else Color(0xFFFFFBEB)).padding(horizontal = 14.dp, vertical = 9.dp))
+        modifier = Modifier.padding(bottom = 12.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (p.dark) p.warn.copy(alpha = .12f) else Fixed.warnTint).padding(horizontal = 14.dp, vertical = 9.dp))
 }
 
 /** صف إعدادات (settings-row): تسمية 14 وقيمة رمادية 12.5 وخط سفلي اختياري. */
@@ -446,7 +471,7 @@ fun Hair() { Box(Modifier.fillMaxWidth().height(1.dp).background(LocalPalette.cu
 @Composable
 fun EmptyState(icon: ImageVector, title: String, sub: String = "") {
     val p = LocalPalette.current
-    Column(Modifier.fillMaxWidth().padding(vertical = 40.dp, horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxWidth().autoEntrance().padding(vertical = 40.dp, horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         IconTile(icon, p.pri, 64.dp, solid = false)
         Spacer(Modifier.height(12.dp))
         Text(title, color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
@@ -476,7 +501,7 @@ fun SearchBox(value: String, onChange: (String) -> Unit, hint: String, modifier:
 
 /** مظهر البطاقة كمعدِّل: ظل + زاوية 16 + سطح. */
 @Composable
-fun Modifier.qcard(): Modifier = cardShadow().clip(CardShape).background(LocalPalette.current.surface)
+fun Modifier.qcard(): Modifier = autoEntrance().cardShadow().clip(CardShape).background(LocalPalette.current.surface)
 
 /** زر إجراء صغير بصيغة الشريحة القديمة (نص، أساسي؟، إجراء). */
 @Composable
