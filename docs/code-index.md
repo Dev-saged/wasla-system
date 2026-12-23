@@ -4,7 +4,7 @@
 
 <!-- repomap:auto:start (tools/repomap.py — لا تعدّل يدوياً) -->
 ## Code index (auto)
-> 143 ملفاً · 18069 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
+> 143 ملفاً · 18074 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
 > الأكبر: fixture.json 694 · home-b.html 632 · home-directions.html 548 · Kit.kt 484 · CatImport.kt 471 · NatRef.kt 446 · BenHome.kt 446 · PersonForm.kt 397
 
 ### ./
@@ -182,5 +182,5 @@
 - page.py (51): disc_bg, ic
 - vd.py (96): num, circ, bbox, attrs, aname, render, parse +1
 ### tools/
-- repomap.py (146): files, symbols, build, main
+- repomap.py (151): files, symbols, build, main
 <!-- repomap:auto:end -->
