@@ -4,7 +4,7 @@
 
 <!-- repomap:auto:start (tools/repomap.py — لا تعدّل يدوياً) -->
 ## Code index (auto)
-> 158 ملفاً · 19884 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
+> 158 ملفاً · 19888 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
 > الأكبر: worker.js 1000 · fixture.json 694 · home-b.html 632 · home-directions.html 548 · Kit.kt 509 · CatImport.kt 471 · BenHome.kt 447 · NatRef.kt 446
 
 ### ./
@@ -17,7 +17,7 @@
 - android.yml (112)
 - repomap.yml (41)
 - unpack-zip.yml (79)
-- worker.yml (40)
+- worker.yml (42)
 ### android/
 - build.gradle.kts (7)
 - settings.gradle.kts (19)
@@ -177,7 +177,7 @@
 - ARCHITECTURE.md (71)
 - NATIVE.md (40)
 - README.md (25)
-- repo-map.md (128)
+- repo-map.md (130)
 ### docs/archive/
 - NATIVE-PLAN.md (61)
 ### docs/web-spec/
