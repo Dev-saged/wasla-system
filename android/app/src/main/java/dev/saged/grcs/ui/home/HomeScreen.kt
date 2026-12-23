@@ -70,8 +70,17 @@ private class Insight(
 
 private val countKeys = listOf("orphan", "child", "preschool", "school", "youth", "midAdult")
 
-private fun insight(data: DataRepo, token: String, camps: List<CampSummary>, uid: String = ""): Insight {
-    runCatching { Vuln.load(token) }
+private var insMemo: Pair<String, Insight>? = null
+
+/** المؤشرات تُحسب مرة لكل تغيّر في بيانات المخيمات؛ [net]=false يعني من الجهاز فقط بلا انتظار شبكة. */
+private fun insight(data: DataRepo, token: String, camps: List<CampSummary>, uid: String = "", net: Boolean = true): Insight {
+    if (net) runCatching { Vuln.load(token) }
+    val key = camps.joinToString("|") { it.id + ":" + data.version(it.id) } + "#" + uid + "#" + Vuln.weights.hashCode() + Vuln.cuts.hashCode()
+    insMemo?.takeIf { it.first == key }?.let { return it.second }
+    return insightOf(data, camps, uid).also { insMemo = key to it }
+}
+
+private fun insightOf(data: DataRepo, camps: List<CampSummary>, uid: String): Insight {
     val tiers = HashMap<String, Int>()
     val q = HashMap<String, Int>()
     val counts = HashMap<String, Int>(); val critical = HashMap<String, Int>(); var critCamps = 0
@@ -79,7 +88,7 @@ private fun insight(data: DataRepo, token: String, camps: List<CampSummary>, uid
     var qp = 100; var qc: Map<String, Int> = emptyMap(); var sim = 0; var mine = 0; var today = 0
     val day0 = java.util.Calendar.getInstance().apply { set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0) }.timeInMillis
     camps.forEach { c ->
-        val ps = data.people.persons(c.id)
+        val ps = data.people.readOnly(c.id)
         if (ps.isEmpty()) return@forEach
         runCatching { Vuln.families(ps).forEach { f -> tiers[f.result.tier] = (tiers[f.result.tier] ?: 0) + 1 } }
         runCatching { q[c.id] = Quality.report(ps).first }
@@ -135,7 +144,7 @@ fun HomeScreen(auth0: AuthState, data: DataRepo, onLogout: () -> Unit, onKpi: (S
 
     LaunchedEffect(tick) {
         busy = true; error = null; ConnState.state = Conn.Sync
-        withContext(Dispatchers.IO) { runCatching { insight(data, auth.idToken, camps, auth.user.id) } }.getOrNull()?.let { ins = it }
+        withContext(Dispatchers.IO) { runCatching { insight(data, auth.idToken, camps, auth.user.id, net = false) } }.getOrNull()?.let { ins = it }
         try {
             val (st, list) = withContext(Dispatchers.IO) { data.sync(auth) { pulled = it } }
             auth = st; camps = if (onlyCamp != null) list.filter { it.id == onlyCamp } else list

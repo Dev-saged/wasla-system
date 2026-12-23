@@ -30,7 +30,9 @@ class Accounts(private val cache: FamCache) {
     private fun todo(camp: String): JSONArray = runCatching { JSONArray(cache.meta("todo_$camp") ?: "[]") }.getOrDefault(JSONArray())
     private fun saveTodo(camp: String, a: JSONArray) = cache.setMeta("todo_$camp", a.toString())
 
-    fun enqueueSave(camp: String, p: JSONObject) {
+    private val qLock = Any()
+
+    fun enqueueSave(camp: String, p: JSONObject): Unit = synchronized(qLock) {
         if (p.optString("nationalId").isEmpty()) return
         val a = todo(camp)
         a.put(JSONObject().put("t", "nid").put("p", p.toString()))
@@ -38,7 +40,7 @@ class Accounts(private val cache: FamCache) {
         saveTodo(camp, a)
     }
 
-    fun enqueueDelete(camp: String, p: JSONObject) {
+    fun enqueueDelete(camp: String, p: JSONObject): Unit = synchronized(qLock) {
         val nid = p.optString("nationalId"); if (nid.isEmpty()) return
         val q = todo(camp).put(JSONObject().put("t", "nidDel").put("nid", nid))
         if (p.optBoolean("isFamilyHead")) q.put(JSONObject().put("t", "benDel").put("nid", nid))
@@ -46,11 +48,13 @@ class Accounts(private val cache: FamCache) {
     }
 
     /** ينفّذ القائمة المؤجلة؛ ما يفشل بسبب الشبكة يبقى للمرة القادمة. */
-    fun run(camp: String, campName: String, token: String, secV: Long) {
+    /** ينفّذ المؤجَّل حتى الموعد [until]؛ ما يتبقى يُحفظ للمرة القادمة حتى لا يحجز المزامنة. */
+    @Synchronized fun run(camp: String, campName: String, token: String, secV: Long, until: Long = Long.MAX_VALUE) {
         val a = todo(camp); if (a.length() == 0) return
         val keep = JSONArray()
         for (i in 0 until a.length()) {
             val it = a.getJSONObject(i)
+            if (System.currentTimeMillis() > until) { keep.put(it); continue }
             try {
                 when (it.getString("t")) {
                     "nid" -> {
@@ -72,7 +76,8 @@ class Accounts(private val cache: FamCache) {
                 if (e.status != 403 && e.status != 400) keep.put(it)
             } catch (e: Exception) { keep.put(it) }
         }
-        saveTodo(camp, keep)
+        // ما أُضيف أثناء التنفيذ يُلحق ولا يُمحى
+        synchronized(qLock) { val now = todo(camp); for (i in a.length() until now.length()) keep.put(now.get(i)); saveTodo(camp, keep) }
     }
 
     private fun ensureBeneficiary(head: JSONObject, camp: String, campName: String, token: String) {

@@ -7,16 +7,28 @@ import org.json.JSONObject
 class FamWriter(private val cache: FamCache) {
 
     /** يعيد true إن رُفع كل شيء. يرمي FsException عند الأخطاء غير المتوقعة (انقطاع/صلاحيات). */
+    private class DocIdx(val ver: Long, val map: Map<String, String>)
+    private val idx = java.util.concurrent.ConcurrentHashMap<String, DocIdx>()
+
+    /** فرد ← مستنده؛ يُبنى مرة لكل تغيّر في المستندات بدل فك كل المخيم عند كل رفع. */
+    private fun docIndex(camp: String): Map<String, String> {
+        val v = cache.famVersion(camp)
+        idx[camp]?.takeIf { it.ver == v }?.let { return it.map }
+        val m = HashMap<String, String>()
+        for ((id, j, _) in cache.docRows(camp)) {
+            val arr = runCatching { JSONArray(j) }.getOrNull() ?: continue
+            for (i in 0 until arr.length()) arr.optJSONObject(i)?.optString("id")?.takeIf { it.isNotEmpty() }?.let { m[it] = id }
+        }
+        idx[camp] = DocIdx(v, m)
+        return m
+    }
+
     fun push(camp: String, token: String, userId: String): Boolean {
         val pend0 = cache.pending(camp); val tombs0 = cache.tombs(camp)
         if (pend0.isEmpty() && tombs0.isEmpty()) return true
         val cleared = cache.meta("cleared_$camp")?.toLongOrNull() ?: 0L
 
-        val docOf = HashMap<String, String>()
-        for ((id, j, _) in cache.docRows(camp)) {
-            val arr = runCatching { JSONArray(j) }.getOrNull() ?: continue
-            for (i in 0 until arr.length()) arr.optJSONObject(i)?.optString("id")?.takeIf { it.isNotEmpty() }?.let { docOf[it] = id }
-        }
+        val docOf = HashMap(docIndex(camp))
         val local = LinkedHashMap<String, JSONObject>()
         val pendSnap = HashMap<String, Long>()
         for (p in pend0) { local[p.id] = JSONObject(p.json); pendSnap[p.id] = p.upd }

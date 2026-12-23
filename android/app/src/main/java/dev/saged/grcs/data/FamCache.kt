@@ -7,6 +7,9 @@ import android.database.sqlite.SQLiteOpenHelper
 
 /** نسخة محلية من مستندات الأسر كما هي على الخادم (للقراءة الآن؛ الكتابة تُبنى فوقها لاحقاً). */
 class FamCache(ctx: Context) : SQLiteOpenHelper(ctx, "grcs_cache.db", null, 2) {
+    // القراءة من الواجهة لا تنتظر كتابة المزامنة
+    init { setWriteAheadLoggingEnabled(true) }
+
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE fam(camp TEXT NOT NULL, id TEXT NOT NULL, j TEXT, d TEXT, f TEXT, fid TEXT, u TEXT, PRIMARY KEY(camp,id))")
         db.execSQL("CREATE TABLE meta(k TEXT PRIMARY KEY, v TEXT)")
@@ -25,6 +28,10 @@ class FamCache(ctx: Context) : SQLiteOpenHelper(ctx, "grcs_cache.db", null, 2) {
     private val epoch = java.util.concurrent.atomic.AtomicLong()
     fun version(camp: String) = epoch.get() * 1_000_000_007L + vers.getOrPut(camp) { java.util.concurrent.atomic.AtomicLong() }.get()
     private fun bump(camp: String) { vers.getOrPut(camp) { java.util.concurrent.atomic.AtomicLong() }.incrementAndGet() }
+    // نسخة جدول المستندات وحده (لا تتغير بالتعديلات المعلّقة)
+    private val famVers = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicLong>()
+    fun famVersion(camp: String) = epoch.get() * 1_000_000_007L + famVers.getOrPut(camp) { java.util.concurrent.atomic.AtomicLong() }.get()
+    private fun bumpFam(camp: String) { famVers.getOrPut(camp) { java.util.concurrent.atomic.AtomicLong() }.incrementAndGet(); bump(camp) }
 
     class Pend(val id: String, val doc: String, val json: String, val upd: Long)
     class Tomb(val id: String, val doc: String, val at: Long)
@@ -89,7 +96,7 @@ class FamCache(ctx: Context) : SQLiteOpenHelper(ctx, "grcs_cache.db", null, 2) {
         } finally {
             db.endTransaction()
         }
-        bump(camp)
+        bumpFam(camp)
     }
 
     fun meta(k: String): String? = readableDatabase.rawQuery("SELECT v FROM meta WHERE k=?", arrayOf(k)).use { if (it.moveToFirst()) it.getString(0) else null }
@@ -117,7 +124,7 @@ class FamCache(ctx: Context) : SQLiteOpenHelper(ctx, "grcs_cache.db", null, 2) {
         val db = writableDatabase
         db.delete("fam", "camp=?", arrayOf(camp)); db.delete("pend", "camp=?", arrayOf(camp)); db.delete("tomb", "camp=?", arrayOf(camp))
         db.delete("meta", "k IN (?,?)", arrayOf("since_$camp", "cleared_$camp"))
-        bump(camp)
+        bumpFam(camp)
     }
 
     fun hasPending() = campsWithPending().isNotEmpty()

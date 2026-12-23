@@ -2,6 +2,7 @@ package dev.saged.grcs.ui.people
 
 import dev.saged.grcs.ui.motion.autoEntrance
 import dev.saged.grcs.ui.motion.pressScale
+import dev.saged.grcs.ui.motion.shimmer
 import dev.saged.grcs.config.BrandConfig.Fixed
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -78,6 +79,28 @@ import org.json.JSONObject
 private fun normDigits(s: String): String = buildString { for (c in s) append(when (c) { in '٠'..'٩' -> '0' + (c - '٠'); in '۰'..'۹' -> '0' + (c - '۰'); else -> c }) }.trim()
 
 private class Fam(val key: String, val head: JSONObject?, val members: List<JSONObject>)
+
+@Composable
+private fun Modifier.shimmerRow(): Modifier { val p = LocalPalette.current; return this.then(Modifier.shimmer(p.track, p.surface)) }
+
+/** ما يُحسب مرة لكل تغيّر في الأفراد: الهشاشة، رب كل أسرة، الأسماء الموحّدة للبحث. */
+private class PBase(val persons: List<JSONObject>, val vfam: Map<String, dev.saged.grcs.data.VulnResult>, val heads: Map<String, JSONObject>, val names: Map<String, String>) {
+    fun view(filter: String, q: String, sort: String): List<JSONObject> {
+        val byFilter = PFilter.apply(filter, persons)
+        val qk = dev.saged.grcs.data.People.norm(q); val qd = normDigits(q).filter(Char::isDigit)
+        val matched = if (qk.isEmpty() && qd.isEmpty()) byFilter else byFilter.filter { m ->
+            (qk.isNotEmpty() && names[m.optString("id")].orEmpty().contains(qk)) ||
+                (qd.isNotEmpty() && (normDigits(m.optString("nationalId")).contains(qd) || normDigits(m.optString("phone")).contains(qd) || normDigits(m.optString("phone2")).contains(qd)))
+        }
+        return if (sort == "vuln") matched.sortedWith(compareByDescending<JSONObject> { vfam[it.optString("id")]?.score ?: 0 }.thenByDescending { it.optBoolean("isFamilyHead") }) else matched
+    }
+    companion object {
+        fun of(ps: List<JSONObject>) = PBase(ps,
+            runCatching { Vuln.families(ps).associate { it.head.optString("id") to it.result } }.getOrDefault(emptyMap()),
+            ps.filter { it.optBoolean("isFamilyHead") && it.optString("familyId").isNotEmpty() }.associateBy { it.optString("familyId") },
+            ps.associate { it.optString("id") to dev.saged.grcs.data.People.norm(it.optString("fullName")) })
+    }
+}
 
 private fun group(list: List<JSONObject>): List<Fam> =
     list.groupBy { it.optString("familyId").ifEmpty { "i_" + it.optString("id") } }.map { (k, v) ->
@@ -157,7 +180,7 @@ fun PeopleScreen(auth: AuthState, data: DataRepo, startCamp: String? = null, sta
 
     fun remove(o: JSONObject) {
         scope.launch {
-            withContext(Dispatchers.IO) { runCatching { data.trash.put(auth, camp, "person", o.optString("fullName").ifEmpty { "—" }, listOf(o)) }; data.people.delete(camp, o); data.afterSave(auth, camp, o, true) }
+            withContext(Dispatchers.IO) { data.trashLater(auth, camp, o); data.people.delete(camp, o); data.afterSave(auth, camp, o, true) }
             rev++
             withContext(Dispatchers.IO) { data.pushNow(auth, camp) }
             rev++
@@ -233,12 +256,14 @@ fun PeopleScreen(auth: AuthState, data: DataRepo, startCamp: String? = null, sta
                     Text(PFilter.label(filter), color = androidx.compose.ui.graphics.Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     Box(Modifier.size(28.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Color.White.copy(alpha = .14f)).clickable { filter = "head" }, contentAlignment = Alignment.Center) { androidx.compose.material3.Icon(Fa.Xmark, "إلغاء الفلتر", Modifier.size(12.dp), tint = androidx.compose.ui.graphics.Color.White) }
                 }
-                val qq = normDigits(q)
-                val byFilter = remember(persons, filter) { PFilter.apply(filter, persons) }
-                val matched = if (qq.isEmpty()) byFilter else byFilter.filter { m -> m.optString("fullName").contains(qq) || m.optString("nationalId").contains(qq) || m.optString("phone").contains(qq) }
-                val vfam = remember(persons) { runCatching { Vuln.families(persons).associate { it.head.optString("id") to it.result } }.getOrDefault(emptyMap()) }
-                val vscore = remember(persons, vfam) { persons.associate { m -> m.optString("id") to (vfam[m.optString("id")]?.score ?: 0) } }
-                val shownP = remember(matched, sort) { if (sort == "vuln") matched.sortedWith(compareByDescending<JSONObject> { vscore[it.optString("id")] ?: 0 }.thenByDescending { it.optBoolean("isFamilyHead") }) else matched }
+                // الحساب الثقيل (الهشاشة، أرباب الأسر، الفلترة، البحث) خارج خيط الواجهة؛ البحث ينتظر توقف الكتابة 150م
+                val base by androidx.compose.runtime.produceState<PBase?>(null, persons) { value = withContext(Dispatchers.Default) { PBase.of(persons) } }
+                val shownP by androidx.compose.runtime.produceState(emptyList<JSONObject>(), base, filter, q, sort) {
+                    val b = base ?: return@produceState
+                    if (q.isNotBlank()) kotlinx.coroutines.delay(150)
+                    value = withContext(Dispatchers.Default) { b.view(filter, q, sort) }
+                }
+                val vfam = base?.vfam.orEmpty()
                 Row(Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("${shownP.size} سجل", color = p.mute, fontSize = 13.sp, modifier = Modifier.weight(1f))
                     Box(Modifier.padding(end = 8.dp)) {
@@ -258,8 +283,9 @@ fun PeopleScreen(auth: AuthState, data: DataRepo, startCamp: String? = null, sta
                 }
                 if (exportNote.isNotEmpty()) Text(exportNote, color = p.mute, fontSize = 11.5.sp)
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 2.dp)) {
-                    if (shownP.isEmpty()) item { EmptyState(Fa.UserSlash, "لا يوجد سجلات", "جرّب تغيير الفلتر أو أضف فرداً جديداً") }
-                    items(shownP.take(300), key = { it.optString("id") }) { m -> PersonRow(m, persons, vfam[m.optString("id")]?.tier.takeIf { auth.user.role != "beneficiary" }, canWrite, { openSel = m.optString("id"); open = famKeyOf(m, persons) }, { if (canWrite) edit = m }) }
+                    if (base == null) items(6) { androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(86.dp).clip(RoundedCornerShape(16.dp)).then(Modifier.shimmerRow())) }
+                    else if (shownP.isEmpty()) item { EmptyState(Fa.UserSlash, "لا يوجد سجلات", "جرّب تغيير الفلتر أو أضف فرداً جديداً") }
+                    items(shownP, key = { it.optString("id") }) { m -> PersonRow(m, base?.heads?.get(m.optString("familyId")), vfam[m.optString("id")]?.tier.takeIf { auth.user.role != "beneficiary" }, canWrite, { openSel = m.optString("id"); open = famKeyOf(m, persons) }, { if (canWrite) edit = m }) }
                     item { Spacer(Modifier.height(88.dp)) }
                 }
                 }
@@ -274,12 +300,11 @@ private fun famKeyOf(m: JSONObject, all: List<JSONObject>) = m.optString("family
 
 /** بطاقة فرد (person-card): صورة الجنس المتدرجة، الاسم وشارة الهشاشة، العمر وأسرة رب الأسرة، مربعات الحالة، وزر التعديل. */
 @Composable
-private fun PersonRow(m: JSONObject, all: List<JSONObject>, tier: String?, canEdit: Boolean, onOpen: () -> Unit, onEdit: () -> Unit) {
+private fun PersonRow(m: JSONObject, head: JSONObject?, tier: String?, canEdit: Boolean, onOpen: () -> Unit, onEdit: () -> Unit) {
     val p = LocalPalette.current
     val a = Stats.ageOf(m)
     val female = m.optString("gender") == "female"; val male = m.optString("gender") == "male"
     val grad = if (male) listOf(p.blue, Fixed.maleDeep) else if (female) listOf(Fixed.female, Fixed.femaleDeep) else listOf(p.mute, Fixed.neutralDeep)
-    val head = remember(m) { all.firstOrNull { it.optString("familyId") == m.optString("familyId") && it.optBoolean("isFamilyHead") } }
     val ms = m.optString("maritalStatus")
     val tags = m.optJSONArray("tags")?.let { t -> (0 until t.length()).map { t.optString(it) } }.orEmpty()
     val badges = buildList {

@@ -127,3 +127,5 @@ R25: إشعار فوري — backend/worker/worker.js v3.4.0 (/push/register|unr
 R25: Firebase BoM مثبّت على 34.19.0 (messaging 25.1.3، minSdk 23)؛ BoM 35 يتطلب minSdk 24 ويُسقط أندرويد 6. MsgNotifier.instant + shown (منع التكرار مع الفحص الدوري). نشر الـWorker: .github/workflows/worker.yml يحتاج سر CLOUDFLARE_API_TOKEN.
 - R26: Worker 3.4.0 نُشر يدوياً بـwrangler؛ wrangler.toml صار keep_vars=true (FIREBASE_SA وVAPID_PRIVATE_JWK متغيرات plain_text في اللوحة كان النشر سيحذفها)، بلا cron، compat 2026-09-20.
 - R26: worker.yml يثبّت account id ويقرأ VERSION من worker.js؛ سبب فشل 9106 قيمة سر CLOUDFLARE_API_TOKEN غير صالحة في GitHub.
+- R27 v5.12.0 أداء: حفظ محلي فوري (DataRepo.afterLocal/trashLater/checkNid 3.5ث على net pool)، مزامنة بنبض لكل مخيم (pc_/pull_at_، كامل كل 10د)، Accounts.run بمهلة وطابور qLock، People.search فهرس موحّد، FamCache WAL+famVersion، FamWriter.docIndex، insight memo، PeopleScreen PBase خارج الواجهة، campInfo مخزّن ci_.
+- R27 أخطاء محلولة: PersonRow كان يبحث عن رب الأسرة في كل المخيم؛ طابور todo كان يُكتب فوق إدخالات أُضيفت أثناء run.

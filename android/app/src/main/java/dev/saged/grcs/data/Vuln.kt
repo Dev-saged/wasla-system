@@ -48,7 +48,11 @@ object Vuln {
     var cuts = Triple(60, 40, 20)
 
     /** يقرأ الأوزان المعتمدة من الخادم إن وُجدت. */
+    @Volatile private var loadedAt = 0L
+    /** أوزان المسؤول من الخادم، مرة كل 10 د على الأكثر. */
     fun load(token: String) {
+        val now = System.currentTimeMillis(); if (now - loadedAt < 600_000L) return
+        loadedAt = now
         val f = runCatching { Fs.get("config/vulnWeights", token) }.getOrNull() ?: return
         fun num(v: JSONObject?): Int? = v?.let { it.optString("integerValue").toIntOrNull() ?: it.optDouble("doubleValue", Double.NaN).takeIf { d -> !d.isNaN() }?.toInt() }
         f.optJSONObject("weights")?.optJSONObject("mapValue")?.optJSONObject("fields")?.let { w ->
