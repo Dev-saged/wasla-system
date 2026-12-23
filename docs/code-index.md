@@ -4,27 +4,28 @@
 
 <!-- repomap:auto:start (tools/repomap.py — لا تعدّل يدوياً) -->
 ## Code index (auto)
-> 154 ملفاً · 18689 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
-> الأكبر: fixture.json 694 · home-b.html 632 · home-directions.html 548 · Kit.kt 509 · CatImport.kt 471 · BenHome.kt 447 · NatRef.kt 446 · PersonForm.kt 398
+> 158 ملفاً · 19884 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
+> الأكبر: worker.js 1000 · fixture.json 694 · home-b.html 632 · home-directions.html 548 · Kit.kt 509 · CatImport.kt 471 · BenHome.kt 447 · NatRef.kt 446
 
 ### ./
-- CLAUDE.md (64)
-- README.md (173)
+- CLAUDE.md (65)
+- README.md (174)
 - manifest.json (44)
-- sw.js (82)
-- version.json (11)
+- sw.js (84)
+- version.json (9)
 ### .github/workflows/
 - android.yml (112)
 - repomap.yml (41)
 - unpack-zip.yml (79)
+- worker.yml (40)
 ### android/
 - build.gradle.kts (7)
 - settings.gradle.kts (19)
 ### android/app/
-- build.gradle.kts (118)
+- build.gradle.kts (120)
 - google-services.json (30)
 ### android/app/src/main/
-- AndroidManifest.xml (44)
+- AndroidManifest.xml (48)
 ### android/app/src/main/assets/
 - gender_lex.json (1)
 ### android/app/src/main/java/dev/saged/grcs/
@@ -60,13 +61,14 @@
 - Importer.kt (228): ImportPreview, Importer
 - Maintenance.kt (30): Maintenance
 - Merge.kt (101): Merge, CacheTomb
-- Messages.kt (153): Messages
-- MsgNotifier.kt (94): MsgNotifier
+- Messages.kt (155): Messages
+- MsgNotifier.kt (111): MsgNotifier
 - NatRef.kt (446): RefCols, RefMeta, RefEntry, RefParsed, Cells, NatRef, RcResult +2
 - NatStream.kt (155): NatStream
 - PFields.kt (19): PFields
 - PFilter.kt (60): PFilter
 - People.kt (66): People
+- Push.kt (92): Push, PushService
 - Quality.kt (96): Issue, Quality
 - Query.kt (120): Cond, QFieldDef, Preset, Saved, QResult, Query
 - Rel.kt (41): Rel, Nid, FormResult
@@ -136,7 +138,7 @@
 - TagsDialog.kt (104): TagsDialog
 - TransferDialog.kt (74): TransferDialog
 ### android/app/src/main/java/dev/saged/grcs/ui/shell/
-- AppShell.kt (266): ShellState, Immersive, AppShell
+- AppShell.kt (268): ShellState, Immersive, AppShell
 - GlobalSearch.kt (176): GlobalSearch
 ### android/app/src/main/java/dev/saged/grcs/ui/theme/
 - Buzz.kt (31): Buzz
@@ -168,11 +170,14 @@
 - ExportWideTest.kt (38): ExportWideTest
 - NatRefTest.kt (181): NatRefTest, CellsTest, MergeTest, ImportBatchTest, ImportEnrichTest, CatImportTest
 - NatStreamTest.kt (69): NatStreamTest
+### backend/worker/
+- push.test.mjs (32): msg
+- worker.js (1000): gazaDay, backupClaims, backupAllowed, handleBackupUpload, handleBackupList, handleBackupGet, pruneBackups +63
 ### docs/
 - ARCHITECTURE.md (71)
 - NATIVE.md (40)
 - README.md (25)
-- repo-map.md (126)
+- repo-map.md (128)
 ### docs/archive/
 - NATIVE-PLAN.md (61)
 ### docs/web-spec/
