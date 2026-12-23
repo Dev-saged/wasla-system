@@ -1,7 +1,9 @@
 name = "grcs-push"
 main = "worker.js"
-compatibility_date = "2025-01-01"
+compatibility_date = "2026-09-20"
 workers_dev = true
+# المفاتيح محفوظة كمتغيرات في لوحة Cloudflare؛ هذا يمنع النشر من حذفها
+keep_vars = true
 
 # الأسرار تُضبط مرة واحدة ولا تُكتب هنا: FIREBASE_SA و VAPID_PRIVATE_JWK
 # النسخ الاحتياطي إلى R2 اختياري: أنشئ حاوية ثم أضف
@@ -10,4 +12,4 @@ workers_dev = true
 # bucket_name = "grcs-backups"
 
 [triggers]
-crons = ["0 1 * * *"]
+crons = []
