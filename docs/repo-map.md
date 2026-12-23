@@ -125,3 +125,5 @@ R24 أخطاء محلولة: DataRepo.cached كان يعيد كل المخيما
 R24 تدقيق ui_audit: ألوان ثابتة 0، بلا وصف 0، إيموجي 0؛ shoot-kt.sh يستعمل --rerun (بدونه لا تتجدد اللقطات).
 R25: إشعار فوري — backend/worker/worker.js v3.4.0 (/push/register|unregister|notify، pushAudience على الخادم من مسار الرسالة ورمز المرسل، مجموعة pushTokens بحقل aud واحد، مواضيع FCM للبث بنص عام)؛ data/Push.kt (Push + PushService) ↔ pushNotify/pushRegisterCurrent/pushUnregisterCurrent في الويب.
 R25: Firebase BoM مثبّت على 34.19.0 (messaging 25.1.3، minSdk 23)؛ BoM 35 يتطلب minSdk 24 ويُسقط أندرويد 6. MsgNotifier.instant + shown (منع التكرار مع الفحص الدوري). نشر الـWorker: .github/workflows/worker.yml يحتاج سر CLOUDFLARE_API_TOKEN.
+- R26: Worker 3.4.0 نُشر يدوياً بـwrangler؛ wrangler.toml صار keep_vars=true (FIREBASE_SA وVAPID_PRIVATE_JWK متغيرات plain_text في اللوحة كان النشر سيحذفها)، بلا cron، compat 2026-09-20.
+- R26: worker.yml يثبّت account id ويقرأ VERSION من worker.js؛ سبب فشل 9106 قيمة سر CLOUDFLARE_API_TOKEN غير صالحة في GitHub.
