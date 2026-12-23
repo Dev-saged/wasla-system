@@ -4,7 +4,7 @@
 
 <!-- repomap:auto:start (tools/repomap.py — لا تعدّل يدوياً) -->
 ## Code index (auto)
-> 158 ملفاً · 19888 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
+> 159 ملفاً · 20076 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
 > الأكبر: worker.js 1000 · fixture.json 694 · home-b.html 632 · home-directions.html 548 · Kit.kt 509 · CatImport.kt 471 · BenHome.kt 447 · NatRef.kt 446
 
 ### ./
@@ -12,7 +12,7 @@
 - README.md (174)
 - manifest.json (44)
 - sw.js (84)
-- version.json (9)
+- version.json (10)
 ### .github/workflows/
 - android.yml (112)
 - repomap.yml (41)
@@ -39,24 +39,24 @@
 - Backend.kt (11): Backend
 - BrandConfig.kt (145): BrandConfig
 ### android/app/src/main/java/dev/saged/grcs/data/
-- Accounts.kt (105): Accounts
+- Accounts.kt (110): Accounts
 - Aid.kt (88): AidType, Aid
 - ArText.kt (32): ArText
 - Audit.kt (42): AuditEntry, Audit
 - BackgroundJobs.kt (77): SyncWorker, MsgWorker, UpdateWorker, BackgroundJobs
-- Backups.kt (75): BackupFile, Backups
+- Backups.kt (77): BackupFile, Backups
 - CampAdmin.kt (30): CampInfo, Templates, CampDiag
 - CatImport.kt (471): Sig, CatType, CatRow, CatItem, CatApplied, Cat
 - Clock.kt (52): Clock
-- DataRepo.kt (318): CampSummary, DataRepo
+- DataRepo.kt (358): CampSummary, DataRepo
 - Derive.kt (55): Derive
 - Export.kt (262): ExportResult, Export
 - ExportFiles.kt (41): ExFile, ExportFiles
 - ExportJobs.kt (97): JobState, ExportJobs, ExportService
-- FamCache.kt (125): FamCache
-- FamWriter.kt (89): FamWriter
+- FamCache.kt (132): FamCache
+- FamWriter.kt (101): FamWriter
 - Fs.kt (265): FsException, FamDoc, Usage, Fs
-- GenderInfer.kt (41): GenderInfer
+- GenderInfer.kt (43): GenderInfer
 - ImportBatch.kt (89): BatchRow, BatchRec, BatchDiff, UndoResult, ImportBatch
 - Importer.kt (228): ImportPreview, Importer
 - Maintenance.kt (30): Maintenance
@@ -67,7 +67,7 @@
 - NatStream.kt (155): NatStream
 - PFields.kt (19): PFields
 - PFilter.kt (60): PFilter
-- People.kt (66): People
+- People.kt (91): People
 - Push.kt (92): Push, PushService
 - Quality.kt (96): Issue, Quality
 - Query.kt (120): Cond, QFieldDef, Preset, Saved, QResult, Query
@@ -78,7 +78,7 @@
 - Transfer.kt (89): TransferPlan, Transfer
 - Trash.kt (107): TrashItem, Trash
 - Updater.kt (169): UpInfo, UpState, Updater
-- Vuln.kt (91): VulnResult, VulnFamily, Vuln
+- Vuln.kt (95): VulnResult, VulnFamily, Vuln
 - Xlsx.kt (129): Xlsx
 ### android/app/src/main/java/dev/saged/grcs/ui/ben/
 - BenHome.kt (447): BenHome
@@ -94,7 +94,7 @@
 - CampHome.kt (164): CampSections, DataEntryBody
 - HomeCharts.kt (91): HomeCharts, Pyramid
 - HomeHero.kt (139): HeroStat, HomeHero, HomeSkeleton
-- HomeScreen.kt (324): HomeScreen
+- HomeScreen.kt (333): HomeScreen
 ### android/app/src/main/java/dev/saged/grcs/ui/icons/
 - Fa.kt (186): Fa
 - QIcons.kt (52): QIcons
@@ -132,7 +132,7 @@
 - OpeningScreen.kt (121): OpeningScreen
 ### android/app/src/main/java/dev/saged/grcs/ui/people/
 - AidDialog.kt (74): AidDialog
-- PeopleScreen.kt (355): PeopleScreen, TierChip
+- PeopleScreen.kt (380): PeopleScreen, TierChip
 - PersonDetail.kt (290): PersonDetailBody
 - PersonForm.kt (398): NidState, PersonForm, NidInput, AgeChips, IconSwitch, GenderSeg
 - TagsDialog.kt (104): TagsDialog
@@ -170,6 +170,7 @@
 - ExportWideTest.kt (38): ExportWideTest
 - NatRefTest.kt (181): NatRefTest, CellsTest, MergeTest, ImportBatchTest, ImportEnrichTest, CatImportTest
 - NatStreamTest.kt (69): NatStreamTest
+- PerfTest.kt (54): PerfTest
 ### backend/worker/
 - push.test.mjs (32): msg
 - worker.js (1000): gazaDay, backupClaims, backupAllowed, handleBackupUpload, handleBackupList, handleBackupGet, pruneBackups +63
@@ -177,7 +178,7 @@
 - ARCHITECTURE.md (71)
 - NATIVE.md (40)
 - README.md (25)
-- repo-map.md (130)
+- repo-map.md (132)
 ### docs/archive/
 - NATIVE-PLAN.md (61)
 ### docs/web-spec/
