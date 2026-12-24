@@ -161,7 +161,7 @@ fun ExportPage(auth: AuthState, data: DataRepo, onBack: () -> Unit) {
                 Column(Modifier.padding(bottom = 14.dp)) { listOf("pregnant" to "الحوامل فقط", "chronic" to "المرضى المزمنون فقط", "disability" to "ذوو الإعاقة فقط", "widowed" to "الأرامل فقط", "divorced" to "المطلّقات/ين فقط", "nophone" to "بدون هاتف", "noid" to "بدون رقم هوية").forEach { (k, l) -> dev.saged.grcs.ui.components.CheckRow(l, k in flags) { if (it) flags.add(k) else flags.remove(k) } } }
             }
             FilterLabel("أسرة محددة", Fa.House)
-            dev.saged.grcs.ui.components.QSelect(family, listOf("all" to "كل الأسر") + heads.take(300).map { famKey(it) to it.optString("fullName") }) { family = it }
+            dev.saged.grcs.ui.components.QSelect(family, remember(heads) { listOf("all" to "كل الأسر") + heads.map { famKey(it) to it.optString("fullName") } }) { family = it }
             Row(Modifier.padding(vertical = 14.dp).fillMaxWidth().background(p.navy, RoundedCornerShape(12.dp)).padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 Text("سيتم تصدير ", color = androidx.compose.ui.graphics.Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 Text(if (mode == "family" || mode == "wide" || mode == "heads") dev.saged.grcs.data.ArText.families(count) else dev.saged.grcs.data.ArText.records(count), color = Fixed.tealGlow, fontSize = 20.sp, fontWeight = FontWeight.Bold)

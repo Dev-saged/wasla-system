@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -265,9 +266,10 @@ fun PeopleScreen(auth: AuthState, data: DataRepo, startCamp: String? = null, sta
                     value = withContext(Dispatchers.Default) { b.view(filter, q, sort) }
                 }
                 val vfam = base?.vfam.orEmpty()
-                Row(Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(ArText.records(shownP.size), color = p.mute, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                    Box(Modifier.padding(end = 8.dp)) {
+                // يلتف لسطرين عند تكبير الخط بدل أن ينضغط العدد حرفاً حرفاً
+                androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                    Text(ArText.records(shownP.size), color = p.mute, fontSize = 13.sp, maxLines = 1, modifier = Modifier.weight(1f).then(Modifier.widthIn(min = 64.dp)))
+                    Box {
                         var menu by remember { mutableStateOf(false) }
                         Row(Modifier.heightIn(min = 38.dp).clip(RoundedCornerShape(10.dp)).background(p.surface).border(1.5.dp, p.line, RoundedCornerShape(10.dp)).clickable { menu = true }.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(if (sort == "vuln") "الأكثر هشاشة أولاً" else "ترتيب الكشف", color = p.ink, fontSize = 13.sp)

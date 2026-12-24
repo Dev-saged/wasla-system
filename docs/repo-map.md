@@ -130,3 +130,5 @@ R25: Firebase BoM مثبّت على 34.19.0 (messaging 25.1.3، minSdk 23)؛ BoM
 - R27 v5.12.0 أداء: حفظ محلي فوري (DataRepo.afterLocal/trashLater/checkNid 3.5ث على net pool)، مزامنة بنبض لكل مخيم (pc_/pull_at_، كامل كل 10د)، Accounts.run بمهلة وطابور qLock، People.search فهرس موحّد، FamCache WAL+famVersion، FamWriter.docIndex، insight memo، PeopleScreen PBase خارج الواجهة، campInfo مخزّن ci_.
 - R27 أخطاء محلولة: PersonRow كان يبحث عن رب الأسرة في كل المخيم؛ طابور todo كان يُكتب فوق إدخالات أُضيفت أثناء run.
 - R28 v5.12.1: ArText.records/families (+ recordsText/familiesText في الويب) لكل عدادات السجلات؛ مساحة 150dp/140px تحت قائمة الأفراد للزرين العائمين؛ مفاتيح الـWorker صارت secret_text.
+- R29 v5.13.0: Theme يحدّ تكبير الخط عند 1.3 (بدل 1.1 من R11) بعد فحص كل الشاشات بـGRCS_FONT=1.3 في ShotTest؛ AppShell يحجز حواف displayCutout+navigationBars أفقياً وأسفل الشاشة عند غياب NavBar؛ Sheet وGlobalSearch: statusBars+ime؛ QChip يلتف لسطرين؛ PickSheet بحث موحّد وأول 150.
+- R29 ويب: .bottom-nav ارتفاعه nav-h+safe-b (كان يفقد safe-b من داخله)، --safe-l/--safe-r للحواف، exp-family-q بحث للأسر.

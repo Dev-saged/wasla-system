@@ -876,6 +876,13 @@ body.gs-open{overflow:hidden}
 .fab-wrap.fab-away{transform:translateY(120px);opacity:0;pointer-events:none}
 /* مساحة تحت آخر بطاقة حتى لا يغطي زر الإضافة أزرارها */
 #screen-persons .screen-body{padding-bottom:calc(var(--nav-h) + 140px + var(--safe-b))}
+/* حواف الهاتف: شريط التنقل بارتفاعه الكامل فوق مؤشر الرئيسية، والنوتش وحواف الشاشة الجانبية لا تغطي المحتوى */
+:root{--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px)}
+.bottom-nav{height:calc(var(--nav-h) + var(--safe-b));padding-inline:var(--safe-r) var(--safe-l)}
+.app-header{padding-inline:max(16px,var(--safe-r)) max(16px,var(--safe-l))}
+.screen-body{padding-inline:max(16px,var(--safe-r)) max(16px,var(--safe-l))}
+.fab-wrap{inset-inline-end:max(16px,var(--safe-l))}
+.modal-sheet{max-height:min(88vh,calc(100dvh - var(--safe-t) - 12px))}
 /* مطابقة التطبيق: دخول متتابع لبطاقات المخيمات وضغط على البطاقات القابلة للفتح */
 #camps-list-body>.camp-card{animation:cardIn .45s var(--silk) both}
 #camps-list-body>.camp-card:nth-child(2){animation-delay:40ms}#camps-list-body>.camp-card:nth-child(3){animation-delay:80ms}
@@ -1440,7 +1447,8 @@ circle.ea-acc{fill:var(--teal);stroke:none}
     </div>
     </div>
     <div class="filter-group">
-      <label><i class="fa-solid fa-house"></i> أسرة محددة</label>
+      <label for="exp-family"><i class="fa-solid fa-house"></i> أسرة محددة</label>
+      <input id="exp-family-q" type="search" placeholder="ابحث باسم رب الأسرة أو رقمها…" style="margin-bottom:8px" aria-label="بحث عن أسرة">
       <select id="exp-family"><option value="all">كل الأسر</option></select>
     </div>
     <div class="preview-count">سيتم تصدير <span id="exp-preview-count">0</span></div>
@@ -1781,7 +1789,7 @@ circle.ea-acc{fill:var(--teal);stroke:none}
 </div>
 <script type="module">
 /* ===================== إعدادات عامة ===================== */
-const APP_VERSION = '5.12.1';
+const APP_VERSION = '5.13.0';
 const DB_NAME = 'grcs_db';
 const DB_VERSION = 8;
 const STORES = ['persons','families','camps','users','messages','changelog','syncQueue','savedExports'];
@@ -8953,9 +8961,15 @@ SCREEN_REFRESH['screen-import'] = function(){
   renderNatRefBox();
 };
 function populateExportFamilyDropdown(){
-  document.getElementById('exp-family').innerHTML = '<option value="all">كل الأسر</option>' +
-    State.familiesCache.map(f=>`<option value="${esc(f.id)}">أسرة ${esc(f.id)}${f.headName?' — '+esc(f.headName):''}</option>`).join('');
+  const sel = document.getElementById('exp-family'), cur = sel.value;
+  const q = nameKey(document.getElementById('exp-family-q')?.value || '');
+  // بحث موحّد الحروف كالتطبيق؛ الأسرة المختارة تبقى ظاهرة ولو لم تطابق
+  const list = q ? State.familiesCache.filter(f => nameKey(f.headName||'').includes(q) || String(f.id).includes(q) || f.id === cur) : State.familiesCache;
+  sel.innerHTML = '<option value="all">كل الأسر</option>' +
+    list.map(f=>`<option value="${esc(f.id)}">أسرة ${esc(f.id)}${f.headName?' — '+esc(f.headName):''}</option>`).join('');
+  if([...sel.options].some(o=>o.value===cur)) sel.value = cur;
 }
+document.getElementById('exp-family-q')?.addEventListener('input', debounce(()=>{ populateExportFamilyDropdown(); if(typeof updateExportPreview==='function') updateExportPreview(); }, 200));
 function getExportFilters(){
   return {
     gender: document.getElementById('exp-gender').value,

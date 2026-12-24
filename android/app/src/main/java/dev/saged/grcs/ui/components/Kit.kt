@@ -28,10 +28,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -364,7 +369,9 @@ fun Sheet(onClose: () -> Unit, title: String? = null, content: @Composable Colum
         (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.setDimAmount(0f)
         val enter = remember { androidx.compose.animation.core.Animatable(if (reduce) 0f else 1f) }
         androidx.compose.runtime.LaunchedEffect(Unit) { enter.animateTo(0f, tween(280, easing = androidx.compose.animation.core.CubicBezierEasing(.4f, 0f, .2f, 1f))) }
-        Box(Modifier.fillMaxSize().background(Fixed.scrim.copy(alpha = .55f * (1f - enter.value))).clickable(remember { MutableInteractionSource() }, null, onClick = onClose), contentAlignment = Alignment.BottomCenter) {
+        // الغشاء يغطي الشاشة كلها، والورقة نفسها لا تدخل تحت شريط الإشعارات ولا تحت لوحة المفاتيح
+        Box(Modifier.fillMaxSize().background(Fixed.scrim.copy(alpha = .55f * (1f - enter.value))).clickable(remember { MutableInteractionSource() }, null, onClick = onClose)
+            .statusBarsPadding().padding(top = 12.dp).windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.displayCutout.only(androidx.compose.foundation.layout.WindowInsetsSides.Horizontal)).imePadding(), contentAlignment = Alignment.BottomCenter) {
             Column(
                 Modifier.widthIn(max = 640.dp).fillMaxWidth().heightIn(max = maxH).graphicsLayer { translationY = size.height * enter.value }
                     .clip(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)).background(p.surface).clickable(remember { MutableInteractionSource() }, null) {}
