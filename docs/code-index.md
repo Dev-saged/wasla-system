@@ -4,7 +4,7 @@
 
 <!-- repomap:auto:start (tools/repomap.py — لا تعدّل يدوياً) -->
 ## Code index (auto)
-> 159 ملفاً · 20112 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
+> 159 ملفاً · 20113 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
 > الأكبر: worker.js 1000 · fixture.json 694 · home-b.html 632 · home-directions.html 548 · Kit.kt 516 · CatImport.kt 471 · BenHome.kt 447 · NatRef.kt 446
 
 ### ./
@@ -178,7 +178,7 @@
 - ARCHITECTURE.md (71)
 - NATIVE.md (40)
 - README.md (25)
-- repo-map.md (135)
+- repo-map.md (136)
 ### docs/archive/
 - NATIVE-PLAN.md (61)
 ### docs/web-spec/
