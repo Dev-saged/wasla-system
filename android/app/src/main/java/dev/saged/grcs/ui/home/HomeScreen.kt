@@ -1,5 +1,6 @@
 package dev.saged.grcs.ui.home
 
+import dev.saged.grcs.data.ArText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -198,7 +199,7 @@ fun HomeScreen(auth0: AuthState, data: DataRepo, onLogout: () -> Unit, onKpi: (S
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        dev.saged.grcs.ui.components.Btn("تحميل كشف", { dlScope.launch { val c = camps.firstOrNull(); if (c != null) { val r = withContext(Dispatchers.IO) { data.export.run("xlsx", c.id, c.name, data.people.persons(c.id), false) }; error = if (r.ok) "تم حفظ ${r.count} سجل: ${r.name}" else "تعذّر الحفظ — تحقق من إذن التخزين" } } }, Modifier.weight(1f), dev.saged.grcs.ui.components.BtnKind.Outline, dev.saged.grcs.ui.icons.Fa.FileExcel, small = true)
+                        dev.saged.grcs.ui.components.Btn("تحميل كشف", { dlScope.launch { val c = camps.firstOrNull(); if (c != null) { val r = withContext(Dispatchers.IO) { data.export.run("xlsx", c.id, c.name, data.people.persons(c.id), false) }; error = if (r.ok) "تم حفظ ${ArText.records(r.count)}: ${r.name}" else "تعذّر الحفظ — تحقق من إذن التخزين" } } }, Modifier.weight(1f), dev.saged.grcs.ui.components.BtnKind.Outline, dev.saged.grcs.ui.icons.Fa.FileExcel, small = true)
                         dev.saged.grcs.ui.components.Btn("معلومات المخيم", { sub = "caminfo" }, Modifier.weight(1f), dev.saged.grcs.ui.components.BtnKind.Outline, dev.saged.grcs.ui.icons.Fa.Pen, small = true)
                     }
                     Spacer(Modifier.height(8.dp))

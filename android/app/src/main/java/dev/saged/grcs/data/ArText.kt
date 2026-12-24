@@ -16,6 +16,8 @@ object ArText {
     fun num(n: Int): String = String.format(Locale.US, "%,d", n)
     fun camps(n: Int) = count(n, "مخيم واحد", "مخيمان", "مخيمات", "مخيماً")
     fun days(n: Int) = count(n, "يوم", "يومين", "أيام", "يوماً")
+    fun records(n: Int) = count(n, "سجل واحد", "سجلان", "سجلات", "سجلاً")
+    fun families(n: Int) = count(n, "أسرة واحدة", "أسرتان", "أسر", "أسرة")
     fun edits(n: Int) = count(n, "تعديل واحد", "تعديلان", "تعديلات", "تعديلاً")
     fun years(n: Int) = if (n == 0) "أقل من سنة" else count(n, "سنة", "سنتان", "سنوات", "سنة")
 

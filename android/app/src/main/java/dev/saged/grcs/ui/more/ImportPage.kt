@@ -1,5 +1,6 @@
 package dev.saged.grcs.ui.more
 
+import dev.saged.grcs.data.ArText
 import dev.saged.grcs.ui.components.AppHeader
 import dev.saged.grcs.ui.components.qcard
 import dev.saged.grcs.ui.components.Btn
@@ -235,7 +236,7 @@ fun ImportPage(auth: AuthState, data: DataRepo, onBack: () -> Unit) {
                 busy = true
                 val res = withContext(Dispatchers.IO) { runCatching { dev.saged.grcs.data.ImportBatch.undo(auth, data, camp, id) } }
                 busy = false
-                res.onSuccess { u -> toast("تم التراجع: حُذف ${u.removed} وأُعيد ${u.restored}" + if (u.skipped.isNotEmpty()) " — تُرك ${u.skipped.size} سجل عُدّل بعد الاستيراد" else ""); if (undoId == id) undoId = null; history = null }
+                res.onSuccess { u -> toast("تم التراجع: حُذف ${u.removed} وأُعيد ${u.restored}" + if (u.skipped.isNotEmpty()) " — تُرك ${ArText.records(u.skipped.size)} عُدّلت بعد الاستيراد" else ""); if (undoId == id) undoId = null; history = null }
                     .onFailure { toast(it.message ?: "تعذّر التراجع") }
             }
         }

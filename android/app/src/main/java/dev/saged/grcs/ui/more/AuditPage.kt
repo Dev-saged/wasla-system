@@ -1,5 +1,6 @@
 package dev.saged.grcs.ui.more
 
+import dev.saged.grcs.data.ArText
 import dev.saged.grcs.ui.components.AppHeader
 import dev.saged.grcs.ui.components.qcard
 import androidx.compose.foundation.background
@@ -59,7 +60,7 @@ fun AuditPage(auth: AuthState, data: DataRepo, onBack: () -> Unit) {
                 val list = rows.orEmpty().filter { (q.isBlank() || it.userName.contains(q.trim()) || it.targetName.contains(q.trim()) || (Audit.labels[it.action] ?: it.action).contains(q.trim())) }
                 scope.launch {
                     val r = withContext(Dispatchers.IO) { data.export.save("سجل-النشاط.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", data.export.xlsx(list.map { listOf(Audit.labels[it.action] ?: it.action, it.targetName, it.userName, fmt.format(Date(it.at)), it.detail) }, "سجل النشاط", listOf("الإجراء", "الهدف", "المستخدم", "الوقت", "تفاصيل")), list.size) }
-                    note = if (r.ok) "تم حفظ ${r.count} سجل: ${r.name}" else "تعذّر الحفظ"
+                    note = if (r.ok) "تم حفظ ${ArText.records(r.count)}: ${r.name}" else "تعذّر الحفظ"
                 }
             }
         }

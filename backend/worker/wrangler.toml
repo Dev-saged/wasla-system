@@ -2,7 +2,7 @@ name = "grcs-push"
 main = "worker.js"
 compatibility_date = "2026-09-20"
 workers_dev = true
-# المفاتيح محفوظة كمتغيرات في لوحة Cloudflare؛ هذا يمنع النشر من حذفها
+# FIREBASE_SA وVAPID_PRIVATE_JWK أسرار مشفّرة في Cloudflare (لا يمسها النشر)؛ keep_vars يحمي أي متغير يُضاف من اللوحة
 keep_vars = true
 
 # الأسرار تُضبط مرة واحدة ولا تُكتب هنا: FIREBASE_SA و VAPID_PRIVATE_JWK
