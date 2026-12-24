@@ -1,5 +1,7 @@
 package dev.saged.grcs.ui.people
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.animateContentSize
 import dev.saged.grcs.config.BrandConfig.Fixed
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -80,6 +82,8 @@ internal class NidState(orig: String, none: Boolean, val self: String) {
 
 private class ChildRow(val id: String?, name: String, nid: String, noId: Boolean, dob: String, note: String, rel: String) {
     var name by mutableStateOf(name); var dob by mutableStateOf(dob); var note by mutableStateOf(note); var rel by mutableStateOf(rel)
+    // الفرد الجديد يُفتح للتعبئة، والموجود يظهر مطويّاً بملخصه حتى يبقى النموذج قصيراً
+    var open by mutableStateOf(name.isBlank())
     val nid = NidState(nid, noId, id.orEmpty())
 }
 
@@ -162,7 +166,8 @@ internal fun PersonForm(src: JSONObject, all: List<JSONObject>, campId: String, 
         rows += Triple(nid, if (head) "رب الأسرة" else "الفرد", false)
         if (spouseCard && sName.isNotBlank()) rows += Triple(sNid, "الزوج/ة", spouse != null)
         if (head) kids.filter { it.name.isNotBlank() }.forEach { rows += Triple(it.nid, it.name.trim().split(Regex("\\s+"))[0], it.id != null) }
-        validateNids(rows)?.let { err = it; return }
+        // خطأ هوية: تُفتح بطاقات الأفراد ذوي الأسماء حتى يرى المستخدم الحقل المقصود
+        validateNids(rows)?.let { e -> err = e; kids.filter { it.name.isNotBlank() }.forEach { it.open = true }; return }
         err = null
         val now = Clock.now()
         val person = if (editing) Merge.copy(src) else JSONObject().put("id", java.util.UUID.randomUUID().toString()).put("campId", campId).put("createdAt", now).put("createdBy", uid)
@@ -229,10 +234,7 @@ internal fun PersonForm(src: JSONObject, all: List<JSONObject>, campId: String, 
                 NidInput("رقم الهوية *", nid, byNid) { e -> if (name.isBlank() && e.name.isNotEmpty()) name = e.name; if (dob.isEmpty() && e.dob != null) dob = e.dob }
                 DateField("تاريخ الميلاد", dob, { dob = it })
                 Column {
-                    Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("العمر المحسوب", color = p.ink, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
-                        Text(age?.let { dev.saged.grcs.data.ArText.years(it) } ?: "—", color = p.mute, fontSize = 13.sp)
-                    }
+                    Text("التصنيف التلقائي", color = p.ink, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 6.dp))
                     AgeChips(dob, gender, if (head) "head" else src.optString("relation"), head)
                 }
                 Column {
@@ -259,19 +261,31 @@ internal fun PersonForm(src: JSONObject, all: List<JSONObject>, campId: String, 
             }
             if (head) Card("أفراد الأسرة", Fa.Children, "(اختياري)") {
                 kids.forEachIndexed { i, c ->
-                    val sh = RoundedCornerShape(10.dp)
-                    Column(Modifier.fillMaxWidth().border(1.dp, p.line, sh).padding(10.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            QSelect(c.rel, Rel.child, Modifier.weight(1f)) { c.rel = it }
-                            Box(Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).clickable { kids.removeAt(i); c.id?.let { removedIds.add(it) } }, contentAlignment = Alignment.Center) { Icon(Fa.Trash, "حذف", Modifier.size(15.dp), tint = p.danger) }
+                    val sh = RoundedCornerShape(12.dp)
+                    val g = Rel.genderOf(c.rel)
+                    val gc = if (g == "female") dev.saged.grcs.config.BrandConfig.Fixed.female else p.blue
+                    Column(Modifier.fillMaxWidth().clip(sh).border(1.dp, if (c.open) p.pri.copy(alpha = .5f) else p.line, sh).animateContentSize()) {
+                        // رأس البطاقة: الجنس، الاسم، الصلة والعمر؛ الضغط يطوي ويفتح
+                        Row(Modifier.fillMaxWidth().clickable(onClickLabel = if (c.open) "طيّ" else "فتح") { c.open = !c.open }.heightIn(min = 56.dp).padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(gc.copy(alpha = if (p.dark) .18f else .1f)), contentAlignment = Alignment.Center) { Icon(if (g == "female") Fa.Venus else Fa.Mars, null, Modifier.size(15.dp), tint = gc) }
+                            Column(Modifier.weight(1f)) {
+                                Text(c.name.ifBlank { "فرد جديد" }, color = if (c.name.isBlank()) p.mute else p.head, fontSize = 14.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                val age = dev.saged.grcs.data.ArText.age(org.json.JSONObject().put("birthDate", c.dob))
+                                Text(listOfNotNull(Rel.child.firstOrNull { it.first == c.rel }?.second, age).joinToString(" · "), color = p.mute, fontSize = 12.sp)
+                            }
+                            Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) { Icon(Fa.ChevronDown, null, Modifier.size(12.dp).graphicsLayer { rotationZ = if (c.open) 180f else 0f }, tint = p.mute) }
                         }
+                        if (c.open) Column(Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        QSelect(c.rel, Rel.child, label = "صلة القرابة") { c.rel = it }
                         QField("الاسم الكامل", c.name, { c.name = it }, placeholder = "الاسم الرباعي")
                         NidInput("رقم الهوية", c.nid, byNid, "(مطلوب إن أُدخل الاسم)") { e -> if (c.name.isBlank() && e.name.isNotEmpty()) c.name = e.name; if (c.dob.isEmpty() && e.dob != null) c.dob = e.dob }
                         Column { DateField("تاريخ الميلاد", c.dob, { c.dob = it }); Spacer(Modifier.height(4.dp)); AgeChips(c.dob, Rel.genderOf(c.rel).ifEmpty { "unknown" }, if (c.rel == "orphan") "orphan" else "child", false) }
                         QField("ملاحظة صحية (اختياري)", c.note, { c.note = it }, placeholder = "مثال: يعاني من ربو")
+                        Row { Btn("حذف هذا الفرد", { kids.removeAt(i); c.id?.let { removedIds.add(it) } }, kind = BtnKind.Ghost, small = true, icon = Fa.Trash) }
+                        }
                     }
                 }
-                Row { Btn("إضافة فرد للأسرة", { kids.add(ChildRow(null, "", "", false, "", "", "son")) }, kind = BtnKind.Outline, small = true, icon = Fa.Plus) }
+                Row { Btn("إضافة فرد للأسرة", { kids.forEach { it.open = false }; kids.add(ChildRow(null, "", "", false, "", "", "son")) }, kind = BtnKind.Outline, small = true, icon = Fa.Plus) }
             }
             Card("التواصل", Fa.AddressBook) {
                 // الهاتف يخص رب الأسرة فقط

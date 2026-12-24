@@ -65,7 +65,7 @@ private val roleLabel = mapOf("admin" to "مسؤول عام", "delegate" to "م�
 
 private class Insight(
     val tiers: Map<String, Int>, val quality: Map<String, Int>, val counts: Map<String, Int> = emptyMap(),
-    val criticalCamps: Int = 0, val critical: Map<String, Int> = emptyMap(), val pyramid: List<Pair<Int, Int>> = emptyList(),
+    val criticalCamps: Int = 0, val critical: Map<String, Int> = emptyMap(),
     val qpct: Int = 100, val qcounts: Map<String, Int> = emptyMap(), val sim: Int = 0, val mine: Int = 0, val today: Int = 0,
 )
 
@@ -85,7 +85,6 @@ private fun insightOf(data: DataRepo, camps: List<CampSummary>, uid: String): In
     val tiers = HashMap<String, Int>()
     val q = HashMap<String, Int>()
     val counts = HashMap<String, Int>(); val critical = HashMap<String, Int>(); var critCamps = 0
-    val pyr = Array(17) { IntArray(2) }
     var qp = 100; var qc: Map<String, Int> = emptyMap(); var sim = 0; var mine = 0; var today = 0
     val day0 = java.util.Calendar.getInstance().apply { set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0) }.timeInMillis
     camps.forEach { c ->
@@ -102,12 +101,11 @@ private fun insightOf(data: DataRepo, camps: List<CampSummary>, uid: String): In
         val st = c.stats
         critical[c.id] = st.infant + st.pregnant + st.chronic
         if (st.infant >= 50 || st.pregnant >= 30 || st.chronic >= 100) critCamps++
-        ps.forEach { m -> dev.saged.grcs.data.Stats.ageOf(m)?.let { a -> val b = (a / 5).coerceAtMost(16); pyr[b][if (m.optString("gender") == "female") 1 else 0]++ } }
     }
-    return Insight(tiers, q, counts, critCamps, critical, pyr.map { it[0] to it[1] }, qp, qc, sim, mine, today)
+    return Insight(tiers, q, counts, critCamps, critical, qp, qc, sim, mine, today)
 }
 
-/** الرئيسية بتصميم الويب: ترويسة كحلية، بطاقات إحصاء بحافة ملوّنة، مؤشر الهشاشة، جودة البيانات لكل مخيم. */
+/** الرئيسية: البطل، أدوات المخيم، الأولى بالرعاية والنواقص، الهشاشة، لوحة المخيمات (للمدير) أو مهام الجودة، ثم التركيبة السكانية. */
 @Composable
 fun HomeScreen(auth0: AuthState, data: DataRepo, onLogout: () -> Unit, onKpi: (String) -> Unit = {}, onCamps: () -> Unit = {}, onCamp: (String) -> Unit = { onCamps() }, onlyCamp: String? = null, onBack: (() -> Unit)? = null, onPeople: () -> Unit = {}) {
     val p = LocalPalette.current
@@ -178,36 +176,13 @@ fun HomeScreen(auth0: AuthState, data: DataRepo, onLogout: () -> Unit, onKpi: (S
             Column(Modifier.widthIn(max = 640.dp).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
                 if (!busy && error != null) dev.saged.grcs.ui.components.OfflineBanner(error.orEmpty())
                 else if (!busy && pend > 0) dev.saged.grcs.ui.components.OfflineBanner("${dev.saged.grcs.data.ArText.edits(pend)} بانتظار الرفع — اسحب للتحديث لمزامنتها الآن")
+                val dlScope = androidx.compose.runtime.rememberCoroutineScope()
+                val download: () -> Unit = { dlScope.launch { val c = camps.firstOrNull(); if (c != null) { val r = withContext(Dispatchers.IO) { data.export.run("xlsx", c.id, c.name, data.people.readOnly(c.id), false) }; error = if (r.ok) "تم حفظ ${ArText.records(r.count)}: ${r.name}" else "تعذّر الحفظ — تحقق من إذن التخزين" } } }
                 if (onlyCamp != null) info?.let { i ->
-                    val dlScope = androidx.compose.runtime.rememberCoroutineScope()
-                    QCard {
-                        Text("معلومات المخيم", color = p.head, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                        Spacer(Modifier.height(6.dp))
-                        listOf("المنطقة/الحي" to i.region, "مسؤول المخيم" to listOf(i.supervisor, i.supervisorPhone).filter { it.isNotEmpty() }.joinToString(" — "),
-                            "نائب المسؤول" to listOf(i.deputy, i.deputyPhone).filter { it.isNotEmpty() }.joinToString(" — "),
-                            "مدخل البيانات" to listOf(i.dataEntry, i.dataEntryPhone).filter { it.isNotEmpty() }.joinToString(" — "),
-                            "عدد الأسر المسجَّلة" to fa(camps.firstOrNull()?.stats?.families ?: 0)).forEach { (k, v) ->
-                            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(k, color = p.mute, fontSize = 14.sp); Text(v.ifEmpty { "—" }, color = p.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        dev.saged.grcs.ui.components.Btn("الأفراد", onPeople, Modifier.weight(1f), dev.saged.grcs.ui.components.BtnKind.Outline, dev.saged.grcs.ui.icons.Fa.Users, small = true)
-                        dev.saged.grcs.ui.components.Btn("استيراد", { sub = "import" }, Modifier.weight(1f), dev.saged.grcs.ui.components.BtnKind.Outline, dev.saged.grcs.ui.icons.Fa.FileArrowUp, small = true)
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        dev.saged.grcs.ui.components.Btn("تحميل كشف", { dlScope.launch { val c = camps.firstOrNull(); if (c != null) { val r = withContext(Dispatchers.IO) { data.export.run("xlsx", c.id, c.name, data.people.persons(c.id), false) }; error = if (r.ok) "تم حفظ ${ArText.records(r.count)}: ${r.name}" else "تعذّر الحفظ — تحقق من إذن التخزين" } } }, Modifier.weight(1f), dev.saged.grcs.ui.components.BtnKind.Outline, dev.saged.grcs.ui.icons.Fa.FileExcel, small = true)
-                        dev.saged.grcs.ui.components.Btn("معلومات المخيم", { sub = "caminfo" }, Modifier.weight(1f), dev.saged.grcs.ui.components.BtnKind.Outline, dev.saged.grcs.ui.icons.Fa.Pen, small = true)
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        dev.saged.grcs.ui.components.Btn("مراسلة المندوب", { sub = "msg" }, Modifier.weight(1f), dev.saged.grcs.ui.components.BtnKind.Outline, dev.saged.grcs.ui.icons.Fa.Comment, small = true)
-                        dev.saged.grcs.ui.components.Btn("رسائل المستفيدين", { sub = "benmsg" }, Modifier.weight(1f), dev.saged.grcs.ui.components.BtnKind.Outline, dev.saged.grcs.ui.icons.Fa.Users, small = true)
-                    }
-                    Spacer(Modifier.height(12.dp))
+                    CampInfoCard(listOf("المنطقة/الحي" to i.region, "مسؤول المخيم" to listOf(i.supervisor, i.supervisorPhone).filter { it.isNotEmpty() }.joinToString(" — "),
+                        "نائب المسؤول" to listOf(i.deputy, i.deputyPhone).filter { it.isNotEmpty() }.joinToString(" — "),
+                        "مدخل البيانات" to listOf(i.dataEntry, i.dataEntryPhone).filter { it.isNotEmpty() }.joinToString(" — ")),
+                        camps.firstOrNull()?.stats?.families ?: 0) { sub = "caminfo" }
                 }
                 if (auth.user.role == "dataentry") {
                     dev.saged.grcs.ui.home.DataEntryBody(ins?.mine ?: 0, ins?.today ?: 0) { sub = "rapid" }
@@ -225,6 +200,17 @@ fun HomeScreen(auth0: AuthState, data: DataRepo, onLogout: () -> Unit, onKpi: (S
                     HomeHero(t.total, pctAll,
                         listOfNotNull(HeroStat(fa(t.families), "أسرة", Fa.HouseChimney) { onKpi("head") }, if (admin) HeroStat(fa(camps.size), "مخيم", Fa.Tents, onCamps) else null),
                         lastUpd, { onKpi("all") }) { sub = "quality" }
+                    // أدوات المخيم في شبكة واحدة أعلى الشاشة (المندوب، والمدير داخل مخيم)
+                    if (!admin) QuickActions(listOfNotNull(
+                        QuickAction(Fa.Bolt, "إدخال سريع") { sub = "rapid" },
+                        if (onlyCamp != null) QuickAction(Fa.Users, "الأفراد", onClick = onPeople) else null,
+                        QuickAction(Fa.ShieldHalved, "مركز الجودة") { sub = "quality" },
+                        QuickAction(Fa.BoxOpen, "المساعدات") { sub = "aid" },
+                        QuickAction(Fa.FileExcel, "تحميل كشف", p.ok, download),
+                        QuickAction(Fa.ClockRotateLeft, "سجل الاستيراد") { sub = "import" },
+                        if (onlyCamp != null) QuickAction(Fa.Comment, "مراسلة المندوب") { sub = "msg" } else null,
+                        if (onlyCamp != null) QuickAction(Fa.Users, "رسائل المستفيدين") { sub = "benmsg" } else null,
+                    ))
                     val care = listOf(
                         K("رضّع أقل من سنة", t.infant, p.danger, Fa.Baby, "infant"), K("أيتام", c["orphan"] ?: 0, p.warn, Fa.ChildReaching, "orphan"),
                         K("حوامل", t.pregnant, p.pregnant, Fa.BabyCarriage, "pregnant"), K("كبار السن +60", t.elderly, p.purple, Fa.PersonCane, "elderly"),
@@ -234,25 +220,15 @@ fun HomeScreen(auth0: AuthState, data: DataRepo, onLogout: () -> Unit, onKpi: (S
                         if (admin) K("مخيمات بحالات حرجة", ins?.criticalCamps ?: 0, p.danger, Fa.TriangleExclamation, "criticalCamps") else null,
                         K("بلا رقم هوية", t.noId, p.danger, Fa.IdCardClip, "noid"), K("أسر بلا هاتف", t.familiesNoPhone, p.gray, Fa.PhoneSlash, "nophone"),
                     )
-                    val ages = listOfNotNull(
-                        if (admin) null else K("أطفال 1-18", c["child"] ?: 0, p.warn, Fa.Child, "child"),
-                        K("أطفال 1-5 سنوات", c["preschool"] ?: 0, p.danger, Fa.ChildReaching, "preschool"), K("سن مدرسي 6-18", c["school"] ?: 0, p.warn, Fa.School, "school"),
-                        K("شباب 18-30", c["youth"] ?: 0, p.pri, Fa.User, "youth"), K("بالغون 30-60", c["midAdult"] ?: 0, p.navy, Fa.UserTie, "midAdult"),
-                    )
-                    val social = listOfNotNull(
-                        if (admin) null else K("الذكور", t.male, p.blue, Fa.Mars, "male", pct(t.male, t.total)), if (admin) null else K("الإناث", t.female, Fixed.female, Fa.Venus, "female", pct(t.female, t.total)),
-                        K("أرامل", t.widowed, p.gray, Fa.Ring, "widowed"), K("مطلّقات/ين", t.divorced, p.gray, Fa.HeartCrack, "divorced"),
-                    )
-                    listOf("الأولى بالرعاية" to care, "نواقص وتنبيهات" to gaps, "الأعمار" to ages, (if (admin) "الحالة الاجتماعية" else "الجنس والحالة الاجتماعية") to social).forEach { (title, items) ->
+                    listOf("الأولى بالرعاية" to care, "نواقص وتنبيهات" to gaps).forEach { (title, items) ->
                         SectionTitle(title)
                         Grid(items, t.total) { k -> if (k == "camps" || k == "criticalCamps") onCamps() else onKpi(k) }
                     }
                     if (admin) {
                         ins?.let { if (it.tiers.isNotEmpty()) Risk(it.tiers, true) { k -> onKpi("tier:$k") } }
-                        if (camps.size > 1 || ins?.quality?.isNotEmpty() == true) ins?.let { Quality(camps, it.quality, onCamp) }
-                        if (camps.size > 1) ins?.let { HomeCharts(camps, it.critical) }
-                    } else ins?.let { CampSections(it.tiers, it.qpct, it.qcounts, it.sim, t.male, t.female, t.infant, t.child, t.elderly, t.total, onKpi) { k -> sub = k } }
-                    ins?.let { if (it.pyramid.any { b -> b.first + b.second > 0 }) Pyramid(it.pyramid, if (auth.user.role == "admin") "الهرم السكاني — كل المخيمات" else "الهرم السكاني") }
+                        ins?.let { CampsBoard(camps, it.quality, it.critical, onCamp, onCamps) }
+                    } else ins?.let { CampSections(it.tiers, it.qpct, it.qcounts, it.sim, onKpi) { k -> sub = k } }
+                    Demography(t.total, t.infant, c["preschool"] ?: 0, c["school"] ?: 0, c["youth"] ?: 0, c["midAdult"] ?: 0, t.elderly, t.male, t.female, t.widowed, t.divorced, onKpi)
                 }
                 Spacer(Modifier.height(16.dp))
             }
@@ -304,25 +280,6 @@ private fun Risk(tiers: Map<String, Int>, admin: Boolean, onTier: (String) -> Un
             }
         }
         Text("إجمالي ${fa(total)} أسرة مُقيَّمة", color = p.mute, fontSize = 11.sp, modifier = Modifier.padding(top = 10.dp))
-    }
-}
-
-@Composable
-private fun Quality(camps: List<CampSummary>, q: Map<String, Int>, onOpen: (String) -> Unit = {}) {
-    val p = LocalPalette.current
-    SectionTitle("جودة البيانات حسب المخيم")
-    QCard {
-        camps.filter { q.containsKey(it.id) }.sortedBy { q[it.id] ?: 0 }.forEachIndexed { i, c ->
-            val s = q[c.id] ?: 0
-            val col = if (s >= 80) p.success else if (s >= 60) p.warn else p.danger
-            if (i > 0) Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { onOpen(c.id) }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(c.name, color = p.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                Text("$s%", color = col, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
-            }
-            Spacer(Modifier.height(6.dp))
-            Bar(s / 100f, col)
-        }
     }
 }
 
