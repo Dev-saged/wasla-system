@@ -4,15 +4,15 @@
 
 <!-- repomap:auto:start (tools/repomap.py — لا تعدّل يدوياً) -->
 ## Code index (auto)
-> 159 ملفاً · 20083 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
-> الأكبر: worker.js 1000 · fixture.json 694 · home-b.html 632 · home-directions.html 548 · Kit.kt 509 · CatImport.kt 471 · BenHome.kt 447 · NatRef.kt 446
+> 159 ملفاً · 20112 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
+> الأكبر: worker.js 1000 · fixture.json 694 · home-b.html 632 · home-directions.html 548 · Kit.kt 516 · CatImport.kt 471 · BenHome.kt 447 · NatRef.kt 446
 
 ### ./
 - CLAUDE.md (65)
 - README.md (174)
 - manifest.json (44)
 - sw.js (84)
-- version.json (9)
+- version.json (10)
 ### .github/workflows/
 - android.yml (112)
 - repomap.yml (41)
@@ -87,8 +87,8 @@
 - CampsScreen.kt (195): CampsScreen
 - CatsPage.kt (74): CatsPage
 ### android/app/src/main/java/dev/saged/grcs/ui/components/
-- Kit.kt (509): Modifier.cardShadow, QCard, IconTile, Conn, ConnState, ConnBadge, AppHeader +27
-- QField.kt (170): QField, QSelect, PickSheet, FilterLabel, FilterLabelPlain, CheckRow, QChip +1
+- Kit.kt (516): Modifier.cardShadow, QCard, IconTile, Conn, ConnState, ConnBadge, AppHeader +27
+- QField.kt (175): QField, QSelect, PickSheet, FilterLabel, FilterLabelPlain, CheckRow, QChip +1
 - UpdateBar.kt (91): UpdateBar, UpdatePrompt
 ### android/app/src/main/java/dev/saged/grcs/ui/home/
 - CampHome.kt (164): CampSections, DataEntryBody
@@ -132,14 +132,14 @@
 - OpeningScreen.kt (121): OpeningScreen
 ### android/app/src/main/java/dev/saged/grcs/ui/people/
 - AidDialog.kt (74): AidDialog
-- PeopleScreen.kt (381): PeopleScreen, TierChip
+- PeopleScreen.kt (383): PeopleScreen, TierChip
 - PersonDetail.kt (290): PersonDetailBody
 - PersonForm.kt (398): NidState, PersonForm, NidInput, AgeChips, IconSwitch, GenderSeg
 - TagsDialog.kt (104): TagsDialog
 - TransferDialog.kt (74): TransferDialog
 ### android/app/src/main/java/dev/saged/grcs/ui/shell/
-- AppShell.kt (268): ShellState, Immersive, AppShell
-- GlobalSearch.kt (176): GlobalSearch
+- AppShell.kt (277): ShellState, Immersive, AppShell
+- GlobalSearch.kt (177): GlobalSearch
 ### android/app/src/main/java/dev/saged/grcs/ui/theme/
 - Buzz.kt (31): Buzz
 - OklchMath.kt (41): OklchMath
@@ -163,7 +163,7 @@
 - update_paths.xml (5)
 ### android/app/src/test/java/dev/saged/grcs/
 - PaletteContrastTest.kt (35): PaletteContrastTest
-- ShotTest.kt (84): ShotTest
+- ShotTest.kt (86): ShotTest
 ### android/app/src/test/java/dev/saged/grcs/data/
 - ArTextTest.kt (44): ArTextTest
 - ExportFilesTest.kt (15): ExportFilesTest
@@ -178,7 +178,7 @@
 - ARCHITECTURE.md (71)
 - NATIVE.md (40)
 - README.md (25)
-- repo-map.md (133)
+- repo-map.md (135)
 ### docs/archive/
 - NATIVE-PLAN.md (61)
 ### docs/web-spec/
