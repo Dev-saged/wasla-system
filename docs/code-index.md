@@ -4,8 +4,8 @@
 
 <!-- repomap:auto:start (tools/repomap.py — لا تعدّل يدوياً) -->
 ## Code index (auto)
-> 159 ملفاً · 20113 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
-> الأكبر: worker.js 1000 · fixture.json 694 · home-b.html 632 · home-directions.html 548 · Kit.kt 516 · CatImport.kt 471 · BenHome.kt 447 · NatRef.kt 446
+> 160 ملفاً · 20314 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
+> الأكبر: worker.js 1000 · fixture.json 694 · home-b.html 632 · home-directions.html 548 · Kit.kt 516 · CatImport.kt 471 · BenHome.kt 467 · NatRef.kt 446
 
 ### ./
 - CLAUDE.md (65)
@@ -81,7 +81,7 @@
 - Vuln.kt (95): VulnResult, VulnFamily, Vuln
 - Xlsx.kt (129): Xlsx
 ### android/app/src/main/java/dev/saged/grcs/ui/ben/
-- BenHome.kt (447): BenHome
+- BenHome.kt (467): BenHome
 - BenMember.kt (190): BenMemberSheet
 ### android/app/src/main/java/dev/saged/grcs/ui/camps/
 - CampsScreen.kt (195): CampsScreen
@@ -91,10 +91,10 @@
 - QField.kt (175): QField, QSelect, PickSheet, FilterLabel, FilterLabelPlain, CheckRow, QChip +1
 - UpdateBar.kt (91): UpdateBar, UpdatePrompt
 ### android/app/src/main/java/dev/saged/grcs/ui/home/
-- CampHome.kt (164): CampSections, DataEntryBody
-- HomeCharts.kt (91): HomeCharts, Pyramid
+- CampHome.kt (113): CampSections, DataEntryBody
+- HomeBlocks.kt (271): QuickAction, QuickActions, Demography, CampsBoard, CampInfoCard
 - HomeHero.kt (139): HeroStat, HomeHero, HomeSkeleton
-- HomeScreen.kt (334): HomeScreen
+- HomeScreen.kt (291): HomeScreen
 ### android/app/src/main/java/dev/saged/grcs/ui/icons/
 - Fa.kt (186): Fa
 - QIcons.kt (52): QIcons
@@ -134,7 +134,7 @@
 - AidDialog.kt (74): AidDialog
 - PeopleScreen.kt (383): PeopleScreen, TierChip
 - PersonDetail.kt (290): PersonDetailBody
-- PersonForm.kt (398): NidState, PersonForm, NidInput, AgeChips, IconSwitch, GenderSeg
+- PersonForm.kt (412): NidState, PersonForm, NidInput, AgeChips, IconSwitch, GenderSeg
 - TagsDialog.kt (104): TagsDialog
 - TransferDialog.kt (74): TransferDialog
 ### android/app/src/main/java/dev/saged/grcs/ui/shell/
@@ -162,6 +162,7 @@
 ### android/app/src/main/res/xml/
 - update_paths.xml (5)
 ### android/app/src/test/java/dev/saged/grcs/
+- LongShotTest.kt (79): LongShotTest
 - PaletteContrastTest.kt (35): PaletteContrastTest
 - ShotTest.kt (86): ShotTest
 ### android/app/src/test/java/dev/saged/grcs/data/
@@ -178,7 +179,7 @@
 - ARCHITECTURE.md (71)
 - NATIVE.md (40)
 - README.md (25)
-- repo-map.md (136)
+- repo-map.md (138)
 ### docs/archive/
 - NATIVE-PLAN.md (61)
 ### docs/web-spec/
