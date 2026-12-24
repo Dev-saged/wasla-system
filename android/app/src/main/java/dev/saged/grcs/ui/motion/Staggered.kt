@@ -30,7 +30,9 @@ object AutoStagger {
     private const val WINDOW_MS = 700L
     private var opened = -WINDOW_MS
     private var count = 0
-    @Synchronized fun screen() { opened = android.os.SystemClock.uptimeMillis(); count = 0 }
+    private val seen = HashSet<String>()
+    /** الدخول المتتابع في أول فتح للشاشة فقط؛ العودة إليها تعرضها فوراً كما تُركت. */
+    @Synchronized fun screen(key: String = "") { if (key.isNotEmpty() && !seen.add(key)) { opened = -WINDOW_MS; return }; opened = android.os.SystemClock.uptimeMillis(); count = 0 }
     /** ترتيب العنصر، أو -1 إن انتهت نافذة الدخول. */
     @Synchronized fun next(): Int = if (android.os.SystemClock.uptimeMillis() - opened > WINDOW_MS) -1 else count++
 }

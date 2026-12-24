@@ -86,5 +86,5 @@ class People(private val cache: FamCache) {
         fun digits(s: String) = buildString { for (c in s) append(when (c) { in '٠'..'٩' -> '0' + (c - '٠'); in '۰'..'۹' -> '0' + (c - '۰'); else -> c }) }
     }
 
-    fun pendingCount(camp: String) = cache.pending(camp).size + cache.tombs(camp).size
+    fun pendingCount(camp: String) = cache.pendingCount(camp)
 }

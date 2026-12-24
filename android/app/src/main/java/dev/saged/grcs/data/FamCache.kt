@@ -52,6 +52,10 @@ class FamCache(ctx: Context) : SQLiteOpenHelper(ctx, "grcs_cache.db", null, 2) {
         bump(camp)
     }
 
+    /** عدد المعلّق والمحذوف دون قراءة محتواه. */
+    fun pendingCount(camp: String): Int =
+        readableDatabase.rawQuery("SELECT (SELECT COUNT(*) FROM pend WHERE camp=?) + (SELECT COUNT(*) FROM tomb WHERE camp=?)", arrayOf(camp, camp)).use { if (it.moveToFirst()) it.getInt(0) else 0 }
+
     fun pending(camp: String): List<Pend> {
         val out = ArrayList<Pend>()
         readableDatabase.rawQuery("SELECT pid,doc,j,upd FROM pend WHERE camp=?", arrayOf(camp)).use {
@@ -85,25 +89,34 @@ class FamCache(ctx: Context) : SQLiteOpenHelper(ctx, "grcs_cache.db", null, 2) {
         return out
     }
 
+    /** يحفظ المستندات؛ النسخة لا تتغيّر (فلا تُعاد حسابات الشاشات) إلا إن تغيّر محتوى مستند فعلاً. */
     fun put(camp: String, docs: List<FamDoc>) {
+        if (docs.isEmpty()) return
         val db = writableDatabase
+        var changed = false
         db.beginTransaction()
         try {
-            for (d in docs) db.insertWithOnConflict("fam", null, ContentValues().apply {
-                put("camp", camp); put("id", d.id); put("j", d.j); put("d", d.d); put("f", d.f); put("fid", d.fid); put("u", d.u)
-            }, SQLiteDatabase.CONFLICT_REPLACE)
+            for (d in docs) {
+                val same = db.rawQuery("SELECT 1 FROM fam WHERE camp=? AND id=? AND u IS ? AND j IS ?", arrayOf(camp, d.id, d.u, d.j)).use { it.moveToFirst() }
+                if (same) continue
+                changed = true
+                db.insertWithOnConflict("fam", null, ContentValues().apply {
+                    put("camp", camp); put("id", d.id); put("j", d.j); put("d", d.d); put("f", d.f); put("fid", d.fid); put("u", d.u)
+                }, SQLiteDatabase.CONFLICT_REPLACE)
+            }
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
         }
-        bumpFam(camp)
+        if (changed) bumpFam(camp)
     }
 
     fun meta(k: String): String? = readableDatabase.rawQuery("SELECT v FROM meta WHERE k=?", arrayOf(k)).use { if (it.moveToFirst()) it.getString(0) else null }
 
     fun setMeta(k: String, v: String) {
+        val old = if (k.startsWith("cleared_")) meta(k) else null
         writableDatabase.insertWithOnConflict("meta", null, ContentValues().apply { put("k", k); put("v", v) }, SQLiteDatabase.CONFLICT_REPLACE)
-        if (k.startsWith("cleared_")) bump(k.removePrefix("cleared_"))
+        if (k.startsWith("cleared_") && old != v) bump(k.removePrefix("cleared_"))
     }
 
     /** كل (j, d) لمخيم. */

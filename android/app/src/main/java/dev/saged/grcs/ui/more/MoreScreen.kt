@@ -86,6 +86,8 @@ private fun newer(a: String, b: String): Boolean {
     return false
 }
 
+@Volatile private var lastBkMemo: Long? = null
+
 @Composable
 fun MoreScreen(auth: AuthState, data: DataRepo, onLogout: () -> Unit) {
     val p = LocalPalette.current
@@ -156,9 +158,11 @@ private fun Settings(auth: AuthState, data: DataRepo, onLogout: () -> Unit, go: 
     var askLogout by remember { mutableStateOf(false) }
     var syncing by remember { mutableStateOf(false) }
     var msg by remember { mutableStateOf<String?>(null) }
-    val pending = remember(syncing) { data.campList(auth).sumOf { data.people.pendingCount(it.first) } }
+    var pending by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    LaunchedEffect(syncing) { pending = withContext(Dispatchers.IO) { data.campList(auth).sumOf { data.people.pendingCount(it.first) } } }
     val fmt = remember { SimpleDateFormat("yyyy/MM/dd  HH:mm", Locale.US) }
-    val lastBk = remember { runCatching { data.backups.list().maxOfOrNull { it.modified } }.getOrNull() }
+    var lastBk by remember { mutableStateOf(lastBkMemo) }
+    LaunchedEffect(Unit) { lastBk = withContext(Dispatchers.IO) { runCatching { data.backups.list().maxOfOrNull { it.modified } }.getOrNull() }.also { lastBkMemo = it } }
     val up by dev.saged.grcs.data.Updater.state.collectAsState()
     val roleLabel = mapOf("admin" to "مسؤول عام", "delegate" to "مندوب مخيم", "dataentry" to "مدخل بيانات", "beneficiary" to "مستفيد")[role] ?: role
     val campName = remember { if (role == "admin") null else data.campList(auth).firstOrNull()?.second?.takeIf { it.isNotBlank() && it != auth.user.campId } }

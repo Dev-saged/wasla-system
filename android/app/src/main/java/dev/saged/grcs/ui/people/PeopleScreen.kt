@@ -85,6 +85,10 @@ private class Fam(val key: String, val head: JSONObject?, val members: List<JSON
 @Composable
 private fun Modifier.shimmerRow(): Modifier { val p = LocalPalette.current; return this.then(Modifier.shimmer(p.track, p.surface)) }
 
+/** ذاكرة الكشف على مستوى العملية: الأفراد ومحسوباتهم لكل مخيم، صالحة ما دام إصدار بياناته لم يتغيّر. */
+private class PMemo(val ver: Long, val persons: List<JSONObject>, val base: PBase?)
+private val peopleMemo = java.util.concurrent.ConcurrentHashMap<String, PMemo>()
+
 /** ما يُحسب مرة لكل تغيّر في الأفراد: الهشاشة، رب كل أسرة، الأسماء الموحّدة للبحث. */
 private class PBase(val persons: List<JSONObject>, val vfam: Map<String, dev.saged.grcs.data.VulnResult>, val heads: Map<String, JSONObject>, val names: Map<String, String>) {
     fun view(filter: String, q: String, sort: String): List<JSONObject> {
@@ -116,7 +120,8 @@ fun PeopleScreen(auth: AuthState, data: DataRepo, startCamp: String? = null, sta
     val scope = rememberCoroutineScope()
     val camps = remember { data.ctxCamps(auth) }
     var camp by remember { mutableStateOf(startCamp ?: camps.firstOrNull()?.first.orEmpty()) }
-    var persons by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+    // العودة للكشف فورية: آخر نسخة محسوبة لنفس المخيم ونفس إصدار البيانات تُعرض مباشرة
+    var persons by remember { mutableStateOf(peopleMemo[camp]?.takeIf { it.ver == data.version(camp) }?.persons ?: emptyList()) }
     var q by remember { mutableStateOf("") }
     var open by remember { mutableStateOf<String?>(startFamily) }
     var openSel by remember { mutableStateOf("") }
@@ -143,8 +148,12 @@ fun PeopleScreen(auth: AuthState, data: DataRepo, startCamp: String? = null, sta
     }
     LaunchedEffect(camp, rev) {
         if (camp.isEmpty()) return@LaunchedEffect
-        persons = withContext(Dispatchers.IO) { data.people.persons(camp) }
-        pending = withContext(Dispatchers.IO) { data.people.pendingCount(camp) }
+        val c0 = camp
+        persons = withContext(Dispatchers.IO) {
+            val v = data.version(c0)
+            peopleMemo[c0]?.takeIf { it.ver == v }?.persons ?: data.people.persons(c0).also { peopleMemo[c0] = PMemo(v, it, null) }
+        }
+        pending = withContext(Dispatchers.IO) { data.people.pendingCount(c0) }
     }
 
     fun save(o: JSONObject, famKey: String?, extras: List<JSONObject> = emptyList()) {
@@ -259,7 +268,10 @@ fun PeopleScreen(auth: AuthState, data: DataRepo, startCamp: String? = null, sta
                     Box(Modifier.size(28.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Color.White.copy(alpha = .14f)).clickable { filter = "head" }, contentAlignment = Alignment.Center) { androidx.compose.material3.Icon(Fa.Xmark, "إلغاء الفلتر", Modifier.size(12.dp), tint = androidx.compose.ui.graphics.Color.White) }
                 }
                 // الحساب الثقيل (الهشاشة، أرباب الأسر، الفلترة، البحث) خارج خيط الواجهة؛ البحث ينتظر توقف الكتابة 150م
-                val base by androidx.compose.runtime.produceState<PBase?>(null, persons) { value = withContext(Dispatchers.Default) { PBase.of(persons) } }
+                val base by androidx.compose.runtime.produceState(peopleMemo[camp]?.takeIf { it.persons === persons }?.base, persons) {
+                    if (value?.persons === persons) return@produceState
+                    value = withContext(Dispatchers.Default) { PBase.of(persons) }.also { b -> peopleMemo[camp]?.takeIf { it.persons === persons }?.let { peopleMemo[camp] = PMemo(it.ver, persons, b) } }
+                }
                 val shownP by androidx.compose.runtime.produceState(emptyList<JSONObject>(), base, filter, q, sort) {
                     val b = base ?: return@produceState
                     if (q.isNotBlank()) kotlinx.coroutines.delay(150)

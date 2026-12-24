@@ -50,4 +50,18 @@ class PerfTest {
         assertEquals(1, data.people.search("c1", "يوسف").size)
         assertTrue(data.people.pendingCount("c1") >= 1)
     }
+
+    /** مزامنة بلا جديد لا تغيّر النسخة: الشاشات لا تعيد حساب شيء. */
+    @Test fun unchangedSyncKeepsVersion() {
+        val cache = FamCache(ctx)
+        val d = FamDoc("d1", "", "[{\"id\":\"a\"}]", "", "", "f1", "1")
+        cache.put("c9", listOf(d))
+        val v = cache.version("c9")
+        cache.put("c9", listOf(d)); cache.put("c9", emptyList())
+        cache.setMeta("cleared_c9", "0"); val v2 = cache.version("c9"); cache.setMeta("cleared_c9", "0")
+        assertEquals(v2, cache.version("c9"))
+        assertTrue(v2 >= v)
+        cache.put("c9", listOf(FamDoc("d1", "", "[{\"id\":\"a\"},{\"id\":\"b\"}]", "", "", "f1", "2")))
+        assertTrue(cache.version("c9") > v2)
+    }
 }

@@ -1,5 +1,5 @@
 # Session handoff — GRCS
-main · R30 (v5.14.0) · الويب 5.14.0 — متطابقان
+main · R31 (v5.14.1) · الويب 5.14.1 — متطابقان
 
 ## الحالة
 - R24: HomeHero «شمس الاكتمال» (البصمة)، KpiCard مضغوطة مجمّعة، CampsScreen بلاطات + بطاقة جديدة، سحب FAB عند التمرير، ArText، حزمة ui/motion، مقاييس Cairo ممركزة.

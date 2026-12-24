@@ -61,6 +61,11 @@ import java.util.Date
 import java.util.Locale
 
 /** شاشة المخيمات للمدير كما في الويب: أدوات عامة أعلى الشاشة، بحث موحّد، ثم بطاقة لكل مخيم (أرقام، اكتمال، تفاصيل، كشف، حذف). */
+/** محسوبات شاشة المخيمات على مستوى العملية: تُعرض فوراً عند العودة وتُحدَّث للمخيم المتغيّر فقط. */
+private data class CampMemo(val quality: Map<String, Int> = emptyMap(), val critFam: Map<String, Int> = emptyMap(), val lastEdit: Map<String, Long> = emptyMap(),
+    val waiting: Map<String, Int> = emptyMap(), val infos: Map<String, CampInfo> = emptyMap(), val vers: Map<String, Long> = emptyMap())
+@Volatile private var campMemo = CampMemo()
+
 @Composable
 fun CampsScreen(auth: AuthState, data: DataRepo, onOpen: (String) -> Unit = {}, onFamily: (String, String) -> Unit = { _, _ -> }) {
     val p = LocalPalette.current
@@ -68,25 +73,35 @@ fun CampsScreen(auth: AuthState, data: DataRepo, onOpen: (String) -> Unit = {}, 
     var camps by remember { mutableStateOf(data.cached(auth).sortedByDescending { it.stats.total }) }
     val admin = auth.user.role == "admin"
     var del by remember { mutableStateOf<CampSummary?>(null) }
-    var critFam by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
+    var critFam by remember { mutableStateOf(campMemo.critFam) }
     var sub by remember { mutableStateOf("") }
     LaunchedEffect(dev.saged.grcs.ui.shell.ShellState.campsRoute) { dev.saged.grcs.ui.shell.ShellState.campsRoute?.let { if (it.startsWith("detail:")) onOpen(it.removePrefix("detail:")) else sub = it; dev.saged.grcs.ui.shell.ShellState.campsRoute = null } }
     var q by remember { mutableStateOf("") }
     var hits by remember { mutableStateOf<List<Triple<String, String, org.json.JSONObject>>>(emptyList()) }
-    var quality by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
-    var infos by remember { mutableStateOf<Map<String, CampInfo>>(emptyMap()) }
+    var quality by remember { mutableStateOf(campMemo.quality) }
+    var infos by remember { mutableStateOf(campMemo.infos) }
     var note by remember { mutableStateOf("") }
-    var lastEdit by remember { mutableStateOf<Map<String, Long>>(emptyMap()) }
-    var waiting by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
+    var lastEdit by remember { mutableStateOf(campMemo.lastEdit) }
+    var waiting by remember { mutableStateOf(campMemo.waiting) }
     fun reload() { camps = data.cached(auth).sortedByDescending { it.stats.total } }
     val fmt = remember { SimpleDateFormat("yyyy/MM/dd", Locale.US) }
 
     LaunchedEffect(camps.size) {
-        quality = withContext(Dispatchers.IO) { camps.associate { c -> c.id to (runCatching { Quality.report(data.people.readOnly(c.id)).first }.getOrDefault(0)) } }
-        critFam = withContext(Dispatchers.IO) { camps.associate { c -> c.id to (runCatching { dev.saged.grcs.data.Vuln.families(data.people.readOnly(c.id)).count { it.result.tier == "critical" } }.getOrDefault(0)) } }
-        lastEdit = withContext(Dispatchers.IO) { camps.associate { c -> c.id to (runCatching { data.people.readOnly(c.id).maxOfOrNull { it.optLong("updatedAt", it.optLong("createdAt")) } ?: 0L }.getOrDefault(0L)) } }
-        waiting = withContext(Dispatchers.IO) { camps.associate { c -> c.id to data.people.pendingCount(c.id) } }
-        infos = withContext(Dispatchers.IO) { camps.mapNotNull { c -> runCatching { c.id to data.campInfo(auth, c.id) }.getOrNull() }.toMap() }
+        // يُعاد الحساب للمخيم الذي تغيّرت بياناته فقط
+        withContext(Dispatchers.IO) {
+            val q = HashMap(campMemo.quality); val cf = HashMap(campMemo.critFam); val le = HashMap(campMemo.lastEdit); val vs = HashMap(campMemo.vers)
+            for (c in camps) {
+                val v = data.version(c.id); if (vs[c.id] == v) continue
+                val ps = data.people.readOnly(c.id)
+                q[c.id] = runCatching { Quality.report(ps).first }.getOrDefault(0)
+                cf[c.id] = runCatching { dev.saged.grcs.data.Vuln.families(ps).count { it.result.tier == "critical" } }.getOrDefault(0)
+                le[c.id] = ps.maxOfOrNull { it.optLong("updatedAt", it.optLong("createdAt")) } ?: 0L
+                vs[c.id] = v
+            }
+            campMemo = campMemo.copy(quality = q, critFam = cf, lastEdit = le, vers = vs, waiting = camps.associate { c -> c.id to data.people.pendingCount(c.id) })
+        }
+        quality = campMemo.quality; critFam = campMemo.critFam; lastEdit = campMemo.lastEdit; waiting = campMemo.waiting
+        infos = withContext(Dispatchers.IO) { camps.mapNotNull { c -> runCatching { c.id to data.campInfo(auth, c.id) }.getOrNull() }.toMap() }.also { campMemo = campMemo.copy(infos = it) }
     }
     LaunchedEffect(q) {
         hits = if (q.trim().length < 2) emptyList() else withContext(Dispatchers.IO) {

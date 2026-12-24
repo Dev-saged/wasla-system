@@ -72,6 +72,8 @@ private class Insight(
 private val countKeys = listOf("orphan", "child", "preschool", "school", "youth", "midAdult")
 
 private var insMemo: Pair<String, Insight>? = null
+// آخر محاولة مزامنة عند دخول الرئيسية (نجحت أو لا): تمنع تكرارها مع كل تنقل
+private var lastTry = 0L
 
 /** المؤشرات تُحسب مرة لكل تغيّر في بيانات المخيمات؛ [net]=false يعني من الجهاز فقط بلا انتظار شبكة. */
 private fun insight(data: DataRepo, token: String, camps: List<CampSummary>, uid: String = "", net: Boolean = true): Insight {
@@ -116,7 +118,8 @@ fun HomeScreen(auth0: AuthState, data: DataRepo, onLogout: () -> Unit, onKpi: (S
     var info by remember { mutableStateOf<dev.saged.grcs.data.CampInfo?>(null) }
     val infoCamp = onlyCamp ?: if (auth0.user.role != "admin") camps.firstOrNull()?.id else null
     androidx.compose.runtime.LaunchedEffect(infoCamp, camps.size) { if (infoCamp != null) info = withContext(Dispatchers.IO) { runCatching { data.campInfo(auth0, infoCamp) }.getOrNull() } }
-    var ins by remember { mutableStateOf<Insight?>(null) }
+    // المؤشرات المحفوظة تظهر فوراً عند العودة للرئيسية، ولا تنتظر أي حساب
+    var ins by remember { mutableStateOf<Insight?>(insMemo?.second) }
     var busy by remember { mutableStateOf(true) }
     var pulled by remember { mutableIntStateOf(0) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -127,7 +130,7 @@ fun HomeScreen(auth0: AuthState, data: DataRepo, onLogout: () -> Unit, onKpi: (S
 
     // مزامنة حيّة: ما دام التطبيق ظاهراً نسأل الخادم كل 45 ث (قراءة واحدة) وتبدأ المزامنة فور تغيّر مخيمنا
     LaunchedEffect(Unit) {
-        var prev = false; var last = 0L
+        var prev = true; var last = System.currentTimeMillis()
         while (true) {
             val on = dev.saged.grcs.Fg.on
             val now = System.currentTimeMillis()
@@ -142,8 +145,13 @@ fun HomeScreen(auth0: AuthState, data: DataRepo, onLogout: () -> Unit, onKpi: (S
     }
 
     LaunchedEffect(tick) {
-        busy = true; error = null; ConnState.state = Conn.Sync
         withContext(Dispatchers.IO) { runCatching { insight(data, auth.idToken, camps, auth.user.id, net = false) } }.getOrNull()?.let { ins = it }
+        // التنقل بين الشاشات لا يطلق مزامنة: عند الدخول تُستعمل بيانات الهاتف ما دامت آخر مزامنة قبل أقل من دقيقة،
+        // والمراقب الحي (النبض كل 45 ث) يطلق المزامنة حين يتغيّر شيء فعلاً
+        val now0 = System.currentTimeMillis()
+        if (tick == 0 && (now0 - ConnState.lastSync < 60_000L || now0 - lastTry < 60_000L || !online(ctx))) { busy = false; if (!online(ctx)) ConnState.state = Conn.Off; return@LaunchedEffect }
+        lastTry = now0
+        busy = true; error = null; ConnState.state = Conn.Sync
         try {
             val (st, list) = withContext(Dispatchers.IO) { data.sync(auth) { pulled = it } }
             auth = st; camps = if (onlyCamp != null) list.filter { it.id == onlyCamp } else list
