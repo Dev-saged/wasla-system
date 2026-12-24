@@ -81,7 +81,7 @@ object BrandConfig {
         val acc = x("#E9B44C", "#E9B44C")
         val danger = x("#DC2626", "#F87171")
         val ok = x("#059669", "#34D399")
-        val warn = x("#D97706", "#FBBF24")
+        val warn = x("#B45309", "#FBBF24")
         val navy = x("#0F2B52", "#0B1F3A")
         val navyL = x("#1E4272", "#1A3A63")
         val tealL = x("#0891B2", "#3FD0EA")

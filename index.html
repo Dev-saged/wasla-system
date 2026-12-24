@@ -28,7 +28,7 @@
   --navy:#0F2B52;--navy-d:#0A1D38;--navy-l:#1E4272;
   --teal:#0E7490;--teal-l:#0891B2;--teal-d:#0C5A73;
   --danger:#DC2626;--danger-bg:#FEF2F2;
-  --warning:#D97706;--warning-bg:#FFFBEB;
+  --warning:#B45309;--warning-bg:#FFFBEB;
   --pregnant:#EA580C;--pregnant-bg:#FFF7ED;
   --success:#059669;--success-bg:#ECFDF5;
   --purple:#7C3AED;--purple-bg:#F5F3FF;
@@ -625,7 +625,7 @@ body{overscroll-behavior-y:contain}
 .active-filter{display:inline-flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;margin-bottom:10px;border-radius:var(--radius-pill);background:var(--navy);color:#fff;font-size:13px;font-weight:700}
 .active-filter button{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center}
 .sort-select{width:auto;min-height:38px;font-size:13px;padding:0 10px;border-radius:10px;margin-inline-start:auto;margin-inline-end:8px}
-/* الاتجاهات والهرم */
+/* الاتجاهات */
 .trend-chips{margin-bottom:6px}
 .trend-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px;gap:8px;flex-wrap:wrap}
 .trend-delta{font-weight:800;font-size:12px;padding:2px 9px;border-radius:var(--radius-pill)}
@@ -633,10 +633,6 @@ body{overscroll-behavior-y:contain}
 .trend-line{stroke-dasharray:1;stroke-dashoffset:1;animation:drawLine 1.1s var(--silk) .1s forwards}
 .trend-area{animation:fadeIn .9s var(--ease) .4s both}
 @keyframes drawLine{to{stroke-dashoffset:0}}
-.pyr-bar{cursor:pointer;transform-box:fill-box;transform-origin:center;animation:pyrIn .6s var(--silk) both;transition:opacity .15s}
-.pyr-bar[data-pyr$=":male"]{transform-origin:right}.pyr-bar[data-pyr$=":female"]{transform-origin:left}
-.pyr-bar:hover,.pyr-bar:active{opacity:.75}
-@keyframes pyrIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 /* الاستيراد */
 .wiz-note{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600;margin-bottom:12px}
 .wiz-note.ok{background:var(--success-bg);color:var(--success)}.wiz-note.warn{background:var(--warning-bg);color:var(--warning)}
@@ -876,6 +872,75 @@ body.gs-open{overflow:hidden}
 .fab-wrap.fab-away{transform:translateY(120px);opacity:0;pointer-events:none}
 /* مساحة تحت آخر بطاقة حتى لا يغطي زر الإضافة أزرارها */
 #screen-persons .screen-body{padding-bottom:calc(var(--nav-h) + 140px + var(--safe-b))}
+/* أدوات سريعة، التركيبة السكانية، لوحة المخيمات (مطابقة لـHomeBlocks في التطبيق) */
+:root{--female:#DB2777;--demo-adult:#0F2B52}:root[data-theme="dark"]{--female:#F472B6;--demo-adult:#8FA6C8}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--female:#F472B6;--demo-adult:#8FA6C8}}
+.qa-head{grid-column:1/-1}
+.qa-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(var(--qa-cols,4),1fr);gap:10px}
+.qa-btn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;min-height:84px;padding:12px 4px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow-card);color:var(--ink);font-size:12px;font-weight:700;line-height:1.4;text-align:center;transition:transform .18s var(--silk)}
+.qa-btn:active{transform:scale(.96)}
+.qa-btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.qa-btn .qa-ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:color-mix(in oklab,var(--teal) 14%,transparent);color:var(--teal);font-size:16px}
+.qa-btn.ok .qa-ic{background:color-mix(in oklab,var(--success) 14%,transparent);color:var(--success)}
+.demo-bar{display:flex;height:14px;border-radius:99px;overflow:hidden;margin-bottom:8px}
+.demo-bar>button{height:100%;min-width:3px}
+.demo-row{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 4px;border-radius:10px;text-align:start}
+.demo-row:active{background:var(--bg)}
+.demo-row i{width:10px;height:10px;border-radius:50%;flex:none}
+.demo-row .dl{flex:1;font-size:13.5px;font-weight:600;color:var(--ink)}
+.demo-row .dp{font-size:12px;color:var(--muted)}
+.demo-row b{width:48px;text-align:end;font-size:14px;font-weight:800;color:var(--ink)}
+.demo-sep{height:1px;background:var(--border);margin:10px 0}
+.demo-gender{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.demo-g{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border-radius:12px;text-align:start}
+.demo-g.m{background:color-mix(in oklab,var(--blue) 8%,transparent)}.demo-g.f{background:color-mix(in oklab,var(--female) 8%,transparent)}
+.demo-g .gi{font-size:16px}.demo-g.m .gi,.demo-g.m .gp{color:var(--blue)}.demo-g.f .gi,.demo-g.f .gp{color:var(--female)}
+.demo-g .gt{flex:1;display:flex;flex-direction:column}.demo-g .gt b{font-size:17px;font-weight:800;color:var(--ink)}.demo-g .gt span{font-size:12px;color:var(--muted)}
+.demo-g .gp{font-size:13px;font-weight:700}
+.demo-gbar{display:flex;height:8px;border-radius:99px;overflow:hidden;margin-top:8px;background:var(--border)}
+.demo-gbar .m{background:var(--blue)}.demo-gbar .f{background:var(--female)}
+.demo-social{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.demo-s{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:12px;background:var(--bg);font-size:13px;color:var(--ink);text-align:start}
+.demo-s span{flex:1}.demo-s b{font-weight:800}
+.cb-seg{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--bg);border:1px solid var(--border);margin-bottom:6px}
+.cb-seg button{flex:1;min-height:44px;border-radius:10px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.cb-seg button[aria-pressed="true"]{background:var(--teal);color:#fff}
+.cb-row{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding:10px 4px;text-align:start;border-radius:10px}
+.cb-row+.cb-row{border-top:1px solid var(--border)}
+.cb-rank{width:28px;height:28px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--ink);flex:none}
+.cb-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.cb-name{display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:700;color:var(--ink)}.cb-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cb-crit{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:color-mix(in oklab,var(--danger) 10%,transparent);color:var(--danger);font-size:11.5px;font-weight:700;flex:none}
+.cb-bar{height:6px;border-radius:99px;background:var(--border);overflow:hidden}.cb-bar i{display:block;height:100%;background:var(--teal-l);border-radius:99px}
+.cb-sub{font-size:12px;color:var(--muted)}
+.cb-q{display:flex;flex-direction:column;align-items:center;font-size:15px;font-weight:800}.cb-q small{font-size:10.5px;color:var(--muted);font-weight:400}
+.cb-q.ok{color:var(--success)}.cb-q.mid{color:var(--warning)}.cb-q.low{color:var(--danger)}
+.cb-all,.task-all{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;color:var(--teal);font-weight:700;font-size:13.5px}
+.ci-card .ci-top{display:flex;align-items:center;gap:10px}.ci-card .ci-top>div{flex:1}
+.ci-card .ci-top h3{margin:0;font-size:15.5px}.ci-card .ci-top small{color:var(--muted);font-size:12px}
+.ci-edit{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;color:var(--teal);font-weight:700;font-size:13px}
+.ci-row{display:flex;gap:12px;margin-top:10px;font-size:13.5px}.ci-row span:first-child{width:96px;color:var(--muted);flex:none}.ci-row span:last-child{font-weight:600;color:var(--ink)}
+.child-row{border:1px solid var(--border);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.child-row[open]{border-color:color-mix(in oklab,var(--teal) 50%,var(--border))}
+.cr-head{list-style:none;display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 4px 6px 12px;cursor:pointer}
+.cr-head::-webkit-details-marker{display:none}
+.cr-head:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.cr-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.cr-ic.m{background:color-mix(in oklab,var(--blue) 10%,transparent);color:var(--blue)}.cr-ic.f{background:color-mix(in oklab,var(--female) 10%,transparent);color:var(--female)}
+.cr-t{flex:1;min-width:0;display:flex;flex-direction:column}.cr-t b{font-size:14.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cr-t small{font-size:12px;color:var(--muted)}
+.cr-chev{color:var(--muted);font-size:12px;width:44px;text-align:center;transition:transform .2s var(--silk)}.child-row[open] .cr-chev{transform:rotate(180deg)}
+.cr-body{padding:0 10px 12px}
+/* المستفيد: التبويبات في مسار واحد، وبطاقة الحساب بصفوف (مطابقة للتطبيق) */
+.ben-tabs{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:4px;gap:4px;margin-inline:0;top:calc(var(--header-h) + var(--safe-t))}
+.ben-tabs .chip{border:0;border-radius:12px;background:transparent;min-height:56px;justify-content:center;color:var(--muted)}
+.ben-tabs .chip.active{background:var(--navy);color:#fff}
+.acc-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 0;text-align:start}
+.acc-row+.acc-row{border-top:1px solid var(--border)}
+.acc-ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:color-mix(in oklab,var(--teal) 14%,transparent);color:var(--teal)}
+.acc-row.danger .acc-ic{background:color-mix(in oklab,var(--danger) 12%,transparent);color:var(--danger)}
+.acc-t{flex:1;display:flex;flex-direction:column}.acc-t b{font-size:14px;color:var(--ink)}.acc-t small{font-size:11.5px;color:var(--muted)}
+.acc-chev{color:var(--muted);font-size:12px}
+.acc-row:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:10px}
+.sub-head{display:flex;align-items:center;gap:8px;margin:14px 0 8px;color:var(--teal);font-size:13px;font-weight:700}.sub-head::after{content:"";flex:1;height:1px;background:var(--border)}
 /* حواف الهاتف: شريط التنقل بارتفاعه الكامل فوق مؤشر الرئيسية، والنوتش وحواف الشاشة الجانبية لا تغطي المحتوى */
 :root{--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px)}
 .bottom-nav{height:calc(var(--nav-h) + var(--safe-b));padding-inline:var(--safe-r) var(--safe-l)}
@@ -1246,7 +1311,7 @@ circle.ea-acc{fill:var(--teal);stroke:none}
         <div class="field"><label>الاسم الكامل *</label><input type="text" id="pf-fullName" required></div>
         <div class="field"><label>رقم الهوية *</label><input type="text" id="pf-nationalId" inputmode="numeric"></div>
         <div class="field"><label>تاريخ الميلاد</label><input type="date" id="pf-birthDate"></div>
-        <div class="field"><label class="flex-between">العمر المحسوب <span class="caption" id="pf-age-out">—</span></label><div class="dv-row" id="pf-dv"></div></div>
+        <div class="field"><label>التصنيف التلقائي <span class="caption" id="pf-age-out" hidden>—</span></label><div class="dv-row" id="pf-dv"></div></div>
         <div class="field">
           <label>الجنس</label>
           <div class="seg-btns" id="pf-gender-btns">
@@ -1628,14 +1693,17 @@ circle.ea-acc{fill:var(--teal);stroke:none}
       </div>
       <div class="form-card" id="ben-edit-card">
         <h3><i class="fa-solid fa-pen"></i> تعديل بياناتي</h3>
+        <div class="sub-head"><i class="fa-solid fa-address-book"></i>التواصل</div>
         <div class="field"><label>رقم الهاتف</label><input type="tel" id="ben-phone" inputmode="tel"></div>
         <div class="field"><label>رقم هاتف إضافي</label><input type="tel" id="ben-phone2" inputmode="tel" placeholder="رقم احتياطي للتواصل"></div>
         <div class="field"><label>العنوان / الموقع الحالي</label><input type="text" id="ben-address"></div>
+        <div class="sub-head"><i class="fa-solid fa-heart-pulse"></i>الصحة</div>
         <div class="switch-row"><span>أعاني من مرض مزمن</span><div class="switch" id="ben-chronic"></div></div>
         <div class="field" id="ben-chronic-wrap" hidden><label>تفاصيل المرض</label><input type="text" id="ben-chronic-details"></div>
         <div class="switch-row"><span>لدي إعاقة</span><div class="switch" id="ben-disability"></div></div>
         <div class="field" id="ben-disability-wrap" hidden><label>تفاصيل الإعاقة</label><input type="text" id="ben-disability-details"></div>
         <div class="field"><label>ملاحظات صحية</label><textarea id="ben-notes" placeholder="أي ملاحظات تريد إخبار المندوب بها..."></textarea></div>
+        <div class="sub-head"><i class="fa-solid fa-house-chimney"></i>السكن والاحتياج</div>
         <div class="field"><label>نوع المأوى</label><select id="ben-shelter" class="shelter-select"></select></div>
         <div class="field"><label>تفاصيل الوضع المعيشي</label><textarea id="ben-living" placeholder="مثال: الخيمة تحتاج شادر جديد، نقيم مع أسرة أخرى..."></textarea></div>
         <div class="switch-row"><span>لدي احتياج طارئ</span><div class="switch" id="ben-urgent"></div></div>
@@ -1679,9 +1747,10 @@ circle.ea-acc{fill:var(--teal);stroke:none}
       <div id="ben-audit-list"></div>
     </div>
 
-    <div class="form-card mt-16"><h3><i class="fa-solid fa-circle-half-stroke"></i> المظهر</h3><div id="ben-theme-slot"></div></div>
-    <button class="btn btn-outline mt-16" id="ben-changepw"><i class="fa-solid fa-key"></i> تغيير كلمة المرور</button>
-    <button class="btn btn-danger mt-8" id="ben-logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> تسجيل الخروج</button>
+    <div class="form-card mt-16"><h3><i class="fa-solid fa-circle-half-stroke"></i> الحساب والمظهر</h3><div id="ben-theme-slot"></div>
+      <button type="button" class="acc-row" id="ben-changepw"><span class="acc-ic"><i class="fa-solid fa-key"></i></span><span class="acc-t"><b>تغيير كلمة المرور</b><small>يُنصح بها بعد أول دخول</small></span><i class="fa-solid fa-chevron-left acc-chev"></i></button>
+      <button type="button" class="acc-row danger" id="ben-logout"><span class="acc-ic"><i class="fa-solid fa-arrow-right-from-bracket"></i></span><span class="acc-t"><b>تسجيل الخروج</b><small>تتوقف إشعارات حسابك على هذا الجهاز</small></span></button>
+    </div>
     <div class="app-footer-credit"><b>منظومة مخيمات النزوح</b>تطوير: المهندس ساجد العبادلة</div>
   </div>
 </section>
@@ -1789,7 +1858,7 @@ circle.ea-acc{fill:var(--teal);stroke:none}
 </div>
 <script type="module">
 /* ===================== إعدادات عامة ===================== */
-const APP_VERSION = '5.13.0';
+const APP_VERSION = '5.14.0';
 const DB_NAME = 'grcs_db';
 const DB_VERSION = 8;
 const STORES = ['persons','families','camps','users','messages','changelog','syncQueue','savedExports'];
@@ -4311,7 +4380,7 @@ function computeStats(persons){
   };
 }
 
-/* ===================== محرك التحليل (v3.1) — المأوى، مؤشر الهشاشة، جودة البيانات، اللقطات اليومية، الهرم السكاني ===================== */
+/* ===================== محرك التحليل (v3.1) — المأوى، مؤشر الهشاشة، جودة البيانات، اللقطات اليومية ===================== */
 const SHELTER_TYPES = [
   {k:'tent_ok', l:'خيمة سليمة', bad:false},
   {k:'tent_damaged', l:'خيمة تالفة', bad:true},
@@ -5028,45 +5097,6 @@ async function renderTrendsSection(slotId, campIds){
   }));
 }
 
-/* ===== الهرم السكاني التفاعلي ===== */
-const PYR_BANDS = Array.from({length:16}, (_,i)=>[i*5, i*5+4]).concat([[80, 200]]);
-function pyramidCounts(persons){
-  const m = PYR_BANDS.map(()=>0), f = PYR_BANDS.map(()=>0); let unknown = 0;
-  for(const p of persons){
-    const a = getAge(p);
-    if(a == null || (p.gender !== 'male' && p.gender !== 'female')){ unknown++; continue; }
-    const i = Math.min(PYR_BANDS.length-1, Math.floor(a/5));
-    (p.gender === 'male' ? m : f)[i]++;
-  }
-  return {m, f, unknown};
-}
-function renderPyramid(containerId, persons){
-  const wrap = document.getElementById(containerId); if(!wrap) return;
-  const {m, f, unknown} = pyramidCounts(persons);
-  const max = Math.max(1, ...m, ...f);
-  const W = 340, rowH = 15, gap = 3, mid = W/2, lab = 30, top = 20;
-  const half = mid - lab/2 - 26;
-  const n = PYR_BANDS.length, H = top + n*(rowH+gap) + 6;
-  const rows = PYR_BANDS.map((b,i)=>{
-    const ri = n-1-i, y = top + ri*(rowH+gap);
-    const wm = m[i]/max*half, wf = f[i]/max*half;
-    const lbl = b[1] >= 200 ? '80+' : `${b[0]}-${b[1]}`;
-    const key = `${b[0]}-${b[1]}`;
-    return `<g class="pyr-row">
-      <rect class="pyr-bar" data-pyr="${key}:male" x="${(mid-lab/2-wm).toFixed(1)}" y="${y}" width="${Math.max(wm,1.5).toFixed(1)}" height="${rowH}" rx="3" style="fill:var(--ch-a);animation-delay:${(i*25)}ms"><title>ذكور ${lbl}: ${m[i]}</title></rect>
-      <rect class="pyr-bar" data-pyr="${key}:female" x="${(mid+lab/2).toFixed(1)}" y="${y}" width="${Math.max(wf,1.5).toFixed(1)}" height="${rowH}" rx="3" style="fill:var(--ch-b);animation-delay:${(i*25)}ms"><title>إناث ${lbl}: ${f[i]}</title></rect>
-      <text x="${mid}" y="${y+rowH-3.5}" text-anchor="middle" font-size="9" style="fill:var(--muted)" font-family="Cairo">${lbl}</text>
-      ${m[i]?`<text x="${(mid-lab/2-wm-4).toFixed(1)}" y="${y+rowH-3.5}" text-anchor="end" font-size="9" style="fill:var(--text)" font-family="Cairo">${m[i]}</text>`:''}
-      ${f[i]?`<text x="${(mid+lab/2+wf+4).toFixed(1)}" y="${y+rowH-3.5}" font-size="9" style="fill:var(--text)" font-family="Cairo">${f[i]}</text>`:''}
-    </g>`;
-  }).join('');
-  wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;direction:ltr;overflow:visible" class="pyr-svg">
-      <text x="${mid-lab/2-4}" y="12" text-anchor="end" font-size="10.5" font-weight="700" style="fill:var(--ch-a)" font-family="Cairo">ذكور</text>
-      <text x="${mid+lab/2+4}" y="12" font-size="10.5" font-weight="700" style="fill:var(--ch-b)" font-family="Cairo">إناث</text>
-      ${rows}</svg>
-    <p class="caption text-center mt-8">اضغط أي شريحة لعرض أفرادها${unknown?` — ${unknown} فرد بلا عمر أو جنس محدد`:''}</p>`;
-  wrap.querySelectorAll('[data-pyr]').forEach(r=>r.addEventListener('click', ()=>openFilteredList('pyr:' + r.dataset.pyr)));
-}
 /* فتح قائمة بأي فلتر: الأدمن من الرئيسية العامة → شاشة التصنيف العابر، غيره → شاشة الأفراد */
 function openFilteredList(key){
   if(State.user?.role === 'admin' && !State.adminViewingCampId){ openCategoryList(key); return; }
@@ -5097,7 +5127,6 @@ async function refreshCampDashboard(){
   memoRender('dash-tiers', dsig, ()=>renderTierBar('dash-tiers', State.personsCache));
   const pc = State.personsCache;
   idleRender('dash-quality', dsig, ()=>renderQualityTasks('dash-quality', pc), 190);
-  idleRender('chart-pyramid', dsig, ()=>renderPyramid('chart-pyramid', pc), 180);
   countUpIn(document.getElementById('dash-body'));
   idleRender('dash-trends', campId + '|' + storeVersion('statsSnapshots') + '|' + todayStr(), ()=>renderTrendsSection('dash-trends', [campId]));
 }
@@ -5107,35 +5136,17 @@ async function renderAdminCampActions(campId){
   if(State.user.role === 'admin' && campId){
     const camp = await dbGet('camps', campId) || {};
     const famCount = await campFamilyCount(campId);
+    const rows = [['المنطقة/الحي', camp.region], ['مسؤول المخيم', [camp.supervisor, camp.supervisorPhone].filter(Boolean).join(' — ')],
+      ['نائب المسؤول', [camp.deputy, camp.deputyPhone].filter(Boolean).join(' — ')], ['مدخل البيانات', [camp.dataEntry, camp.dataEntryPhone].filter(Boolean).join(' — ')], ['ملاحظات', camp.notes]].filter(r=>r[1]);
+    // مختصرة: الحقول المعبأة فقط؛ أدوات المخيم صارت في شبكة «أدوات سريعة» تحت البطل
     if(!setHTML(slot, `
-      <div class="form-card">
-        <h3><i class="fa-solid fa-tent"></i> معلومات المخيم</h3>
-        <div class="detail-row"><span>المنطقة/الحي</span><span>${esc(camp.region||'—')}</span></div>
-        <div class="detail-row"><span>مسؤول المخيم</span><span>${esc(camp.supervisor||'—')}${camp.supervisorPhone?' — '+esc(camp.supervisorPhone):''}</span></div>
-        <div class="detail-row"><span>نائب المسؤول</span><span>${esc(camp.deputy||'—')}${camp.deputyPhone?' — '+esc(camp.deputyPhone):''}</span></div>
-        <div class="detail-row"><span>مدخل البيانات</span><span>${esc(camp.dataEntry||'—')}${camp.dataEntryPhone?' — '+esc(camp.dataEntryPhone):''}</span></div>
-        <div class="detail-row"><span>تاريخ الإنشاء</span><span>${camp.createdAt?fmtDate(camp.createdAt):'—'}</span></div>
-        <div class="detail-row"><span>عدد الأسر المسجَّلة</span><span>${famCount}</span></div>
-        ${camp.notes?`<div class="detail-row"><span>ملاحظات</span><span>${esc(camp.notes)}</span></div>`:''}
-      </div>
-      <div class="btn-block-row mb-8">
-        <button class="btn btn-outline btn-sm" id="da-persons"><i class="fa-solid fa-users"></i> الأفراد</button>
-        <button class="btn btn-outline btn-sm" id="da-import"><i class="fa-solid fa-file-arrow-up"></i> استيراد</button>
-      </div>
-      <div class="btn-block-row mb-8">
-        <button class="btn btn-outline btn-sm" id="da-export"><i class="fa-solid fa-file-excel"></i> تحميل كشف</button>
-        <button class="btn btn-outline btn-sm" id="da-campinfo"><i class="fa-solid fa-pen"></i> معلومات المخيم</button>
-      </div>
-      <div class="btn-block-row mb-8">
-        <button class="btn btn-outline btn-sm" id="da-message"><i class="fa-solid fa-comment"></i> مراسلة المندوب</button>
-        <button class="btn btn-outline btn-sm" id="da-ben-messages"><i class="fa-solid fa-users"></i> رسائل المستفيدين</button>
+      <div class="form-card ci-card">
+        <div class="ci-top"><span class="qa-ic" style="width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:color-mix(in oklab,var(--teal) 14%,transparent);color:var(--teal)"><i class="fa-solid fa-tent"></i></span>
+          <div><h3>معلومات المخيم</h3><small>${familiesText(famCount)} مسجّلة</small></div>
+          <button type="button" class="ci-edit" id="da-campinfo"><i class="fa-solid fa-pen"></i> ${rows.length ? 'تعديل' : 'إكمال'}</button></div>
+        ${rows.length ? rows.map(r=>`<div class="ci-row"><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join('') : '<p class="caption" style="margin-top:10px">لم تُعبّأ بيانات المسؤولين والمنطقة بعد</p>'}
       </div>`)) return;
-    document.getElementById('da-persons').addEventListener('click', ()=>{ State.personsFilter='headOfFamily'; State.personsSearch=''; nav('screen-persons'); });
-    document.getElementById('da-import').addEventListener('click', ()=>nav('screen-import'));
-    document.getElementById('da-export').addEventListener('click', ()=>downloadCampFullExcel(campId));
     document.getElementById('da-campinfo').addEventListener('click', ()=>nav('screen-camp-info'));
-    document.getElementById('da-message').addEventListener('click', ()=>openChat(campId, camp.name||campId));
-    document.getElementById('da-ben-messages').addEventListener('click', ()=>openBenThreadsScreen(campId, camp.name||campId));
   } else {
     setHTML(slot, '');
   }
@@ -5171,37 +5182,27 @@ function evenCards(cards){
   return list.join('');
 }
 function renderDashStats(stats, camp){
-  State._ringOf = stats.total;
+  State._ringOf = stats.total; State._dashCamp = camp;
+  const inCamp = State.user?.role === 'admin' && State.adminViewingCampId;
   setHTML(document.getElementById('dash-stats'), dashHero(stats.total, stats.totalFamilies, null, campMetrics(State.personsCache).q.pct, camp?.lastUpdated ? 'آخر تحديث للمخيم ' + fmtDate(camp.lastUpdated) : '') +
+    quickActionsHtml([{k:'rapid', ic:'fa-bolt', l:'إدخال سريع'}, inCamp && {k:'persons', ic:'fa-users', l:'الأفراد'}, {k:'quality', ic:'fa-shield-halved', l:'مركز الجودة'},
+      {k:'aid', ic:'fa-box-open', l:'المساعدات'}, {k:'export', ic:'fa-file-excel', l:'تحميل كشف', ok:true}, {k:'batches', ic:'fa-clock-rotate-left', l:'سجل الاستيراد'},
+      inCamp && {k:'msg', ic:'fa-comment', l:'مراسلة المندوب'}, inCamp && {k:'benmsg', ic:'fa-users', l:'رسائل المستفيدين'}]) +
     statGroup('الأولى بالرعاية', [
       statCard('fa-baby','danger', stats.infant, 'رضّع أقل من سنة', null, 'infant'), statCard('fa-child-reaching','warning', stats.orphans, 'أيتام', null, 'orphan'),
       statCard('fa-baby-carriage','pregnant', stats.pregnant, 'حوامل', null, 'pregnant'), statCard('fa-person-cane','purple', stats.elderly, 'كبار السن +60', null, 'elderly'),
       statCard('fa-notes-medical','warning', stats.chronic, 'أمراض مزمنة', null, 'chronic'), statCard('fa-wheelchair','blue', stats.disability, 'ذوو إعاقة', null, 'disability')]) +
     statGroup('نواقص وتنبيهات', [
-      statCard('fa-id-card-clip','danger', stats.noId, 'بلا رقم هوية', null, 'noid'), statCard('fa-phone-slash','gray', stats.familiesNoPhone, 'أسر بلا هاتف', null, 'nophone')]) +
-    statGroup('الأعمار', [
-      statCard('fa-child','warning', stats.child, 'أطفال 1-18', null, 'child'),
-      statCard('fa-child-reaching','danger', stats.preschool, 'أطفال 1-5 سنوات', null, 'preschool'), statCard('fa-school','warning', stats.school, 'سن مدرسي 6-18', null, 'school'),
-      statCard('fa-user','teal', stats.youth, 'شباب 18-30', null, 'youth'), statCard('fa-user-tie','navy', stats.midAdult, 'بالغون 30-60', null, 'midAdult')]) +
-    statGroup('الجنس والحالة الاجتماعية', [
-      statCard('fa-mars','blue', stats.male, 'الذكور', stats.malePct+'%', 'male'), statCard('fa-venus','female', stats.female, 'الإناث', stats.femalePct+'%', 'female'),
-      statCard('fa-ring','gray', stats.widowed, 'أرامل', null, 'widowed'), statCard('fa-heart-crack','gray', stats.divorced, 'مطلّقات/ين', null, 'divorced')]));
+      statCard('fa-id-card-clip','danger', stats.noId, 'بلا رقم هوية', null, 'noid'), statCard('fa-phone-slash','gray', stats.familiesNoPhone, 'أسر بلا هاتف', null, 'nophone')]));
   setHTML(document.getElementById('dash-stats-extra-wrap'), '');
 }
 function renderDashCharts(stats){
   setHTML(document.getElementById('dash-charts'), `
     <div id="dash-tiers"></div>
     <div id="dash-quality"></div>
-    <div class="section-title"><h2>توزيع الجنس</h2></div>
-    <div class="chart-card" id="chart-gender-pie"></div>
-    <div class="section-title"><h2>توزيع الأعمار</h2></div>
-    <div class="chart-card" id="chart-age-bar"></div>
-    <div class="section-title"><h2>الهرم السكاني</h2></div>
-    <div class="chart-card" id="chart-pyramid"></div>
+    <div id="dash-demo"></div>
     <div id="dash-trends"></div>`);
-  const ssig = JSON.stringify([stats.male, stats.female, stats.total, stats.infant, stats.child, stats.adult, stats.elderly]);
-  memoRender('chart-gender-pie', ssig, ()=>renderGenderPie('chart-gender-pie', stats.male, stats.female, Math.max(0, stats.total - stats.male - stats.female)));
-  memoRender('chart-age-bar', ssig, ()=>renderAgeBar('chart-age-bar', stats));
+  memoRender('dash-demo', JSON.stringify(stats), ()=>renderDemography('dash-demo', stats));
 }
 /* توزيع الأسر على مستويات الهشاشة — شريط مكدّس قابل للنقر */
 function renderTierBar(slotId, persons, title){
@@ -5218,6 +5219,61 @@ function renderTierBar(slotId, persons, title){
   slot.querySelectorAll('[data-tier]').forEach(b=>b.addEventListener('click', ()=>openFilteredList('tier:' + b.dataset.tier)));
   countUpIn(slot);
 }
+/* شبكة أدوات سريعة: 3 أو 4 في الصف حتى لا تبقى أداة وحيدة في الصف الأخير */
+function quickActionsHtml(items){
+  const l = items.filter(Boolean); if(!l.length) return '';
+  const cols = l.length <= 4 ? l.length : (l.length % 4 === 0 || l.length % 4 === 3) ? 4 : 3;
+  return `<h2 class="sg-title qa-head">أدوات سريعة</h2><div class="qa-grid" style="--qa-cols:${cols}">${l.map(a=>`<button type="button" class="qa-btn${a.ok?' ok':''}" data-qa="${a.k}"><span class="qa-ic"><i class="fa-solid ${a.ic}"></i></span>${esc(a.l)}</button>`).join('')}</div>`;
+}
+function runQuickAction(k){
+  const campId = currentCampId(), camp = State._dashCamp || {};
+  ({ rapid: ()=>openRapidEntry(), persons: ()=>{ State.personsFilter='headOfFamily'; State.personsSearch=''; nav('screen-persons'); },
+     quality: ()=>nav('screen-quality'), aid: ()=>nav('screen-aid'), export: ()=>downloadCampFullExcel(campId),
+     batches: ()=>openImportBatches(campId), msg: ()=>openChat(campId, camp.name||campId), benmsg: ()=>openBenThreadsScreen(campId, camp.name||campId) }[k] || (()=>{}))();
+}
+/* التركيبة السكانية: شريط الأعمار وصفوفها، الذكور والإناث، ثم الحالة الاجتماعية — بدل بطاقات الأعمار والمخططات المكررة */
+function demographyHtml(st){
+  if(!st.total) return '';
+  const bands = [['infant','رضّع أقل من سنة',st.infant,'var(--danger)'],['preschool','أطفال 1-5 سنوات',st.preschool,'var(--warning)'],['school','سن مدرسي 6-18',st.school,'var(--teal)'],
+    ['youth','شباب 18-30',st.youth,'var(--blue)'],['midAdult','بالغون 30-60',st.midAdult,'var(--demo-adult)'],['elderly','كبار السن +60',st.elderly,'var(--purple)']];
+  const known = Math.max(1, bands.reduce((a,b)=>a+(b[2]||0),0)), g = Math.max(1, (st.male||0)+(st.female||0));
+  const pc = (a,b)=>Math.round((a||0)*100/b)+'%';
+  return `<div class="section-title"><h2>التركيبة السكانية</h2><span class="caption">${(st.total).toLocaleString('en-US')} فرد</span></div>
+  <div class="chart-card demo-card">
+    <div class="demo-bar">${bands.filter(b=>b[2]>0).map(b=>`<button type="button" data-demo="${b[0]}" style="flex:${b[2]};background:${b[3]}" aria-label="${esc(b[1])} ${b[2]}"></button>`).join('')}</div>
+    ${bands.map(b=>`<button type="button" class="demo-row" data-demo="${b[0]}"><i style="background:${b[3]}"></i><span class="dl">${esc(b[1])}</span><span class="dp">${pc(b[2],known)}</span><b>${(b[2]||0).toLocaleString('en-US')}</b></button>`).join('')}
+    <div class="demo-sep"></div>
+    <div class="demo-gender">
+      <button type="button" class="demo-g m" data-demo="male"><i class="fa-solid fa-mars gi"></i><span class="gt"><b>${(st.male||0).toLocaleString('en-US')}</b><span>الذكور</span></span><span class="gp">${pc(st.male,g)}</span></button>
+      <button type="button" class="demo-g f" data-demo="female"><i class="fa-solid fa-venus gi"></i><span class="gt"><b>${(st.female||0).toLocaleString('en-US')}</b><span>الإناث</span></span><span class="gp">${pc(st.female,g)}</span></button>
+    </div>
+    <div class="demo-gbar"><span class="m" style="flex:${st.male||0}"></span><span class="f" style="flex:${st.female||0}"></span></div>
+    ${(st.widowed||0)+(st.divorced||0) ? `<div class="demo-social"><button type="button" class="demo-s" data-demo="widowed"><i class="fa-solid fa-ring"></i><span>أرامل</span><b>${st.widowed||0}</b></button><button type="button" class="demo-s" data-demo="divorced"><i class="fa-solid fa-heart-crack"></i><span>مطلّقات/ين</span><b>${st.divorced||0}</b></button></div>` : ''}
+  </div>`;
+}
+function renderDemography(slotId, st){
+  const slot = document.getElementById(slotId); if(!slot) return;
+  slot.innerHTML = demographyHtml(st);
+  slot.querySelectorAll('[data-demo]').forEach(b=>b.addEventListener('click', ()=>openFilteredList(b.dataset.demo)));
+}
+/* لوحة المخيمات للمدير: ترتيب قابل للتبديل (السكان / الحالات الحرجة / الجودة) — بدل ثلاثة مخططات منفصلة */
+function renderCampsBoard(slotId, list, allIx){
+  const slot = document.getElementById(slotId); if(!slot || !list.length){ if(slot) slot.innerHTML = ''; return; }
+  const rows = list.map(c=>({c, q: (allIx.byCamp.get(c.id)||[]).length ? qualityReport(allIx.byCamp.get(c.id)).pct : null}));
+  const maxT = Math.max(1, ...rows.map(r=>r.c.total));
+  let mode = +(sessionStorage.getItem('grcs_cb_mode')||0) || 0;
+  const draw = ()=>{
+    const sorted = [...rows].sort(mode===1 ? (a,b)=>b.c.critical-a.c.critical : mode===2 ? (a,b)=>(a.q??101)-(b.q??101) : (a,b)=>b.c.total-a.c.total);
+    slot.innerHTML = `<div class="section-title"><h2>المخيمات</h2><span class="caption">${arCount(list.length,'مخيم واحد','مخيمان','مخيمات','مخيماً')}</span></div>
+    <div class="chart-card"><div class="cb-seg" role="group" aria-label="ترتيب المخيمات">${['الأكثر سكاناً','الحالات الحرجة','الأضعف جودة'].map((t,i)=>`<button type="button" data-m="${i}" aria-pressed="${i===mode}">${t}</button>`).join('')}</div>
+    ${sorted.slice(0,6).map((r,i)=>`<button type="button" class="cb-row" data-cid="${esc(r.c.id)}"><span class="cb-rank">${i+1}</span><span class="cb-mid"><span class="cb-name"><span>${esc(r.c.name||r.c.id)}</span>${r.c.critical?`<span class="cb-crit"><i class="fa-solid fa-triangle-exclamation"></i>${r.c.critical}</span>`:''}</span><span class="cb-bar"><i style="width:${Math.round(r.c.total*100/maxT)}%"></i></span><span class="cb-sub">${r.c.total.toLocaleString('en-US')} فرد · ${familiesText(r.c.totalFamilies||0)}</span></span><span class="cb-q ${r.q==null?'':r.q>=85?'ok':r.q>=60?'mid':'low'}">${r.q==null?'—':r.q+'%'}<small>الجودة</small></span></button>`).join('')}
+    ${list.length>6?`<button type="button" class="cb-all" data-all="1">كل المخيمات (${list.length}) <i class="fa-solid fa-chevron-left"></i></button>`:''}</div>`;
+    slot.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click', ()=>{ mode = +b.dataset.m; try{ sessionStorage.setItem('grcs_cb_mode', mode); }catch(_){} draw(); }));
+    slot.querySelectorAll('[data-cid]').forEach(b=>b.addEventListener('click', ()=>{ State.adminViewingCampId = b.dataset.cid; nav('screen-dash'); }));
+    slot.querySelector('[data-all]')?.addEventListener('click', ()=>nav('screen-camps-admin'));
+  };
+  draw();
+}
 /* مهام جودة البيانات للمندوب — كل مهمة تفتح القائمة المفلترة */
 function renderQualityTasks(slotId, persons){
   const slot = document.getElementById(slotId); if(!slot) return;
@@ -5225,28 +5281,22 @@ function renderQualityTasks(slotId, persons){
   const simCount = findSimilarGroups(persons).length;
   const open = QUALITY_RULES.filter(r=>q.counts[r.key] > 0);
   const doneN = QUALITY_RULES.length - open.length;
-  slot.innerHTML = `<div class="section-title"><h2>مهام جودة البيانات</h2><span class="q-pct ${q.pct<60?'low':q.pct<85?'mid':'ok'}">${q.pct}% مكتمل</span></div>
+  slot.innerHTML = `<div class="section-title"><h2>مهام جودة البيانات</h2><span class="q-pct ${q.pct<60?'low':q.pct<85?'mid':'ok'}">جودة البيانات <bdi dir="ltr">${q.pct}%</bdi></span></div>
     <div class="task-list">
-      ${open.map(r=>`<button type="button" class="task-row" data-q="${r.key}"><span class="tr-count" data-count="${q.counts[r.key]}" data-ck="q:${r.key}">${_countMem.get('q:'+r.key)??0}</span><span class="tr-lbl">${esc(r.label)}</span><i class="fa-solid fa-chevron-left"></i></button>`).join('')}
-      ${simCount ? `<button type="button" class="task-row" data-sim="1"><span class="tr-count">${simCount}</span><span class="tr-lbl">أسماء متشابهة محتملة التكرار</span><i class="fa-solid fa-chevron-left"></i></button>` : ''}
+      ${open.slice(0,4).map(r=>`<button type="button" class="task-row" data-q="${r.key}"><span class="tr-count" data-count="${q.counts[r.key]}" data-ck="q:${r.key}">${_countMem.get('q:'+r.key)??0}</span><span class="tr-lbl">${esc(r.label)}</span><i class="fa-solid fa-chevron-left"></i></button>`).join('')}
+      ${open.length>4 ? `<button type="button" class="task-all" data-center="1">عرض كل المهام (${open.length + (simCount?1:0)}) <i class="fa-solid fa-chevron-left"></i></button>` : ''}
+      ${simCount && open.length < 4 ? `<button type="button" class="task-row" data-sim="1"><span class="tr-count">${simCount}</span><span class="tr-lbl">أسماء متشابهة محتملة التكرار</span><i class="fa-solid fa-chevron-left"></i></button>` : ''}
       ${!open.length && !simCount ? `<div class="task-done"><i class="fa-solid fa-circle-check"></i> كل مهام الجودة منجزة</div>` : ''}
       ${doneN && open.length ? `<div class="caption" style="padding:6px 4px 0">${doneN} من ${QUALITY_RULES.length} مهام مكتملة</div>` : ''}
     </div>
-    <div class="btn-block-row mt-8">
-      <button class="btn btn-outline btn-sm" id="${slotId}-rapid"><i class="fa-solid fa-bolt"></i> إدخال سريع</button>
-      <button class="btn btn-outline btn-sm" id="${slotId}-batches"><i class="fa-solid fa-clock-rotate-left"></i> سجل الاستيراد</button>
-      <button class="btn btn-outline btn-sm" id="${slotId}-center"><i class="fa-solid fa-shield-halved"></i> مركز الجودة</button>
-      <button class="btn btn-outline btn-sm" id="${slotId}-aid"><i class="fa-solid fa-box-open"></i> المساعدات</button>
-    </div>`;
+`;
   slot.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click', ()=>openFilteredList('q:' + b.dataset.q)));
   slot.querySelector('[data-sim]')?.addEventListener('click', ()=>nav('screen-similar'));
-  slot.querySelector(`#${slotId}-rapid`).addEventListener('click', ()=>openRapidEntry());
-  slot.querySelector(`#${slotId}-batches`).addEventListener('click', ()=>openImportBatches(currentCampId()));
-  slot.querySelector(`#${slotId}-center`).addEventListener('click', ()=>nav('screen-quality'));
-  slot.querySelector(`#${slotId}-aid`).addEventListener('click', ()=>nav('screen-aid'));
+  slot.querySelector('[data-center]')?.addEventListener('click', ()=>nav('screen-quality'));
   countUpIn(slot);
 }
 function handleStatCardClick(e){
+  const qa = e.target.closest('[data-qa]'); if(qa){ runQuickAction(qa.dataset.qa); return; }
   const go = e.target.closest('[data-go]'); if(go){ nav(go.dataset.go); return; }
   const card = e.target.closest('[data-stat-key]'); if(!card) return;
   const key = card.dataset.statKey;
@@ -5825,21 +5875,29 @@ function childGenderFromRel(rel){ return rel === 'son' || rel === 'nephew' ? 'ma
 function childDvHtml(c){
   return Derive.previewHtml({birthDate: c.birthDate || null, gender: childGenderFromRel(c.relation||'son') || 'unknown', relation: c.relation === 'orphan' ? 'orphan' : 'child', isFamilyHead:false});
 }
+/* رأس بطاقة الفرد في النموذج: الجنس، الاسم، الصلة والعمر — البطاقة مطويّة للموجود ومفتوحة للجديد (كالتطبيق) */
+function childHeadHtml(c, i){
+  const g = childGenderFromRel(c.relation||'son'), age = c.birthDate ? ageText({birthDate:c.birthDate}) : null;
+  return `<span class="cr-ic ${g==='female'?'f':'m'}"><i class="fa-solid ${g==='female'?'fa-venus':'fa-mars'}"></i></span>
+    <span class="cr-t"><b>${esc(c.fullName||'فرد جديد')}</b><small>${esc([childRelLabel(c.relation||'son'), age].filter(Boolean).join(' · '))}</small></span>
+    <i class="fa-solid fa-chevron-down cr-chev" aria-hidden="true"></i>`;
+}
 function renderChildRows(){
   const wrap = document.getElementById('pf-children-list');
   wrap.innerHTML = State.pfChildren.map((c,i)=>`
-    <div class="child-row" data-idx="${i}" style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px">
-      <div class="flex-between mb-8">
-        <select class="child-relation" data-idx="${i}" style="flex:1;margin-inline-end:8px;border:1px solid var(--border);border-radius:8px;padding:6px 8px;background:var(--surface);color:var(--text);font-size:0.9rem">
+    <details class="child-row" data-idx="${i}"${c.fullName ? '' : ' open'}>
+      <summary class="cr-head">${childHeadHtml(c, i)}</summary>
+      <div class="cr-body">
+      <div class="field"><label>صلة القرابة</label><select class="child-relation" data-idx="${i}">
           ${CHILD_RELATIONS.map(r=>`<option value="${r.v}"${(c.relation||'son')===r.v?' selected':''}>${r.l}</option>`).join('')}
-        </select>
-        <button type="button" class="icon-btn child-remove" data-idx="${i}" style="width:28px;height:28px"><i class="fa-solid fa-trash" style="color:var(--danger)"></i></button>
-      </div>
+        </select></div>
       <div class="field"><label>الاسم الكامل</label><input type="text" class="child-fullName" data-idx="${i}" value="${esc(c.fullName||'')}" placeholder="الاسم الرباعي"></div>
       <div class="field"><label>رقم الهوية <span class="caption">(مطلوب إن أُدخل الاسم)</span></label><input type="text" class="child-nationalId" data-idx="${i}" value="${esc(c.nationalId||'')}"></div>
       <div class="field"><label>تاريخ الميلاد</label><input type="date" class="child-birthDate" data-idx="${i}" value="${esc(c.birthDate||'')}"><div class="dv-row" data-dv="${i}">${childDvHtml(c)}</div></div>
       <div class="field"><label>ملاحظة صحية <span class="caption">(اختياري)</span></label><input type="text" class="child-note" data-idx="${i}" value="${esc(c.note||'')}" placeholder="مثال: يعاني من ربو"></div>
-    </div>`).join('');
+      <button type="button" class="btn btn-ghost btn-sm child-remove" data-idx="${i}"><i class="fa-solid fa-trash" style="color:var(--danger)"></i> حذف هذا الفرد</button>
+      </div>
+    </details>`).join('');
   wrap.querySelectorAll('.child-nationalId').forEach(inp=>{
     const c = State.pfChildren[+inp.dataset.idx] || {};
     inp.dataset.self = c._id || '';
@@ -5848,6 +5906,7 @@ function renderChildRows(){
   });
 }
 document.getElementById('pf-add-child').addEventListener('click', ()=>{
+  document.querySelectorAll('#pf-children-list .child-row[open]').forEach(d=>d.open = false);
   State.pfChildren.push({fullName:'', nationalId:'', noIdYet:false, birthDate:'', note:'', relation:'son', _id:null});
   renderChildRows();
 });
@@ -5863,7 +5922,10 @@ document.getElementById('pf-children-list').addEventListener('input', e=>{
   else if(e.target.classList.contains('child-birthDate')){ c.birthDate = e.target.value; pfChildDv(idx); }
   else if(e.target.classList.contains('child-note')) c.note = e.target.value;
   else if(e.target.classList.contains('child-relation')){ c.relation = e.target.value; pfChildDv(idx); }
+  const head = e.target.closest('.child-row')?.querySelector('.cr-head'); if(head) head.innerHTML = childHeadHtml(c, idx);
 });
+// عند الحفظ تُفتح بطاقات الأفراد ذوي الأسماء حتى يظهر أي خطأ في هوياتهم
+document.getElementById('pf-save-btn').addEventListener('click', ()=>document.querySelectorAll('#pf-children-list .child-row').forEach(d=>{ if(d.querySelector('.child-fullName')?.value.trim()) d.open = true; }), true);
 document.getElementById('pf-children-list').addEventListener('change', e=>{
   if(e.target.type !== 'checkbox') return;
   const row = e.target.closest('.child-row'); const c = row && State.pfChildren[+row.dataset.idx]; if(!c) return;
@@ -5871,6 +5933,7 @@ document.getElementById('pf-children-list').addEventListener('change', e=>{
 });
 document.getElementById('pf-children-list').addEventListener('click', e=>{
   const b = e.target.closest('.child-remove'); if(!b) return;
+  e.preventDefault();
   const removed = State.pfChildren.splice(+b.dataset.idx, 1)[0];
   if(removed && removed._id) State.pfRemovedChildIds.push(removed._id);
   renderChildRows();
@@ -9914,131 +9977,6 @@ SCREEN_REFRESH['screen-export'] = async function(){
 };
 function destroyChart(id){ delete State.charts[id]; }
 
-function renderGenderPie(containerId, male, female, unknown){
-  const wrap = document.getElementById(containerId);
-  if(!wrap) return;
-  const total = male + female + (unknown||0) || 1;
-  const pM = male/total, pF = female/total, pU = (unknown||0)/total;
-  // SVG donut حلقي
-  const r=54, cx=80, cy=68, stroke=20;
-  function arc(pct, offset, col, label, val){
-    if(pct <= 0) return '';
-    if(pct >= 1) pct = 0.9999;
-    const c = 2*Math.PI*r;
-    const d = pct*c, o = offset*c;
-    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" style="stroke:${col}" stroke-width="${stroke}"
-      stroke-dasharray="${d} ${c-d}" stroke-dashoffset="${-o}" stroke-linecap="round" transform="rotate(-90 ${cx} ${cy})">
-      <animate attributeName="stroke-dasharray" from="0 ${c}" to="${d} ${c-d}" dur="0.7s" fill="freeze" calcMode="spline" keySplines="0.4 0 0.2 1"/>
-    </circle>`;
-  }
-  const segs = [{v:pM,c:'var(--ch-a)',l:'ذكور',n:male},{v:pF,c:'var(--ch-b)',l:'إناث',n:female}];
-  if(unknown>0) segs.push({v:pU,c:'var(--ch-c)',l:'غير محدد',n:unknown});
-  let offset=0;
-  const arcs = segs.map(s=>{ const a=arc(s.v,offset,s.c,s.l,s.n); offset+=s.v; return a; }).join('');
-  const legend = segs.map(s=>`<div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text)">
-    <span style="width:10px;height:10px;border-radius:3px;background:${s.c};flex-shrink:0"></span>${s.l}: <b>${s.n}</b></div>`).join('');
-  wrap.innerHTML = `<svg viewBox="0 0 160 136" width="160" style="display:block;margin:0 auto;direction:ltr">
-    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" style="stroke:var(--track)" stroke-width="${stroke}"/>
-    ${arcs}
-    <text x="${cx}" y="${cy-6}" text-anchor="middle" font-size="18" font-weight="700" style="fill:var(--ink)" font-family="Cairo" data-count="${total}" data-ck="pie:${containerId}">${total}</text>
-    <text x="${cx}" y="${cy+12}" text-anchor="middle" font-size="10" style="fill:var(--muted)" font-family="Cairo">إجمالي</text>
-  </svg>
-  <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px">${legend}</div>`;
-}
-function renderAgeBar(containerId, stats){
-  const wrap = document.getElementById(containerId);
-  if(!wrap) return;
-  const cats = [
-    {l:'رضّع أقل من سنة', v:stats.infant, c:'#DC2626'},
-    {l:'أطفال 1-18', v:stats.child, c:'#D97706'},
-    {l:'بالغون 18-60', v:stats.adult, c:'#0E7490'},
-    {l:'كبار السن +60', v:stats.elderly, c:'#7C3AED'}
-  ];
-  const max = Math.max(...cats.map(c=>c.v), 1);
-  const barH=28, gap=8, labelW=118, padX=10, padTop=6;
-  const svgW=320, barsArea=svgW-labelW-38-padX*2;
-  const h=padTop+cats.length*(barH+gap)-gap+10;
-  wrap.innerHTML = `<svg viewBox="0 0 ${svgW} ${h}" width="100%" style="display:block;overflow:visible;direction:ltr">
-    ${cats.map((cat,i)=>{
-      const bw=Math.max(4,(cat.v/max)*barsArea);
-      const y=padTop+i*(barH+gap);
-      return `<g>
-        <text x="${labelW-8}" y="${y+barH/2+4}" text-anchor="end" font-size="11" style="fill:var(--muted)" font-family="Cairo">${esc(cat.l)}</text>
-        <rect x="${labelW}" y="${y+4}" width="${barsArea}" height="${barH-8}" rx="5" style="fill:var(--track)"/>
-        <rect x="${labelW}" y="${y+4}" width="0" height="${barH-8}" rx="5" fill="${cat.c}" opacity="0.85">
-          <animate attributeName="width" from="0" to="${bw}" dur="0.55s" begin="${i*0.1}s" fill="freeze" calcMode="spline" keySplines="0.4 0 0.2 1"/>
-        </rect>
-        <text x="${labelW+bw+6}" y="${y+barH/2+4}" font-size="12" font-weight="700" fill="${cat.c}" font-family="Cairo">${cat.v}</text>
-      </g>`;
-    }).join('')}
-  </svg>`;
-}
-function renderCampsBarChart(canvasId, camps){
-  const wrap = document.getElementById(canvasId);
-  if(!wrap) return;
-  if(!camps || !camps.length){ wrap.innerHTML = '<p class="caption text-center" style="padding:20px">لا توجد بيانات</p>'; return; }
-  const max = Math.max(...camps.map(c=>c.total), 1);
-  const barH = 38, gap = 10, labelW = 132, numW = 40, padX = 10, padTop = 8;
-  const h = padTop + camps.length * (barH + gap) + 8;
-  const svgW = 360;
-  const barsArea = svgW - labelW - numW - padX * 2;
-  const colors = ['#0E7490','#0891B2','#06B6D4','#22D3EE','#67E8F9'];
-  wrap.innerHTML = `<svg id="${canvasId}" viewBox="0 0 ${svgW} ${h}" width="100%" style="overflow:visible;display:block;direction:ltr">
-    ${camps.map((c,i)=>{
-      const bw = Math.max(4, (c.total/max)*barsArea);
-      const y = padTop + i*(barH+gap);
-      const col = colors[i % colors.length];
-      const full = c.name||'';
-      const label = full.length > 16 ? full.slice(0,16)+'…' : full;
-      return `<g class="camp-bar-group"><title>${esc(full)}: ${c.total}</title>
-        <text x="${labelW - 8}" y="${y + barH/2 + 5}" text-anchor="end" font-size="11.5" style="fill:var(--text)" font-family="Cairo,sans-serif">${esc(label)}</text>
-        <rect x="${labelW}" y="${y+4}" width="${barsArea}" height="${barH-8}" rx="6" style="fill:var(--track)"/>
-        <rect x="${labelW}" y="${y+4}" width="0" height="${barH-8}" rx="6" fill="url(#g${i})">
-          <animate attributeName="width" from="0" to="${bw}" dur="0.6s" begin="${i*0.08}s" fill="freeze" calcMode="spline" keySplines="0.4 0 0.2 1"/>
-        </rect>
-        <text x="${labelW + bw + 6}" y="${y + barH/2 + 5}" font-size="12" font-weight="700" fill="${col}" font-family="Cairo,sans-serif">${c.total}</text>
-        <defs><linearGradient id="g${i}" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="${col}" stop-opacity=".9"/>
-          <stop offset="100%" stop-color="${col}" stop-opacity=".6"/>
-        </linearGradient></defs>
-      </g>`;
-    }).join('')}
-  </svg>`;
-}
-function renderCriticalBarChart(canvasId, camps){
-  const wrap = document.getElementById(canvasId);
-  if(!wrap) return;
-  if(!camps || !camps.length){ wrap.innerHTML = '<p class="caption text-center" style="padding:20px">لا توجد بيانات</p>'; return; }
-  const maxCrit = Math.max(...camps.map(c=>c.critical), 1);
-  const colW = 40, gap = 10, padX = 14, padTop = 16, padBot = 40, barMax = 120;
-  const w = padX*2 + camps.length*(colW+gap) - gap;
-  const svgH = padTop + barMax + padBot;
-  const critColors = ['#DC2626','#EF4444','#F87171','#FCA5A5','#FECACA'];
-  wrap.innerHTML = `<svg id="${canvasId}" viewBox="0 0 ${w} ${svgH}" width="100%" style="overflow:visible;display:block;direction:ltr">
-    ${camps.map((c,i)=>{
-      const bh = Math.max(4, (c.critical/maxCrit)*barMax);
-      const x = padX + i*(colW+gap);
-      const y = padTop + (barMax - bh);
-      const col = critColors[i % critColors.length];
-      const full = c.name||'';
-      const label = full.length > 7 ? full.slice(0,7)+'…' : full;
-      return `<g><title>${esc(full)}: ${c.critical}</title>
-        <defs><linearGradient id="cg${i}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${col}" stop-opacity="1"/>
-          <stop offset="100%" stop-color="${col}" stop-opacity=".55"/>
-        </linearGradient></defs>
-        <rect x="${x}" y="${padTop+barMax-4}" width="${colW}" height="4" rx="2" style="fill:var(--track)"/>
-        <rect x="${x}" y="${padTop+barMax}" width="${colW}" height="${barMax}" rx="0" fill="none"/>
-        <rect x="${x}" y="${padTop+barMax}" width="${colW}" height="0" rx="6" fill="url(#cg${i})">
-          <animate attributeName="height" from="0" to="${bh}" dur="0.65s" begin="${i*0.07}s" fill="freeze" calcMode="spline" keySplines="0.4 0 0.2 1"/>
-          <animate attributeName="y" from="${padTop+barMax}" to="${y}" dur="0.65s" begin="${i*0.07}s" fill="freeze" calcMode="spline" keySplines="0.4 0 0.2 1"/>
-        </rect>
-        <text x="${x+colW/2}" y="${y - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="${col}" font-family="Cairo,sans-serif">${c.critical}</text>
-        <text x="${x+colW/2}" y="${padTop+barMax+padBot-6}" text-anchor="middle" font-size="10" style="fill:var(--muted)" font-family="Cairo,sans-serif">${esc(label)}</text>
-      </g>`;
-    }).join('')}
-  </svg>`;
-}
 /* ===================== الرسائل — إرسال مباشر وسحب دوري (بديل الاستماع الفوري) ===================== */
 function isBenThread(tid){ return typeof tid === 'string' && tid.indexOf('ben_') === 0; }
 function stopChatPolling(){ if(State.chatPollTimer){ clearTimeout(State.chatPollTimer); State.chatPollTimer = null; } }
@@ -12609,48 +12547,22 @@ async function refreshAdminDashboard(){
       statCard('fa-notes-medical','warning', totals.chronic, 'أمراض مزمنة', null, 'chronic'), statCard('fa-wheelchair','blue', totals.disability, 'ذوو إعاقة', null, 'disability')]) +
     statGroup('نواقص وتنبيهات', [
       statCard('fa-triangle-exclamation','danger', totalCritical, 'مخيمات بحالات حرجة', null, 'criticalCamps'),
-      statCard('fa-id-card-clip','danger', totals.noId, 'بلا رقم هوية', null, 'noid'), statCard('fa-phone-slash','gray', totals.familiesNoPhone, 'أسر بلا هاتف', null, 'nophone')]) +
-    statGroup('الأعمار', [
-      statCard('fa-child-reaching','danger', totals.preschool, 'أطفال 1-5 سنوات', null, 'preschool'), statCard('fa-school','warning', totals.school, 'سن مدرسي 6-18', null, 'school'),
-      statCard('fa-user','teal', totals.youth, 'شباب 18-30', null, 'youth'), statCard('fa-user-tie','navy', totals.midAdult, 'بالغون 30-60', null, 'midAdult')]) +
-    statGroup('الحالة الاجتماعية', [
-      statCard('fa-ring','gray', totals.widowed, 'أرامل', null, 'widowed'), statCard('fa-heart-crack','gray', totals.divorced, 'مطلّقات/ين', null, 'divorced')]));
+      statCard('fa-id-card-clip','danger', totals.noId, 'بلا رقم هوية', null, 'noid'), statCard('fa-phone-slash','gray', totals.familiesNoPhone, 'أسر بلا هاتف', null, 'nophone')]));
   setHTML(document.getElementById('dash-stats-extra-wrap'), '');
   const allPersons = await PersonStore.all(), allIx = DX.of(allPersons);
   campStatsList.sort((a,b)=>b.total-a.total);
   setHTML(document.getElementById('dash-charts'), `
     <div id="dash-tiers"></div>
-    <div id="dash-camp-quality"></div>
-    <div class="section-title"><h2>ترتيب المخيمات بعدد السكان</h2></div>
-    <div class="chart-card" id="chart-admin-camps-bar"></div>
-    <div class="section-title"><h2>الحالات الحرجة حسب المخيم</h2></div>
-    <div class="chart-card" id="chart-admin-critical-bar"></div>
-    <div class="section-title"><h2>الهرم السكاني — كل المخيمات</h2></div>
-    <div class="chart-card" id="chart-pyramid"></div>
+    <div id="dash-camps-board"></div>
+    <div id="dash-demo"></div>
     <div id="dash-trends"></div>`);
-  const topCamps = campStatsList.slice(0,10).map(c=>({name:c.name, total:c.total}));
-  memoRender('chart-admin-camps-bar', JSON.stringify(topCamps), ()=>renderCampsBarChart('chart-admin-camps-bar', topCamps));
-  const criticalTop = [...campStatsList].sort((a,b)=>b.critical-a.critical).slice(0,10).map(c=>({name:c.name, critical:c.critical}));
-  memoRender('chart-admin-critical-bar', JSON.stringify(criticalTop), ()=>renderCriticalBarChart('chart-admin-critical-bar', criticalTop));
   State._adminCampStats = campStatsList;
   const asig = objId(allPersons) + '|' + Vuln.ver + '|' + FamRecs.v;
   memoRender('dash-tiers', asig, ()=>renderTierBar('dash-tiers', allPersons, 'مؤشر الهشاشة — كل المخيمات'));
-  idleRender('dash-camp-quality', asig + '|' + camps.map(c=>c.id+':'+(c.name||'')).join(','), ()=>renderCampQualityRanking('dash-camp-quality', camps, allIx), 160);
-  idleRender('chart-pyramid', asig, ()=>renderPyramid('chart-pyramid', allPersons), 180);
+  idleRender('dash-camps-board', asig + '|' + camps.map(c=>c.id+':'+(c.name||'')).join(','), ()=>renderCampsBoard('dash-camps-board', campStatsList, allIx), 160);
+  memoRender('dash-demo', JSON.stringify(totals), ()=>renderDemography('dash-demo', totals));
   countUpIn(document.getElementById('dash-body'));
   idleRender('dash-trends', camps.map(c=>c.id).join(',') + '|' + storeVersion('statsSnapshots') + '|' + todayStr(), ()=>renderTrendsSection('dash-trends', camps.map(c=>c.id)));
-}
-/* ترتيب المخيمات حسب اكتمال البيانات — الأضعف أولاً */
-function renderCampQualityRanking(slotId, camps, allIx){
-  const slot = document.getElementById(slotId); if(!slot) return;
-  const rows = camps.map(c=>({c, q: qualityReport(allIx.byCamp.get(c.id) || [])})).filter(r=>(allIx.byCamp.get(r.c.id)||[]).length);
-  if(!rows.length){ slot.innerHTML = ''; return; }
-  rows.sort((a,b)=>a.q.pct - b.q.pct);
-  slot.innerHTML = `<div class="section-title"><h2>جودة البيانات حسب المخيم</h2></div>
-    <div class="chart-card">${rows.slice(0,12).map(r=>`<button type="button" class="cq-row" data-cid="${esc(r.c.id)}">
-      <span class="cq-name">${esc(r.c.name||r.c.id)}</span>
-      <div class="cq-bar"><i style="--w:${r.q.pct}%" class="${r.q.pct<60?'low':r.q.pct<85?'mid':'ok'}"></i></div><b>${r.q.pct}%</b></button>`).join('')}</div>`;
-  slot.querySelectorAll('[data-cid]').forEach(b=>b.addEventListener('click', ()=>{ State.adminViewingCampId = b.dataset.cid; nav('screen-dash'); }));
 }
 
 /* ===================== شاشة تصنيف عابر لكل المخيمات (من بطاقات الرئيسية) ===================== */

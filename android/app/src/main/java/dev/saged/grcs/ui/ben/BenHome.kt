@@ -204,10 +204,11 @@ fun BenHome(auth0: AuthState, data: DataRepo, onLogout: () -> Unit = {}) {
                 Completeness(head, family, { tab = 1; editing = it }) { t -> tab = t }
                 val unreadAdmin = msgs.count { it.optString("senderId") != auth.user.id && it.optLong("timestamp") > Messages.Seen.get(auth.user.id, "ben_" + auth.user.id) }
                 Btn(if (unreadAdmin > 0) "تواصل مع إدارة المخيم — $unreadAdmin جديدة" else "تواصل مع إدارة المخيم", { screen = "chat" }, Modifier.fillMaxWidth(), icon = Fa.CommentDots)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                // التبويبات في مسار واحد: المختار مرفوع بلون كحلي والباقي هادئ
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.surface).border(1.dp, p.line, RoundedCornerShape(16.dp)).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf("ملفي" to Fa.IdCard, "أسرتي" to Fa.PeopleRoof, "طلباتي" to Fa.HandHoldingHeart, "إشعاراتي" to Fa.Bell).forEachIndexed { i, (t, ic) ->
-                        val on = tab == i; val sh = RoundedCornerShape(50)
-                        Column(Modifier.weight(1f).background(if (on) p.navy else p.surface, sh).border(1.5.dp, if (on) p.navy else p.line, sh).clip(sh).clickable { tab = i }.padding(horizontal = 4.dp, vertical = 9.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        val on = tab == i; val sh = RoundedCornerShape(12.dp)
+                        Column(Modifier.weight(1f).clip(sh).background(if (on) p.navy else Color.Transparent).clickable(role = androidx.compose.ui.semantics.Role.Tab) { tab = i }.heightIn(min = 56.dp).padding(horizontal = 2.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)) {
                             Icon(ic, null, Modifier.size(18.dp), tint = if (on) Color.White else p.mute)
                             val pend = if (i == 2) Aid.requests(head).count { it.optString("status") == "pending" } else 0
                             Text(if (pend > 0) "$t $pend" else t, color = if (on) Color.White else p.mute, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
@@ -222,9 +223,14 @@ fun BenHome(auth0: AuthState, data: DataRepo, onLogout: () -> Unit = {}) {
                 }
             }
             if (head != null && (adding || editing != null)) BenMemberSheet(auth, data, camp, head, family, editing, { adding = false; editing = null }) { adding = false; editing = null; rev++ }
-            FormCard("المظهر", Fa.CircleHalfStroke) { dev.saged.grcs.ui.components.SegBtns(listOf("تلقائي" to Fa.CircleHalfStroke, "فاتح" to Fa.Sun, "داكن" to Fa.Moon), dev.saged.grcs.ui.theme.ThemePref.mode) { dev.saged.grcs.ui.theme.ThemePref.set(it) } }
-            Btn("تغيير كلمة المرور", { screen = "changepw" }, Modifier.fillMaxWidth(), BtnKind.Outline, Fa.Key)
-            Btn("تسجيل الخروج", onLogout, Modifier.fillMaxWidth(), BtnKind.Danger, Fa.ArrowRightFromBracket)
+            FormCard("الحساب والمظهر", Fa.CircleHalfStroke) {
+                dev.saged.grcs.ui.components.SegBtns(listOf("تلقائي" to Fa.CircleHalfStroke, "فاتح" to Fa.Sun, "داكن" to Fa.Moon), dev.saged.grcs.ui.theme.ThemePref.mode) { dev.saged.grcs.ui.theme.ThemePref.set(it) }
+                Column {
+                    dev.saged.grcs.ui.components.MenuRow(Fa.Key, "تغيير كلمة المرور", "يُنصح بها بعد أول دخول") { screen = "changepw" }
+                    Spacer(Modifier.fillMaxWidth().height(1.dp).background(p.line))
+                    dev.saged.grcs.ui.components.MenuRow(Fa.ArrowRightFromBracket, "تسجيل الخروج", "تتوقف إشعارات حسابك على هذا الجهاز", p.danger, trailing = {}, onClick = onLogout)
+                }
+            }
             Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("منظومة مخيمات النزوح", color = p.head, fontSize = 13.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold)
                 Text("تطوير: المهندس ساجد العبادلة", color = p.mute, fontSize = 12.sp, lineHeight = 24.sp)
@@ -272,6 +278,17 @@ private fun Completeness(head: JSONObject, family: List<JSONObject>, onMember: (
     }
 }
 
+/** عنوان فرعي داخل البطاقة يفصل مجموعات الحقول. */
+@Composable
+private fun SubHead(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    val p = LocalPalette.current
+    Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(icon, null, Modifier.size(13.dp), tint = p.pri)
+        Text(text, color = p.pri, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Box(Modifier.weight(1f).height(1.dp).background(p.line))
+    }
+}
+
 @Composable
 private fun ProfileTab(head: JSONObject, onSave: (JSONObject) -> Unit) {
     val p = LocalPalette.current
@@ -302,14 +319,17 @@ private fun ProfileTab(head: JSONObject, onSave: (JSONObject) -> Unit) {
         }
     }
     FormCard("تعديل بياناتي", Fa.Pen) {
+        SubHead("التواصل", Fa.AddressBook)
         QField("رقم الهاتف", phone, { phone = it }, type = androidx.compose.ui.text.input.KeyboardType.Phone)
         QField("رقم هاتف إضافي", phone2, { phone2 = it }, type = androidx.compose.ui.text.input.KeyboardType.Phone, placeholder = "رقم احتياطي للتواصل")
         QField("العنوان / الموقع الحالي", address, { address = it })
+        SubHead("الصحة", Fa.HeartPulse)
         SwitchRow("أعاني من مرض مزمن", chronic) { chronic = it }
         if (chronic) QField("تفاصيل المرض", cd, { cd = it })
         SwitchRow("لدي إعاقة", dis) { dis = it }
         if (dis) QField("تفاصيل الإعاقة", dd, { dd = it })
         QField("ملاحظات صحية", notes, { notes = it }, multiline = true, placeholder = "أي ملاحظات تريد إخبار المندوب بها...")
+        SubHead("السكن والاحتياج", Fa.HouseChimney)
         dev.saged.grcs.ui.components.QSelect(shelter, listOf("" to "— اختر —") + shelters, label = "نوع المأوى") { shelter = it }
         QField("تفاصيل الوضع المعيشي", living, { living = it }, multiline = true, placeholder = "مثال: الخيمة تحتاج شادر جديد، نقيم مع أسرة أخرى...")
         SwitchRow("لدي احتياج طارئ", urgent) { urgent = it }

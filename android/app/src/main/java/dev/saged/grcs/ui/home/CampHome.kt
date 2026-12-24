@@ -45,7 +45,7 @@ import dev.saged.grcs.ui.theme.LocalPalette
 
 /** أقسام رئيسية المخيم بترتيب الويب: الهشاشة (قابلة للنقر)، مهام الجودة، توزيع الجنس، توزيع الأعمار. */
 @Composable
-fun CampSections(tiers: Map<String, Int>, qpct: Int, qcounts: Map<String, Int>, sim: Int, male: Int, female: Int, infant: Int, child: Int, elderly: Int, total: Int, onFilter: (String) -> Unit, onGo: (String) -> Unit) {
+fun CampSections(tiers: Map<String, Int>, qpct: Int, qcounts: Map<String, Int>, sim: Int, onFilter: (String) -> Unit, onGo: (String) -> Unit) {
     val p = LocalPalette.current
     val order = listOf("critical" to p.acc, "high" to p.tierHigh, "medium" to p.tierMedium, "stable" to p.tierStable)
     val n = order.sumOf { tiers[it.first] ?: 0 }
@@ -72,76 +72,25 @@ fun CampSections(tiers: Map<String, Int>, qpct: Int, qcounts: Map<String, Int>, 
     val open = Quality.rules.filter { (qcounts[it.key] ?: 0) > 0 }
     val doneN = Quality.rules.size - open.size
     val pc = if (qpct < 60) p.danger else if (qpct < 85) p.warn else p.ok
-    SectionTitle("مهام جودة البيانات") { Box(Modifier.background(pc.copy(alpha = .14f), RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 3.dp)) { Text("$qpct% مكتمل", color = pc, fontSize = 12.sp, fontWeight = FontWeight.Bold) } }
+    SectionTitle("مهام جودة البيانات") { Box(Modifier.background(pc.copy(alpha = .14f), RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 3.dp)) { Text("جودة البيانات \u2066$qpct%\u2069", color = pc, fontSize = 12.sp, fontWeight = FontWeight.Bold) } }
     QCard {
-        open.forEach { r ->
+        // أهم 4 مهام فقط على الرئيسية، والباقي في مركز الجودة
+        open.take(4).forEach { r ->
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onFilter("q:" + r.key) }, verticalAlignment = Alignment.CenterVertically) {
                 Text(fa(qcounts[r.key] ?: 0), color = p.warn, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.background(p.warn.copy(alpha = .14f), RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 2.dp))
                 Text(r.label, color = p.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).padding(horizontal = 12.dp))
             }
         }
-        if (sim > 0) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onGo("similar") }, verticalAlignment = Alignment.CenterVertically) {
+        if (sim > 0 && open.size < 4) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onGo("similar") }, verticalAlignment = Alignment.CenterVertically) {
             Text("$sim", color = p.warn, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.background(p.warn.copy(alpha = .14f), RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 2.dp))
             Text("أسماء متشابهة محتملة التكرار", color = p.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).padding(horizontal = 12.dp))
         }
+        if (open.size > 4) Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(10.dp)).clickable { onGo("quality") }, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Text("عرض كل المهام (${open.size + if (sim > 0) 1 else 0})", color = p.pri, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
+            androidx.compose.material3.Icon(dev.saged.grcs.ui.icons.Fa.ChevronLeft, null, Modifier.padding(start = 6.dp).size(11.dp), tint = p.pri)
+        }
         if (open.isEmpty() && sim == 0) Text("كل مهام الجودة منجزة", color = p.ok, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
         if (doneN > 0 && open.isNotEmpty()) Text("$doneN من ${Quality.rules.size} مهام مكتملة", color = p.mute, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
-    }
-    Spacer(Modifier.height(8.dp))
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Btn("إدخال سريع", { onGo("rapid") }, Modifier.weight(1f), BtnKind.Outline, dev.saged.grcs.ui.icons.Fa.Bolt, small = true)
-        Btn("سجل الاستيراد", { onGo("import") }, Modifier.weight(1f), BtnKind.Outline, dev.saged.grcs.ui.icons.Fa.ClockRotateLeft, small = true)
-    }
-    Spacer(Modifier.height(8.dp))
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Btn("مركز الجودة", { onGo("quality") }, Modifier.weight(1f), BtnKind.Outline, dev.saged.grcs.ui.icons.Fa.ShieldHalved, small = true)
-        Btn("المساعدات", { onGo("aid") }, Modifier.weight(1f), BtnKind.Outline, dev.saged.grcs.ui.icons.Fa.BoxOpen, small = true)
-    }
-    SectionTitle("توزيع الجنس")
-    Donut(male, female, (total - male - female).coerceAtLeast(0))
-    SectionTitle("توزيع الأعمار")
-    AgeBars(infant, child, (total - infant - child - elderly).coerceAtLeast(0), elderly)
-}
-
-@Composable
-private fun Donut(male: Int, female: Int, unknown: Int) {
-    val p = LocalPalette.current
-    val a = p.navy.takeIf { !p.dark } ?: p.blue
-    val segs = listOf(Triple("ذكور", male, a), Triple("إناث", female, p.tealL)) + if (unknown > 0) listOf(Triple("غير محدد", unknown, p.gray)) else emptyList()
-    val tot = (male + female + unknown).coerceAtLeast(1)
-    QCard {
-        Box(Modifier.fillMaxWidth().height(150.dp), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.size(136.dp)) {
-                val w = 22.dp.toPx(); var start = -90f
-                segs.forEach { (_, v, c) -> val sw = 360f * v / tot; if (v > 0) drawArc(c, start, sw, false, topLeft = Offset(w / 2, w / 2), size = Size(size.width - w, size.height - w), style = Stroke(w, cap = StrokeCap.Butt)); start += sw }
-            }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(fa(male + female + unknown), color = p.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold); Text("إجمالي", color = p.mute, fontSize = 11.sp)
-            }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            segs.forEach { (l, v, c) -> Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                Box(Modifier.size(10.dp).background(c, RoundedCornerShape(3.dp))); Text("$l: ", color = p.ink, fontSize = 11.sp); Text(fa(v), color = p.ink, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            } }
-        }
-    }
-}
-
-@Composable
-private fun AgeBars(infant: Int, child: Int, adult: Int, elderly: Int) {
-    val p = LocalPalette.current
-    val cats = listOf(Triple("رضّع أقل من سنة", infant, Fixed.errBase), Triple("أطفال 1-18", child, Fixed.amberDeep), Triple("بالغون 18-60", adult, Fixed.tealBase), Triple("كبار السن +60", elderly, Fixed.violet))
-    val mx = cats.maxOf { it.second }.coerceAtLeast(1)
-    QCard {
-        cats.forEach { (l, v, c) ->
-            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(l, color = p.mute, fontSize = 11.sp, modifier = Modifier.width(104.dp))
-                Box(Modifier.weight(1f).height(16.dp).background(p.surface2, RoundedCornerShape(5.dp))) {
-                    Box(Modifier.fillMaxHeight().fillMaxWidth((v.toFloat() / mx).coerceAtLeast(.02f)).background(c.copy(alpha = .85f), RoundedCornerShape(5.dp)))
-                }
-                Text(fa(v), color = p.ink, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, modifier = Modifier.width(40.dp))
-            }
-        }
     }
 }
 
