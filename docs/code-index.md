@@ -4,7 +4,7 @@
 
 <!-- repomap:auto:start (tools/repomap.py — لا تعدّل يدوياً) -->
 ## Code index (auto)
-> 159 ملفاً · 20076 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
+> 159 ملفاً · 20083 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
 > الأكبر: worker.js 1000 · fixture.json 694 · home-b.html 632 · home-directions.html 548 · Kit.kt 509 · CatImport.kt 471 · BenHome.kt 447 · NatRef.kt 446
 
 ### ./
@@ -12,7 +12,7 @@
 - README.md (174)
 - manifest.json (44)
 - sw.js (84)
-- version.json (10)
+- version.json (9)
 ### .github/workflows/
 - android.yml (112)
 - repomap.yml (41)
@@ -41,7 +41,7 @@
 ### android/app/src/main/java/dev/saged/grcs/data/
 - Accounts.kt (110): Accounts
 - Aid.kt (88): AidType, Aid
-- ArText.kt (32): ArText
+- ArText.kt (34): ArText
 - Audit.kt (42): AuditEntry, Audit
 - BackgroundJobs.kt (77): SyncWorker, MsgWorker, UpdateWorker, BackgroundJobs
 - Backups.kt (77): BackupFile, Backups
@@ -85,7 +85,7 @@
 - BenMember.kt (190): BenMemberSheet
 ### android/app/src/main/java/dev/saged/grcs/ui/camps/
 - CampsScreen.kt (195): CampsScreen
-- CatsPage.kt (73): CatsPage
+- CatsPage.kt (74): CatsPage
 ### android/app/src/main/java/dev/saged/grcs/ui/components/
 - Kit.kt (509): Modifier.cardShadow, QCard, IconTile, Conn, ConnState, ConnBadge, AppHeader +27
 - QField.kt (170): QField, QSelect, PickSheet, FilterLabel, FilterLabelPlain, CheckRow, QChip +1
@@ -94,7 +94,7 @@
 - CampHome.kt (164): CampSections, DataEntryBody
 - HomeCharts.kt (91): HomeCharts, Pyramid
 - HomeHero.kt (139): HeroStat, HomeHero, HomeSkeleton
-- HomeScreen.kt (333): HomeScreen
+- HomeScreen.kt (334): HomeScreen
 ### android/app/src/main/java/dev/saged/grcs/ui/icons/
 - Fa.kt (186): Fa
 - QIcons.kt (52): QIcons
@@ -106,14 +106,14 @@
 ### android/app/src/main/java/dev/saged/grcs/ui/more/
 - AidReportPage.kt (66): AidReportPage
 - AidScreen.kt (220): AidScreen
-- AuditPage.kt (86): AuditPage
+- AuditPage.kt (87): AuditPage
 - CampPages.kt (265): CampInfoPage, TransferLogPage, SyncDiagPage, CampDangerPage
 - CatImportUi.kt (218): CatImportFlow
 - ChangePwPage.kt (65): ChangePwPage
-- ExportPage.kt (204): ExportPage
-- ImportPage.kt (286): ImportPage
+- ExportPage.kt (203): ExportPage
+- ImportPage.kt (287): ImportPage
 - MoreScreen.kt (368): MoreScreen
-- QualityPage.kt (206): QualityPage
+- QualityPage.kt (207): QualityPage
 - QueryPage.kt (158): QueryPage
 - RapidPage.kt (221): RapidPage
 - ReconcilePage.kt (249): ReconcilePage
@@ -132,7 +132,7 @@
 - OpeningScreen.kt (121): OpeningScreen
 ### android/app/src/main/java/dev/saged/grcs/ui/people/
 - AidDialog.kt (74): AidDialog
-- PeopleScreen.kt (380): PeopleScreen, TierChip
+- PeopleScreen.kt (381): PeopleScreen, TierChip
 - PersonDetail.kt (290): PersonDetailBody
 - PersonForm.kt (398): NidState, PersonForm, NidInput, AgeChips, IconSwitch, GenderSeg
 - TagsDialog.kt (104): TagsDialog
@@ -178,7 +178,7 @@
 - ARCHITECTURE.md (71)
 - NATIVE.md (40)
 - README.md (25)
-- repo-map.md (132)
+- repo-map.md (133)
 ### docs/archive/
 - NATIVE-PLAN.md (61)
 ### docs/web-spec/
