@@ -86,8 +86,12 @@ fun <T> PickSheet(title: String, options: List<Pair<T, String>>, value: T?, onCl
     var q by remember { mutableStateOf("") }
     Sheet(onClose, title) {
         if (options.size > 8) QField("", q, { q = it }, Modifier.padding(bottom = 8.dp), placeholder = "بحث…", icon = dev.saged.grcs.ui.icons.Fa.MagnifyingGlass)
-        val shown = if (q.isBlank()) options else options.filter { it.second.contains(q.trim()) }
+        // بحث موحّد الحروف (أ/ا، ة/ه)، وعرض أول 150 فقط مع القوائم الطويلة جداً (آلاف الأسر) حتى تفتح الورقة فوراً
+        val keys = remember(options) { options.map { dev.saged.grcs.data.People.norm(it.second) } }
+        val all = remember(options, q) { val qk = dev.saged.grcs.data.People.norm(q); if (qk.isEmpty()) options else options.filterIndexed { i, _ -> keys[i].contains(qk) } }
+        val shown = all.take(150)
         if (shown.isEmpty()) Text("لا نتائج", color = p.mute, fontSize = 13.sp, modifier = Modifier.padding(12.dp))
+        if (all.size > shown.size) Text("يظهر ${shown.size} من ${dev.saged.grcs.data.ArText.num(all.size)} — اكتب جزءاً من الاسم للوصول للباقي", color = p.mute, fontSize = 12.5.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp))
         shown.forEachIndexed { i, (k, l) ->
             val on = k == value
             val sh = RoundedCornerShape(12.dp)
@@ -135,12 +139,13 @@ fun CheckRow(text: String, on: Boolean, onChange: (Boolean) -> Unit) {
 @Composable
 fun QChip(text: String, on: Boolean, activeColor: androidx.compose.ui.graphics.Color? = null, activeText: androidx.compose.ui.graphics.Color? = null, onClick: () -> Unit) {
     val p = LocalPalette.current
-    val shape = RoundedCornerShape(50)
+    // زاوية ثابتة لا 50%: الشريحة تبقى أنيقة إذا التفّ نصها لسطرين عند تكبير الخط
+    val shape = RoundedCornerShape(22.dp)
     val bg = if (on) activeColor ?: p.navy else p.surface
     Box(
         Modifier.background(bg, shape).border(1.5.dp, if (on) bg else p.line, shape)
             .clickable(onClick = onClick).heightIn(min = 44.dp).padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = androidx.compose.ui.Alignment.Center,
-    ) { Text(text, color = if (on) activeText ?: androidx.compose.ui.graphics.Color.White else p.mute, fontSize = 13.5.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1) }
+    ) { Text(text, color = if (on) activeText ?: androidx.compose.ui.graphics.Color.White else p.mute, fontSize = 13.5.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
 }
 
 /** حقل تاريخ بمنتقي أصلي (input type=date في الويب): الصيغة yyyy-MM-dd. */

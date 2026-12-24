@@ -30,8 +30,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -165,8 +170,12 @@ fun AppShell(auth: AuthState, data: DataRepo, onLogout: () -> Unit) {
     }
     val fabT by androidx.compose.animation.core.animateFloatAsState(if (fabShown) 1f else 0f, tween(if (reduce) 0 else 220, easing = Silk), label = "fab")
     val imeOpen = androidx.compose.foundation.layout.WindowInsets.isImeVisible
-    Column(Modifier.fillMaxSize().background(p.bg).imePadding()) {
-        Box(Modifier.weight(1f).nestedScroll(fabScroll)) {
+    val navShown = !ben && ShellState.immersive == 0 && !imeOpen
+    // حواف الهاتف: الكاميرا/النوتش وأزرار النظام الجانبية لا تغطي المحتوى (بالعرض)، وأسفل الشاشة يُحجز لشريط النظام إن غاب شريطنا
+    Column(Modifier.fillMaxSize().background(p.bg)
+        .windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.displayCutout.union(androidx.compose.foundation.layout.WindowInsets.navigationBars).only(androidx.compose.foundation.layout.WindowInsetsSides.Horizontal))
+        .imePadding()) {
+        Box(Modifier.weight(1f).nestedScroll(fabScroll).then(if (!navShown && !imeOpen && ShellState.immersive == 0) Modifier.navigationBarsPadding() else Modifier)) {
         if (importing) { dev.saged.grcs.ui.more.ImportPage(auth, data) { importing = false }; return@Box }
         AnimatedContent(
             tab, Modifier.fillMaxSize(),
@@ -219,7 +228,7 @@ fun AppShell(auth: AuthState, data: DataRepo, onLogout: () -> Unit) {
         if (ShellState.immersive == 0) dev.saged.grcs.ui.components.UpdateBar()
         dev.saged.grcs.ui.components.UpdatePrompt()
         // كما في الويب: الضغط على «الرئيسية» يُخرج المسؤول من المخيم، و«الأفراد» تبدأ من فلتر رب الأسرة
-        if (!ben && ShellState.immersive == 0 && !imeOpen) NavBar(tabs, sel, if (tabs[sel] == Tab.Chat) 0 else unread) { i -> importing = false; ShellState.newPerson = false; if (tabs[i] == Tab.Home) { homeFilter = null; if (admin) ShellState.adminCamp = null }; sel = i }
+        if (navShown) NavBar(tabs, sel, if (tabs[sel] == Tab.Chat) 0 else unread) { i -> importing = false; ShellState.newPerson = false; if (tabs[i] == Tab.Home) { homeFilter = null; if (admin) ShellState.adminCamp = null }; sel = i }
     }
 }
 
