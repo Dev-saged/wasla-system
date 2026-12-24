@@ -874,6 +874,8 @@ body.gs-open{overflow:hidden}
 /* الأزرار العائمة تنسحب عند التمرير للأسفل حتى لا تغطي أزرار التعديل */
 .fab-wrap{transition:transform .22s var(--silk),opacity .22s}
 .fab-wrap.fab-away{transform:translateY(120px);opacity:0;pointer-events:none}
+/* مساحة تحت آخر بطاقة حتى لا يغطي زر الإضافة أزرارها */
+#screen-persons .screen-body{padding-bottom:calc(var(--nav-h) + 140px + var(--safe-b))}
 /* مطابقة التطبيق: دخول متتابع لبطاقات المخيمات وضغط على البطاقات القابلة للفتح */
 #camps-list-body>.camp-card{animation:cardIn .45s var(--silk) both}
 #camps-list-body>.camp-card:nth-child(2){animation-delay:40ms}#camps-list-body>.camp-card:nth-child(3){animation-delay:80ms}
@@ -1441,7 +1443,7 @@ circle.ea-acc{fill:var(--teal);stroke:none}
       <label><i class="fa-solid fa-house"></i> أسرة محددة</label>
       <select id="exp-family"><option value="all">كل الأسر</option></select>
     </div>
-    <div class="preview-count">سيتم تصدير <span id="exp-preview-count">0</span> سجل</div>
+    <div class="preview-count">سيتم تصدير <span id="exp-preview-count">0</span></div>
     <div class="btn-block-row">
       <button class="btn btn-primary" id="exp-xlsx-btn"><i class="fa-solid fa-file-excel"></i> Excel</button>
       <button class="btn btn-outline" id="exp-csv-btn"><i class="fa-solid fa-file-csv"></i> CSV</button>
@@ -1779,7 +1781,7 @@ circle.ea-acc{fill:var(--teal);stroke:none}
 </div>
 <script type="module">
 /* ===================== إعدادات عامة ===================== */
-const APP_VERSION = '5.12.0';
+const APP_VERSION = '5.12.1';
 const DB_NAME = 'grcs_db';
 const DB_VERSION = 8;
 const STORES = ['persons','families','camps','users','messages','changelog','syncQueue','savedExports'];
@@ -4169,6 +4171,8 @@ function arCount(n, one, two, few, many){
   if(n === 1) return one; if(n === 2) return two;
   const r = n % 100; return n.toLocaleString('en-US') + ' ' + (r >= 3 && r <= 10 ? few : many);
 }
+const recordsText = n => arCount(n, 'سجل واحد', 'سجلان', 'سجلات', 'سجلاً');
+const familiesText = n => arCount(n, 'أسرة واحدة', 'أسرتان', 'أسر', 'أسرة');
 /* عمر الفرد نصاً: الرضيع بالأشهر وغيره بالسنوات */
 function yearsText(a){ return a === 0 ? 'أقل من سنة' : arCount(a, 'سنة', 'سنتان', 'سنوات', 'سنة'); }
 function ageText(p){
@@ -4269,7 +4273,7 @@ async function renderPendingSyncBanner(){
   const recs = Object.values(pend).reduce((a, b)=>a + b, 0);
   const tombs = getDirtyCamps().reduce((a, c)=>a + getTombstones(c).length, 0);
   if(!State.online) return;
-  const parts = [recs ? recs + ' سجل' : '', tombs ? tombs + ' حذف' : '', queue ? queue + ' عملية' : ''].filter(Boolean).join(' و');
+  const parts = [recs ? recordsText(recs) : '', tombs ? tombs + ' حذف' : '', queue ? queue + ' عملية' : ''].filter(Boolean).join(' و');
   setHTML(slot, parts ? `<div class="offline-banner sd-banner-link" data-sd="1" role="button" tabindex="0"><i class="fa-solid fa-triangle-exclamation"></i> ${parts} بانتظار المزامنة — اضغط للتفاصيل</div>` : '');
 }
 document.addEventListener('click', e=>{ if(e.target.closest('[data-sd]')) openSyncDiag(); });
@@ -4589,7 +4593,7 @@ SCREEN_REFRESH['screen-quality'] = async function(){
   /* 1) هويات مكررة داخل المخيم */
   const dupBody = slice('dupin', A.dupIn).map((g, gi)=>{
     const keepDef = [...g.list].sort((a,b)=>((b.isFamilyHead?1:0)-(a.isFamilyHead?1:0)) || (completeness(b)-completeness(a)))[0];
-    return `<div class="qc-group" data-g="${gi}" data-nid="${esc(g.nid)}"><div class="qc-gh">هوية <b dir="ltr">${esc(g.nid)}</b> — ${g.list.length} سجلات</div>
+    return `<div class="qc-group" data-g="${gi}" data-nid="${esc(g.nid)}"><div class="qc-gh">هوية <b dir="ltr">${esc(g.nid)}</b> — ${recordsText(g.list.length)}</div>
       ${g.list.map(p=>`<label class="sim-side"><input type="radio" name="qd${gi}" value="${esc(p.id)}"${p === keepDef ? ' checked' : ''}><div>${qcPersonLine(p, A.ix, p.birthDate ? '' : 'بلا ميلاد')}</div></label>`).join('')}
       <div class="btn-block-row mt-8"><button class="btn btn-primary btn-sm" data-qa="merge"><i class="fa-solid fa-code-merge"></i> دمج بالمختار</button><button class="btn btn-outline btn-sm" data-qa="clear">إزالة الهوية من الباقين</button></div></div>`;
   }).join('') + more('dupin', A.dupIn);
@@ -4650,13 +4654,13 @@ SCREEN_REFRESH['screen-quality'] = async function(){
     grp.querySelector('[data-qa="merge"]').addEventListener('click', async ()=>{
       const keep = keepOf(), drops = g.list.filter(p=>p !== keep);
       if(drops.some(p=>p.isFamilyHead)){ toast('لا يمكن حذف رب أسرة بالدمج — اختر سجل رب الأسرة للإبقاء','warn'); return; }
-      if(!await confirmDialog(`سيُبقى «${keep.fullName}» ويُحذف ${drops.length} سجل بعد نقل ناقص بياناته إليه.`, {title:'دمج مكررات الهوية', okText:'دمج', okClass:'btn-primary', icon:'fa-code-merge'})) return;
+      if(!await confirmDialog(`سيُبقى «${keep.fullName}» ويُحذف ${recordsText(drops.length)} بعد نقل ناقص بياناته إليه.`, {title:'دمج مكررات الهوية', okText:'دمج', okClass:'btn-primary', icon:'fa-code-merge'})) return;
       for(const d of drops) await mergePersons(keep.id, d.id);
       toast('تم الدمج','ok'); redraw();
     });
     grp.querySelector('[data-qa="clear"]').addEventListener('click', async ()=>{
       const keep = keepOf(), drops = g.list.filter(p=>p !== keep);
-      if(!await confirmDialog(`ستُزال الهوية من ${drops.length} سجل وتبقى لـ«${keep.fullName}» فقط.`, {title:'إزالة الهوية من الباقين', okText:'إزالة', okClass:'btn-danger', icon:'fa-eraser'})) return;
+      if(!await confirmDialog(`ستُزال الهوية من ${recordsText(drops.length)} وتبقى لـ«${keep.fullName}» فقط.`, {title:'إزالة الهوية من الباقين', okText:'إزالة', okClass:'btn-danger', icon:'fa-eraser'})) return;
       for(const d of drops) await qcClearNid(d);
       toast('أُزيلت الهوية من الباقين','ok'); redraw();
     });
@@ -5446,7 +5450,7 @@ function setupVirtualList(container, items, opts){
 function renderPersonsList(){
   State._vix = DX.of(State.personsCache);
   const filtered = getFilteredPersons();
-  document.getElementById('persons-count').textContent = `${filtered.length} سجل`;
+  document.getElementById('persons-count').textContent = recordsText(filtered.length);
   const onChip = !!document.querySelector(`#persons-filters .chip[data-f="${CSS.escape(State.personsFilter)}"]`);
   const af = document.getElementById('persons-active-filter');
   af.innerHTML = onChip ? '' : `<div class="active-filter"><i class="fa-solid fa-filter"></i><span>${esc(filterLabel(State.personsFilter))}</span><button type="button" aria-label="إلغاء الفلتر" id="af-clear"><i class="fa-solid fa-xmark"></i></button></div>`;
@@ -7912,7 +7916,7 @@ async function runUndoImport(batchId){
   if(!ok) return false;
   try{
     const r = await ImportBatch.undo(batchId);
-    toast(`تم التراجع: حُذف ${r.removed} وأُعيد ${r.restored}${r.skipped.length?` — تُرك ${r.skipped.length} سجل عُدّل بعد الاستيراد`:''}`,'ok');
+    toast(`تم التراجع: حُذف ${r.removed} وأُعيد ${r.restored}${r.skipped.length?` — تُرك ${recordsText(r.skipped.length)} عُدّلت بعد الاستيراد`:''}`,'ok');
     return true;
   }catch(e){ toast(e.message || 'تعذّر التراجع','err'); return false; }
 }
@@ -9030,11 +9034,11 @@ function updateExportPreview(){
   const mode = getExportMode();
   if(mode !== 'individual'){
     const families = getFilteredFamilies();
-    document.getElementById('exp-preview-count').textContent = families.length + ' أسرة';
+    document.getElementById('exp-preview-count').textContent = familiesText(families.length);
     return families;
   }
   const filtered = applyExportFilters(State.personsCache, getExportFilters());
-  document.getElementById('exp-preview-count').textContent = filtered.length;
+  document.getElementById('exp-preview-count').textContent = recordsText(filtered.length);
   return filtered;
 }
 document.querySelector('#screen-export .screen-body').addEventListener('change', updateExportPreview);
@@ -12681,7 +12685,7 @@ SCREEN_REFRESH['screen-category'] = async function(){
   const campMap = {}; camps.forEach(c=>campMap[c.id]=c);
   const _cix = DX.of(allPersons); State._catIx = _cix;
   const matched = allPersons.filter(p=>matchesPersonFilter(p, key, _cix));
-  document.getElementById('category-count').textContent = `${matched.length} سجل — كل المخيمات`;
+  document.getElementById('category-count').textContent = `${recordsText(matched.length)} — كل المخيمات`;
   if(!matched.length){
     list.innerHTML = emptyStateHtml('fa-user-slash','لا يوجد سجلات بهذا التصنيف','جرّب تصنيفاً آخر من الرئيسية');
   } else if(matched.length > 150){

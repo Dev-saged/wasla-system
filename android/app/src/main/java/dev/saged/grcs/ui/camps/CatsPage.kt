@@ -1,5 +1,6 @@
 package dev.saged.grcs.ui.camps
 
+import dev.saged.grcs.data.ArText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -61,7 +62,7 @@ fun CatsPage(auth: AuthState, data: DataRepo, onBack: () -> Unit) {
                         Btn("كشف", {
                             scope.launch {
                                 val r = withContext(Dispatchers.IO) { data.export.custom("xlsx", "كل المخيمات", all.orEmpty().values.flatten(), k, false, data.export.defaultCols + listOf("phone2", "shelter")) }
-                                note = if (r.ok) "تم حفظ ${r.count} سجل: ${r.name}" else "تعذّر الحفظ"
+                                note = if (r.ok) "تم حفظ ${ArText.records(r.count)}: ${r.name}" else "تعذّر الحفظ"
                             }
                         }, kind = BtnKind.Outline, small = true, icon = QIcons.Export)
                     }

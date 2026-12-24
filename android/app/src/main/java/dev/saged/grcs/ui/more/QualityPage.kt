@@ -1,5 +1,6 @@
 package dev.saged.grcs.ui.more
 
+import dev.saged.grcs.data.ArText
 import dev.saged.grcs.ui.components.AppHeader
 import dev.saged.grcs.ui.components.qcard
 import androidx.compose.foundation.background
@@ -113,8 +114,8 @@ fun QualityPage(auth: AuthState, data: DataRepo, onBack: () -> Unit) {
     }
     ask?.let { (kind, drops, keep) ->
         val msg = when (kind) {
-            "merge" -> "سيُبقى «${keep.optString("fullName")}» ويُحذف ${drops.size} سجل بعد نقل ناقص بياناته إليه."
-            "clear" -> "ستُزال الهوية من ${drops.size} سجل وتبقى لـ«${keep.optString("fullName")}» فقط."
+            "merge" -> "سيُبقى «${keep.optString("fullName")}» ويُحذف ${ArText.records(drops.size)} بعد نقل ناقص بياناته إليه."
+            "clear" -> "ستُزال الهوية من ${ArText.records(drops.size)} وتبقى لـ«${keep.optString("fullName")}» فقط."
             else -> "إزالة رقم الهوية من «${keep.optString("fullName")}»؟ يبقى السجل ويظهر ضمن «بلا هوية»."
         }
         dev.saged.grcs.ui.components.ConfirmSheet(msg, if (kind == "merge") "دمج مكررات الهوية" else "إزالة الهوية", if (kind == "merge") "دمج" else "إزالة", if (kind == "merge") BtnKind.Primary else BtnKind.Danger, if (kind == "merge") dev.saged.grcs.ui.icons.Fa.CodeMerge else dev.saged.grcs.ui.icons.Fa.Eraser, onCancel = { ask = null }) {
@@ -168,7 +169,7 @@ fun QualityPage(auth: AuthState, data: DataRepo, onBack: () -> Unit) {
                             val keepDef = list.sortedWith(compareByDescending<JSONObject> { it.optBoolean("isFamilyHead") }.thenByDescending { x -> listOf("birthDate", "nationalId", "phone", "address", "gender", "maritalStatus").count { k -> x.optString(k).let { it.isNotEmpty() && it != "null" && it != "unknown" } } }).first()
                             val keep = list.firstOrNull { it.optString("id") == keepSel[nid] } ?: keepDef
                             Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).border(1.dp, p.line, RoundedCornerShape(12.dp)).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text("هوية $nid — ${list.size} سجلات" + if (cross) " (بين مخيمات)" else "", color = p.ink, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
+                                Text("هوية $nid — ${ArText.records(list.size)}" + if (cross) " (بين مخيمات)" else "", color = p.ink, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
                                 list.forEach { x ->
                                     Row(Modifier.fillMaxWidth().clickable { keepSel = keepSel + (nid to x.optString("id")) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         if (!cross) Box(Modifier.size(18.dp).border(2.dp, if (x === keep) p.pri else p.mute, RoundedCornerShape(50)), contentAlignment = Alignment.Center) { if (x === keep) Box(Modifier.size(9.dp).background(p.pri, RoundedCornerShape(50))) }

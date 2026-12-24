@@ -1,5 +1,6 @@
 package dev.saged.grcs.ui.people
 
+import dev.saged.grcs.data.ArText
 import dev.saged.grcs.ui.motion.autoEntrance
 import dev.saged.grcs.ui.motion.pressScale
 import dev.saged.grcs.ui.motion.shimmer
@@ -204,13 +205,13 @@ fun PeopleScreen(auth: AuthState, data: DataRepo, startCamp: String? = null, sta
             }
             allMode -> Column(Modifier.fillMaxSize()) {
                 val matched = remember(allList, filter) { allList?.let { PFilter.apply(filter, it) } }
-                AppHeader(PFilter.label(filter), if (matched == null) "جارٍ التحميل..." else "${matched.size} سجل — كل المخيمات", conn = null, mark = Fa.LayerGroup, endBack = onExit, search = true)
+                AppHeader(PFilter.label(filter), if (matched == null) "جارٍ التحميل..." else "${ArText.records(matched.size)} — كل المخيمات", conn = null, mark = Fa.LayerGroup, endBack = onExit, search = true)
                 Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) {
                     Spacer(Modifier.height(12.dp))
                     Btn("تحميل كشف هذا التصنيف (كل المخيمات)", {
                         scope.launch {
                             val r = withContext(Dispatchers.IO) { data.export.custom("xlsx", "كل المخيمات", matched.orEmpty(), filter, false, data.export.defaultCols + listOf("phone2", "shelter")) }
-                            exportNote = if (r.ok) "تم حفظ ${r.count} سجل: ${r.name}" else "تعذّر الحفظ"
+                            exportNote = if (r.ok) "تم حفظ ${ArText.records(r.count)}: ${r.name}" else "تعذّر الحفظ"
                         }
                     }, Modifier.fillMaxWidth(), icon = QIcons.Export, enabled = matched != null)
                     if (exportNote.isNotEmpty()) Text(exportNote, color = p.mute, fontSize = 11.5.sp)
@@ -265,7 +266,7 @@ fun PeopleScreen(auth: AuthState, data: DataRepo, startCamp: String? = null, sta
                 }
                 val vfam = base?.vfam.orEmpty()
                 Row(Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("${shownP.size} سجل", color = p.mute, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                    Text(ArText.records(shownP.size), color = p.mute, fontSize = 13.sp, modifier = Modifier.weight(1f))
                     Box(Modifier.padding(end = 8.dp)) {
                         var menu by remember { mutableStateOf(false) }
                         Row(Modifier.heightIn(min = 38.dp).clip(RoundedCornerShape(10.dp)).background(p.surface).border(1.5.dp, p.line, RoundedCornerShape(10.dp)).clickable { menu = true }.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -282,7 +283,7 @@ fun PeopleScreen(auth: AuthState, data: DataRepo, startCamp: String? = null, sta
                     }, kind = BtnKind.Outline, small = true, icon = Fa.Download)
                 }
                 if (exportNote.isNotEmpty()) Text(exportNote, color = p.mute, fontSize = 11.5.sp)
-                LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 2.dp)) {
+                LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 2.dp, bottom = 150.dp)) {
                     if (base == null) items(6) { androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(86.dp).clip(RoundedCornerShape(16.dp)).then(Modifier.shimmerRow())) }
                     else if (shownP.isEmpty()) item { EmptyState(Fa.UserSlash, "لا يوجد سجلات", "جرّب تغيير الفلتر أو أضف فرداً جديداً") }
                     items(shownP, key = { it.optString("id") }) { m -> PersonRow(m, base?.heads?.get(m.optString("familyId")), vfam[m.optString("id")]?.tier.takeIf { auth.user.role != "beneficiary" }, canWrite, { openSel = m.optString("id"); open = famKeyOf(m, persons) }, { if (canWrite) edit = m }) }

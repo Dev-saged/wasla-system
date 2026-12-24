@@ -164,8 +164,7 @@ fun ExportPage(auth: AuthState, data: DataRepo, onBack: () -> Unit) {
             dev.saged.grcs.ui.components.QSelect(family, listOf("all" to "كل الأسر") + heads.take(300).map { famKey(it) to it.optString("fullName") }) { family = it }
             Row(Modifier.padding(vertical = 14.dp).fillMaxWidth().background(p.navy, RoundedCornerShape(12.dp)).padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 Text("سيتم تصدير ", color = androidx.compose.ui.graphics.Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                Text(if (mode == "family" || mode == "wide" || mode == "heads") "$count أسرة" else "$count", color = Fixed.tealGlow, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Text(" سجل", color = androidx.compose.ui.graphics.Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(if (mode == "family" || mode == "wide" || mode == "heads") dev.saged.grcs.data.ArText.families(count) else dev.saged.grcs.data.ArText.records(count), color = Fixed.tealGlow, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Btn("Excel", { doExport("xlsx") }, Modifier.weight(1f), BtnKind.Primary, Fa.FileExcel, enabled = !busy)

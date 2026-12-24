@@ -164,7 +164,7 @@ fun CampsScreen(auth: AuthState, data: DataRepo, onOpen: (String) -> Unit = {}, 
                         Btn("كشف Excel", {
                             scope.launch {
                                 val r = withContext(Dispatchers.IO) { data.export.run("xlsx", c.id, c.name, data.people.persons(c.id), false) }
-                                note = if (r.ok) "تم حفظ ${r.count} سجل: ${r.name}" else "تعذّر الحفظ — تحقق من إذن التخزين"
+                                note = if (r.ok) "تم حفظ ${ArText.records(r.count)}: ${r.name}" else "تعذّر الحفظ — تحقق من إذن التخزين"
                             }
                         }, Modifier.weight(1f), BtnKind.Outline, Fa.Download, small = true)
                         if (admin) Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(p.danger.copy(alpha = if (p.dark) .18f else .08f)).clickable(role = androidx.compose.ui.semantics.Role.Button) { del = c }, contentAlignment = Alignment.Center) {
