@@ -13,7 +13,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -181,9 +180,9 @@ fun AppShell(auth: AuthState, data: DataRepo, onLogout: () -> Unit) {
             tab, Modifier.fillMaxSize(),
             transitionSpec = {
                 if (reduce) EnterTransition.None togetherWith ExitTransition.None else {
+                    // تبديل سريع (180م): الشاشة الجديدة تظهر شبه فوراً ولا تُرسم الشاشتان معاً طويلاً
                     val dir = if (tabs.indexOf(targetState) > tabs.indexOf(initialState)) -1 else 1
-                    (slideInHorizontally(tween(420, easing = Silk)) { it * dir / 4 } + fadeIn(tween(300))) togetherWith
-                        (slideOutHorizontally(tween(300, easing = Silk)) { -it * dir / 4 } + fadeOut(tween(200)))
+                    (slideInHorizontally(tween(180, easing = Silk)) { it * dir / 16 } + fadeIn(tween(160))) togetherWith fadeOut(tween(90))
                 }
             },
             label = "dest",

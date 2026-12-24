@@ -64,6 +64,10 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+// آخر ملخص للمحادثات: يُعرض فوراً عند فتح الرسائل بدل انتظار الشبكة
+@Volatile private var lastSums: Map<String, Messages.ThreadSummary> = emptyMap()
+@Volatile private var lastGlob: String? = null
+
 @Composable
 fun MessagesScreen(auth: AuthState, data: DataRepo, start: String? = null, onExit: (() -> Unit)? = null) {
     val p = LocalPalette.current
@@ -72,13 +76,14 @@ fun MessagesScreen(auth: AuthState, data: DataRepo, start: String? = null, onExi
     var thread by remember { mutableStateOf<String?>(if (ben) "ben" else start) }
     val back = { if ((start != null || ben) && onExit != null) onExit() else thread = null }
     val repo = remember { Messages() }
-    var sums by remember { mutableStateOf<Map<String, Messages.ThreadSummary>>(emptyMap()) }
-    var glob by remember { mutableStateOf<String?>(null) }
+    var sums by remember { mutableStateOf(lastSums) }
+    var glob by remember { mutableStateOf(lastGlob) }
     LaunchedEffect(thread) {
         if (thread == null && !ben) withContext(Dispatchers.IO) {
             val g = repo.globalMessages(auth)
-            glob = g.maxByOrNull { it.optLong("timestamp") }?.optString("text")
-            sums = camps.associate { (id, _) -> id to runCatching { repo.summary(auth, id, g) }.getOrElse { Messages.ThreadSummary(null, 0, 0, null) } }
+            glob = g.maxByOrNull { it.optLong("timestamp") }?.optString("text") ?: glob
+            val fresh = camps.associate { (id, _) -> id to runCatching { repo.summary(auth, id, g) }.getOrElse { sums[id] ?: Messages.ThreadSummary(null, 0, 0, null) } }
+            sums = fresh; lastSums = fresh; lastGlob = glob
         }
     }
     BackHandler(thread != null && (!ben || onExit != null)) { back() }

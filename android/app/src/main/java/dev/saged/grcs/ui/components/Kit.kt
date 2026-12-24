@@ -133,7 +133,7 @@ fun ConnBadge(state: Conn) {
 /** ترويسة كحلية ثابتة (app-header): زر رجوع اختياري، شعار متدرج بأيقونة الشاشة، عنوانان، أزرار، وشارة اتصال. */
 @Composable
 fun AppHeader(title: String, subtitle: String, conn: Conn? = ConnState.state, onBack: (() -> Unit)? = null, mark: ImageVector = Fa.PeopleRoof, backIcon: ImageVector = Fa.ArrowRight, endBack: (() -> Unit)? = null, search: Boolean = false, actions: @Composable RowScope.() -> Unit = {}) {
-    remember { dev.saged.grcs.ui.motion.AutoStagger.screen() }
+    remember { dev.saged.grcs.ui.motion.AutoStagger.screen(title) }
     val p = LocalPalette.current
     Row(
         Modifier.fillMaxWidth().shadow(4.dp).background(p.navy).statusBarsPadding()
