@@ -4,7 +4,7 @@
 
 <!-- repomap:auto:start (tools/repomap.py — لا تعدّل يدوياً) -->
 ## Code index (auto)
-> 160 ملفاً · 20314 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
+> 160 ملفاً · 20386 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
 > الأكبر: worker.js 1000 · fixture.json 694 · home-b.html 632 · home-directions.html 548 · Kit.kt 516 · CatImport.kt 471 · BenHome.kt 467 · NatRef.kt 446
 
 ### ./
@@ -12,7 +12,7 @@
 - README.md (174)
 - manifest.json (44)
 - sw.js (84)
-- version.json (10)
+- version.json (9)
 ### .github/workflows/
 - android.yml (112)
 - repomap.yml (41)
@@ -53,7 +53,7 @@
 - Export.kt (262): ExportResult, Export
 - ExportFiles.kt (41): ExFile, ExportFiles
 - ExportJobs.kt (97): JobState, ExportJobs, ExportService
-- FamCache.kt (132): FamCache
+- FamCache.kt (145): FamCache
 - FamWriter.kt (101): FamWriter
 - Fs.kt (265): FsException, FamDoc, Usage, Fs
 - GenderInfer.kt (43): GenderInfer
@@ -84,7 +84,7 @@
 - BenHome.kt (467): BenHome
 - BenMember.kt (190): BenMemberSheet
 ### android/app/src/main/java/dev/saged/grcs/ui/camps/
-- CampsScreen.kt (195): CampsScreen
+- CampsScreen.kt (210): CampsScreen
 - CatsPage.kt (74): CatsPage
 ### android/app/src/main/java/dev/saged/grcs/ui/components/
 - Kit.kt (516): Modifier.cardShadow, QCard, IconTile, Conn, ConnState, ConnBadge, AppHeader +27
@@ -94,7 +94,7 @@
 - CampHome.kt (113): CampSections, DataEntryBody
 - HomeBlocks.kt (271): QuickAction, QuickActions, Demography, CampsBoard, CampInfoCard
 - HomeHero.kt (139): HeroStat, HomeHero, HomeSkeleton
-- HomeScreen.kt (291): HomeScreen
+- HomeScreen.kt (299): HomeScreen
 ### android/app/src/main/java/dev/saged/grcs/ui/icons/
 - Fa.kt (186): Fa
 - QIcons.kt (52): QIcons
@@ -102,7 +102,7 @@
 ### android/app/src/main/java/dev/saged/grcs/ui/login/
 - LoginScreen.kt (191): LoginScreen
 ### android/app/src/main/java/dev/saged/grcs/ui/messages/
-- MessagesScreen.kt (232): MessagesScreen
+- MessagesScreen.kt (237): MessagesScreen
 ### android/app/src/main/java/dev/saged/grcs/ui/more/
 - AidReportPage.kt (66): AidReportPage
 - AidScreen.kt (220): AidScreen
@@ -112,7 +112,7 @@
 - ChangePwPage.kt (65): ChangePwPage
 - ExportPage.kt (203): ExportPage
 - ImportPage.kt (287): ImportPage
-- MoreScreen.kt (368): MoreScreen
+- MoreScreen.kt (372): MoreScreen
 - QualityPage.kt (207): QualityPage
 - QueryPage.kt (158): QueryPage
 - RapidPage.kt (221): RapidPage
@@ -127,18 +127,18 @@
 - PressScale.kt (29): Modifier.pressScale
 - ReducedMotion.kt (20): rememberMotionEnabled
 - Skeleton.kt (43): Modifier.shimmer
-- Staggered.kt (43): Modifier.staggeredEntrance, AutoStagger, Modifier.autoEntrance
+- Staggered.kt (45): Modifier.staggeredEntrance, AutoStagger, Modifier.autoEntrance
 ### android/app/src/main/java/dev/saged/grcs/ui/opening/
 - OpeningScreen.kt (121): OpeningScreen
 ### android/app/src/main/java/dev/saged/grcs/ui/people/
 - AidDialog.kt (74): AidDialog
-- PeopleScreen.kt (383): PeopleScreen, TierChip
+- PeopleScreen.kt (395): PeopleScreen, TierChip
 - PersonDetail.kt (290): PersonDetailBody
 - PersonForm.kt (412): NidState, PersonForm, NidInput, AgeChips, IconSwitch, GenderSeg
 - TagsDialog.kt (104): TagsDialog
 - TransferDialog.kt (74): TransferDialog
 ### android/app/src/main/java/dev/saged/grcs/ui/shell/
-- AppShell.kt (277): ShellState, Immersive, AppShell
+- AppShell.kt (276): ShellState, Immersive, AppShell
 - GlobalSearch.kt (177): GlobalSearch
 ### android/app/src/main/java/dev/saged/grcs/ui/theme/
 - Buzz.kt (31): Buzz
@@ -171,7 +171,7 @@
 - ExportWideTest.kt (38): ExportWideTest
 - NatRefTest.kt (181): NatRefTest, CellsTest, MergeTest, ImportBatchTest, ImportEnrichTest, CatImportTest
 - NatStreamTest.kt (69): NatStreamTest
-- PerfTest.kt (54): PerfTest
+- PerfTest.kt (68): PerfTest
 ### backend/worker/
 - push.test.mjs (32): msg
 - worker.js (1000): gazaDay, backupClaims, backupAllowed, handleBackupUpload, handleBackupList, handleBackupGet, pruneBackups +63
@@ -179,7 +179,7 @@
 - ARCHITECTURE.md (71)
 - NATIVE.md (40)
 - README.md (25)
-- repo-map.md (138)
+- repo-map.md (139)
 ### docs/archive/
 - NATIVE-PLAN.md (61)
 ### docs/web-spec/
