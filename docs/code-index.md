@@ -4,8 +4,8 @@
 
 <!-- repomap:auto:start (tools/repomap.py — لا تعدّل يدوياً) -->
 ## Code index (auto)
-> 162 ملفاً · 20489 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
-> الأكبر: worker.js 1000 · fixture.json 694 · home-b.html 632 · home-directions.html 548 · Kit.kt 516 · CatImport.kt 471 · BenHome.kt 467 · NatRef.kt 446
+> 162 ملفاً · 20581 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
+> الأكبر: worker.js 1000 · fixture.json 694 · home-b.html 632 · Kit.kt 581 · home-directions.html 548 · CatImport.kt 471 · BenHome.kt 467 · NatRef.kt 446
 
 ### ./
 - CLAUDE.md (65)
@@ -89,7 +89,7 @@
 - CampsScreen.kt (210): CampsScreen
 - CatsPage.kt (74): CatsPage
 ### android/app/src/main/java/dev/saged/grcs/ui/components/
-- Kit.kt (516): Modifier.cardShadow, QCard, IconTile, Conn, ConnState, ConnBadge, AppHeader +27
+- Kit.kt (581): Modifier.cardShadow, QCard, IconTile, Conn, ConnState, ConnBadge, HeaderState +29
 - QField.kt (175): QField, QSelect, PickSheet, FilterLabel, FilterLabelPlain, CheckRow, QChip +1
 - UpdateBar.kt (91): UpdateBar, UpdatePrompt
 ### android/app/src/main/java/dev/saged/grcs/ui/home/
@@ -114,7 +114,7 @@
 - ChangePwPage.kt (65): ChangePwPage
 - ExportPage.kt (203): ExportPage
 - ImportPage.kt (287): ImportPage
-- MoreScreen.kt (372): MoreScreen
+- MoreScreen.kt (379): MoreScreen
 - QualityPage.kt (207): QualityPage
 - QueryPage.kt (161): QueryPage
 - RapidPage.kt (221): RapidPage
@@ -140,7 +140,7 @@
 - TagsDialog.kt (104): TagsDialog
 - TransferDialog.kt (74): TransferDialog
 ### android/app/src/main/java/dev/saged/grcs/ui/shell/
-- AppShell.kt (296): ShellState, Immersive, AppShell
+- AppShell.kt (315): ShellState, Immersive, AppShell
 - GlobalSearch.kt (177): GlobalSearch
 ### android/app/src/main/java/dev/saged/grcs/ui/theme/
 - Buzz.kt (31): Buzz
@@ -181,7 +181,7 @@
 - ARCHITECTURE.md (71)
 - NATIVE.md (40)
 - README.md (25)
-- repo-map.md (140)
+- repo-map.md (141)
 ### docs/archive/
 - NATIVE-PLAN.md (61)
 ### docs/web-spec/
