@@ -23,6 +23,9 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -398,7 +401,7 @@ fun Sheet(onClose: () -> Unit, title: String? = null, content: @Composable Colum
     val reduce = rememberReduceMotion()
     val maxH = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * .88f
     androidx.compose.ui.window.Dialog(onClose, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.setDimAmount(0f)
+        (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.let { it.setDimAmount(0f); dev.saged.grcs.ui.shell.barIcons(it, p.dark) }
         val enter = remember { androidx.compose.animation.core.Animatable(if (reduce) 0f else 1f) }
         androidx.compose.runtime.LaunchedEffect(Unit) { enter.animateTo(0f, tween(280, easing = androidx.compose.animation.core.CubicBezierEasing(.4f, 0f, .2f, 1f))) }
         // الغشاء يغطي الشاشة كلها، والورقة نفسها لا تدخل تحت شريط الإشعارات ولا تحت لوحة المفاتيح
@@ -406,15 +409,16 @@ fun Sheet(onClose: () -> Unit, title: String? = null, content: @Composable Colum
             .statusBarsPadding().padding(top = 12.dp).windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.displayCutout.only(androidx.compose.foundation.layout.WindowInsetsSides.Horizontal)).imePadding(), contentAlignment = Alignment.BottomCenter) {
             Column(
                 Modifier.widthIn(max = 640.dp).fillMaxWidth().heightIn(max = maxH).graphicsLayer { translationY = size.height * enter.value }
-                    .clip(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)).background(p.surface).clickable(remember { MutableInteractionSource() }, null) {}
-                    .verticalScroll(androidx.compose.foundation.rememberScrollState()).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 20.dp),
-            ) {
+                    .clip(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)).background(p.surface).clickable(remember { MutableInteractionSource() }, null) {},
+            ) { Column(Modifier.weight(1f, fill = false).verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 20.dp)) {
                 Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 12.dp).size(44.dp, 5.dp).background(p.line, CircleShape))
                 if (title != null) Row(Modifier.fillMaxWidth().padding(bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(title, color = p.head, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     Box(Modifier.size(44.dp).clickable(role = Role.Button, onClick = onClose), contentAlignment = Alignment.Center) { Box(Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).background(p.surface2), contentAlignment = Alignment.Center) { Icon(Fa.Xmark, "إغلاق", Modifier.size(15.dp), tint = p.head) } }
                 }
                 content()
+            }
+                Spacer(Modifier.fillMaxWidth().windowInsetsBottomHeight(androidx.compose.foundation.layout.WindowInsets.navigationBars.exclude(androidx.compose.foundation.layout.WindowInsets.ime)))
             }
         }
     }

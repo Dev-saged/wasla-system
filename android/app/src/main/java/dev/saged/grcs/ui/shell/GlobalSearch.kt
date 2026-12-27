@@ -117,6 +117,7 @@ fun GlobalSearch(auth: AuthState, data: DataRepo, onClose: () -> Unit, goTab: (S
     val acts = if (m == "all" || m == "a") actions.filter { term.isEmpty() || key(it.label).contains(qk) } else emptyList()
     val cs = if (admin && (m == "all" || m == "c") && !(term.isEmpty() && m == "all")) camps.filter { term.isEmpty() || key(it.second).contains(qk) }.take(8) else emptyList()
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.let { barIcons(it, LocalPalette.current.dark) }
         (androidx.compose.ui.platform.LocalView.current.parent as? DialogWindowProvider)?.window?.setDimAmount(0f)
         LaunchedEffect(Unit) { delay(60); runCatching { focus.requestFocus() } }
         Box(Modifier.fillMaxSize().background(Fixed.scrim).clickable(remember { MutableInteractionSource() }, null, onClick = onClose).imePadding(), contentAlignment = Alignment.TopCenter) {

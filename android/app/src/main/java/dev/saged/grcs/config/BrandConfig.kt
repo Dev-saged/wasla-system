@@ -83,6 +83,8 @@ object BrandConfig {
         val ok = x("#059669", "#34D399")
         val warn = x("#B45309", "#FBBF24")
         val navy = x("#0F2B52", "#0B1F3A")
+        /** حزام شريط الحالة: أغمق من رأس التطبيق (مطابق لـ --navy-d في الويب). */
+        val bandTop = x("#0A1D38", "#050D1A")
         val navyL = x("#1E4272", "#1A3A63")
         val tealL = x("#0891B2", "#3FD0EA")
         val tealD = x("#0C5A73", "#1497B4")

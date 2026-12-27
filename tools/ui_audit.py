@@ -66,7 +66,36 @@ def audit(root):
             if n:
                 rep[key][rel] = n
     rep["motion_anywhere"] = uses_motion_anywhere
+    rep["bars"] = system_bars(root)
     return rep
+
+
+def system_bars(root):
+    """حدود النظام (sajed-brain/features/system-bars.md): حزامان صلبان ولا محتوى تحت أشرطة النظام."""
+    issues, has_code, has_frame = [], False, False
+    for path in kt_files(root):
+        try:
+            text = open(path, encoding="utf-8").read()
+        except (OSError, UnicodeDecodeError):
+            continue
+        has_code = True
+        rel = os.path.relpath(path, root)
+        if "fun SystemBarsFrame" in text or "class SystemBarsFrame" in text:
+            has_frame = True
+        if "decorFitsSystemWindows = false" in text and "barIcons" not in text:
+            issues.append(f"{rel}: نافذة حوار بلا ضبط أيقونات النظام (barIcons)")
+    if has_code and not has_frame:
+        issues.append("لا يوجد SystemBarsFrame في الجذر")
+    web = os.path.join(root, "index.html")
+    if os.path.exists(web):
+        html = open(web, encoding="utf-8").read()
+        for need, msg in (("viewport-fit=cover", "viewport بلا viewport-fit=cover"),
+                          ("safe-area-inset-top", "لا env(safe-area-inset-top)"),
+                          ("safe-area-inset-bottom", "لا env(safe-area-inset-bottom)"),
+                          ("body::before", "لا حزام علوي ثابت (body::before)")):
+            if need not in html:
+                issues.append(f"index.html: {msg}")
+    return issues
 
 
 def top(d, n=6):
@@ -84,6 +113,8 @@ def render(rep):
         out.append(f"{title}: {sum(d.values())}" + ("" if not d else " -> " + ", ".join(f"{k}({v})" for k, v in top(d))))
     out.append(f"حركة لا تحترم إزالة الحركات: {len(rep['ignores_reduced'])}" +
                ("" if not rep["ignores_reduced"] else " -> " + ", ".join(rep["ignores_reduced"][:6])))
+    bars = rep.get("bars", [])
+    out.append("حدود النظام: " + ("سليمة (راجعها بلقطة تحاكي الأشرطة)" if not bars else "ناقصة -> " + "؛ ".join(bars)))
     out.append("")
     if not rep["has_kit"]:
         out.append("التالي: ثبّت حزمة الحركة (kit في مهارة compose-ui-motion أو lib/ui/motion في قالب Flutter) ثم عالج الشاشات المسطحة أولاً.")
@@ -102,7 +133,7 @@ def main(argv):
         print(json.dumps(rep, ensure_ascii=False, indent=2))
     else:
         print(render(rep))
-    return 1 if "--strict" in argv and rep["flat"] else 0
+    return 1 if "--strict" in argv and (rep["flat"] or rep["bars"]) else 0
 
 
 if __name__ == "__main__":

@@ -27,7 +27,7 @@ data class Palette(
     val navy: Color, val navyL: Color, val tealL: Color, val purple: Color, val blue: Color,
     val pregnant: Color, val success: Color, val gray: Color,
     val tierHigh: Color, val tierMedium: Color, val tierStable: Color,
-    val tealD: Color, val head: Color, val track: Color,
+    val tealD: Color, val head: Color, val track: Color, val bandTop: Color,
     val dark: Boolean,
 )
 
@@ -47,7 +47,7 @@ fun paletteOf(dark: Boolean): Palette {
         navy = pick(p.navy), navyL = pick(p.navyL), tealL = pick(p.tealL), purple = pick(p.purple), blue = pick(p.blue),
         pregnant = pick(p.pregnant), success = pick(p.success), gray = pick(p.gray),
         tierHigh = pick(p.tierHigh), tierMedium = pick(p.tierMedium), tierStable = pick(p.tierStable),
-        tealD = pick(p.tealD), head = pick(p.head), track = pick(p.track),
+        tealD = pick(p.tealD), head = pick(p.head), track = pick(p.track), bandTop = pick(p.bandTop),
         dark = dark,
     )
 }

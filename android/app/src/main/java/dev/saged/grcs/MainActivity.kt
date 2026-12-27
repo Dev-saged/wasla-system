@@ -57,12 +57,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(statusBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
+        enableEdgeToEdge(
+            statusBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = androidx.activity.SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+        )
         dev.saged.grcs.ui.theme.ThemePref.init(applicationContext)
         askNotifications()
         handle(intent)
         setContent {
-            GrcsTheme {
+            GrcsTheme { dev.saged.grcs.ui.shell.SystemBarsFrame {
                 val repo = remember { AuthRepo(SessionStore(applicationContext)) }
                 val data = remember { DataRepo(applicationContext, repo) }
                 var opening by rememberSaveable { mutableStateOf(true) }
@@ -96,7 +99,7 @@ class MainActivity : ComponentActivity() {
                         else -> auth?.let { a -> AppShell(a, data) { val out = a; Thread { dev.saged.grcs.data.Push.unregister(applicationContext, out) }.start(); repo.logout(); data.clear(); BackgroundJobs.cancelAll(applicationContext); auth = null } }
                     }
                 }
-            }
+            } }
         }
     }
 }
