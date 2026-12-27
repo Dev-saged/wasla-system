@@ -4,7 +4,7 @@
 
 <!-- repomap:auto:start (tools/repomap.py — لا تعدّل يدوياً) -->
 ## Code index (auto)
-> 160 ملفاً · 20386 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
+> 162 ملفاً · 20489 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
 > الأكبر: worker.js 1000 · fixture.json 694 · home-b.html 632 · home-directions.html 548 · Kit.kt 516 · CatImport.kt 471 · BenHome.kt 467 · NatRef.kt 446
 
 ### ./
@@ -25,10 +25,11 @@
 - build.gradle.kts (120)
 - google-services.json (30)
 ### android/app/src/main/
-- AndroidManifest.xml (48)
+- AndroidManifest.xml (49)
 ### android/app/src/main/assets/
 - gender_lex.json (1)
 ### android/app/src/main/java/dev/saged/grcs/
+- GrcsApp.kt (13): GrcsApp
 - MainActivity.kt (106): MainActivity, Fg
 ### android/app/src/main/java/dev/saged/grcs/auth/
 - AuthRepo.kt (139): AuthUser, AuthState, AuthException, AuthRepo
@@ -48,6 +49,7 @@
 - CampAdmin.kt (30): CampInfo, Templates, CampDiag
 - CatImport.kt (471): Sig, CatType, CatRow, CatItem, CatApplied, Cat
 - Clock.kt (52): Clock
+- CrashLog.kt (48): CrashLog
 - DataRepo.kt (358): CampSummary, DataRepo
 - Derive.kt (55): Derive
 - Export.kt (262): ExportResult, Export
@@ -105,7 +107,7 @@
 - MessagesScreen.kt (237): MessagesScreen
 ### android/app/src/main/java/dev/saged/grcs/ui/more/
 - AidReportPage.kt (66): AidReportPage
-- AidScreen.kt (220): AidScreen
+- AidScreen.kt (222): AidScreen
 - AuditPage.kt (87): AuditPage
 - CampPages.kt (265): CampInfoPage, TransferLogPage, SyncDiagPage, CampDangerPage
 - CatImportUi.kt (218): CatImportFlow
@@ -114,7 +116,7 @@
 - ImportPage.kt (287): ImportPage
 - MoreScreen.kt (372): MoreScreen
 - QualityPage.kt (207): QualityPage
-- QueryPage.kt (158): QueryPage
+- QueryPage.kt (161): QueryPage
 - RapidPage.kt (221): RapidPage
 - ReconcilePage.kt (249): ReconcilePage
 - SimilarPage.kt (119): SimilarPage
@@ -138,7 +140,7 @@
 - TagsDialog.kt (104): TagsDialog
 - TransferDialog.kt (74): TransferDialog
 ### android/app/src/main/java/dev/saged/grcs/ui/shell/
-- AppShell.kt (276): ShellState, Immersive, AppShell
+- AppShell.kt (296): ShellState, Immersive, AppShell
 - GlobalSearch.kt (177): GlobalSearch
 ### android/app/src/main/java/dev/saged/grcs/ui/theme/
 - Buzz.kt (31): Buzz
@@ -171,7 +173,7 @@
 - ExportWideTest.kt (38): ExportWideTest
 - NatRefTest.kt (181): NatRefTest, CellsTest, MergeTest, ImportBatchTest, ImportEnrichTest, CatImportTest
 - NatStreamTest.kt (69): NatStreamTest
-- PerfTest.kt (68): PerfTest
+- PerfTest.kt (83): PerfTest
 ### backend/worker/
 - push.test.mjs (32): msg
 - worker.js (1000): gazaDay, backupClaims, backupAllowed, handleBackupUpload, handleBackupList, handleBackupGet, pruneBackups +63
@@ -179,7 +181,7 @@
 - ARCHITECTURE.md (71)
 - NATIVE.md (40)
 - README.md (25)
-- repo-map.md (139)
+- repo-map.md (140)
 ### docs/archive/
 - NATIVE-PLAN.md (61)
 ### docs/web-spec/
