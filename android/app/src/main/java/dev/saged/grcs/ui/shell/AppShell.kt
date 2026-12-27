@@ -167,6 +167,25 @@ fun AppShell(auth: AuthState, data: DataRepo, onLogout: () -> Unit) {
             }
         }
     }
+    // طيّ الترويسة الكبيرة: النزول يطويها قبل أن يتحرك المحتوى، والصعود يفتحها حين يصل المحتوى لأوله
+    val headerScroll = remember {
+        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+            override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
+                val r = dev.saged.grcs.ui.components.HeaderState.range; val c0 = dev.saged.grcs.ui.components.HeaderState.collapse
+                if (available.y >= 0f || r <= 0f || c0 >= 1f) return androidx.compose.ui.geometry.Offset.Zero
+                val c1 = (c0 - available.y / r).coerceAtMost(1f)
+                dev.saged.grcs.ui.components.HeaderState.collapse = c1
+                return androidx.compose.ui.geometry.Offset(0f, -(c1 - c0) * r)
+            }
+            override fun onPostScroll(consumed: androidx.compose.ui.geometry.Offset, available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
+                val r = dev.saged.grcs.ui.components.HeaderState.range; val c0 = dev.saged.grcs.ui.components.HeaderState.collapse
+                if (available.y <= 0f || r <= 0f || c0 <= 0f) return androidx.compose.ui.geometry.Offset.Zero
+                val c1 = (c0 - available.y / r).coerceAtLeast(0f)
+                dev.saged.grcs.ui.components.HeaderState.collapse = c1
+                return androidx.compose.ui.geometry.Offset(0f, (c0 - c1) * r)
+            }
+        }
+    }
     val fabT by androidx.compose.animation.core.animateFloatAsState(if (fabShown) 1f else 0f, tween(if (reduce) 0 else 220, easing = Silk), label = "fab")
     val imeOpen = androidx.compose.foundation.layout.WindowInsets.isImeVisible
     val navShown = !ben && ShellState.immersive == 0 && !imeOpen
@@ -174,7 +193,7 @@ fun AppShell(auth: AuthState, data: DataRepo, onLogout: () -> Unit) {
     Column(Modifier.fillMaxSize().background(p.bg)
         .windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.displayCutout.union(androidx.compose.foundation.layout.WindowInsets.navigationBars).only(androidx.compose.foundation.layout.WindowInsetsSides.Horizontal))
         .imePadding()) {
-        Box(Modifier.weight(1f).nestedScroll(fabScroll).then(if (!navShown && !imeOpen && ShellState.immersive == 0) Modifier.navigationBarsPadding() else Modifier)) {
+        Box(Modifier.weight(1f).nestedScroll(fabScroll).nestedScroll(headerScroll).then(if (!navShown && !imeOpen && ShellState.immersive == 0) Modifier.navigationBarsPadding() else Modifier)) {
         if (importing) { dev.saged.grcs.ui.more.ImportPage(auth, data) { importing = false }; return@Box }
         AnimatedContent(
             tab, Modifier.fillMaxSize(),

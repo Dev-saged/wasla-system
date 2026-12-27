@@ -380,7 +380,7 @@ private fun FamilyScreen(f: Fam?, startSel: String, canWrite: Boolean, role: Str
         tg != null -> TagsDialog(tg, { tagsFor = null }) { o -> onSave(o); tagsFor = null }
         ad != null -> AidDialog(ad, uid, { aidFor = null }) { o -> onSave(o); aidFor = null }
         confirm != null -> {}
-        else -> dev.saged.grcs.ui.components.Sheet(onBack, cur.optString("fullName")) {
+        else -> dev.saged.grcs.ui.components.DetailPage(cur.optString("fullName"), listOfNotNull(dev.saged.grcs.data.Rel.label(cur).takeIf { it.isNotEmpty() }, dev.saged.grcs.data.ArText.age(cur)).joinToString(" · ") + " · أسرة من ${f.members.size}", onBack) {
             PersonDetailBody(cur, f.members.filter { it.optString("id") != cur.optString("id") }.sortedWith(compareBy({ it.optInt("orderIndex", 9) }, { -(Stats.ageOf(it) ?: 0) })), role, uid,
                 { selId = it.optString("id") }, { onEdit(cur) }, { confirm = cur }, onTransfer, onSave, { aidFor = cur }, { tagsFor = cur }, loadCreds, loadAudit)
         }

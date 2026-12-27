@@ -941,6 +941,28 @@ body.gs-open{overflow:hidden}
 .acc-chev{color:var(--muted);font-size:12px}
 .acc-row:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:10px}
 .sub-head{display:flex;align-items:center;gap:8px;margin:14px 0 8px;color:var(--teal);font-size:13px;font-weight:700}.sub-head::after{content:"";flex:1;height:1px;background:var(--border)}
+.set-task{margin:18px 4px 8px;font-size:12.5px;font-weight:700;color:var(--muted)}.set-task:first-child{margin-top:4px}.set-task.danger{color:var(--danger)}
+.settings-section .acc-row:first-child{padding-top:0}
+/* الترويسة بعنوان كبير يصغر بالتمرير (اختيار ساجد «ب»، مطابقة للتطبيق): الرجوع في بداية السطر، والعنوان الكبير
+   والسطر الفرعي تحته بعرض كامل، ينطويان مع النزول (--hc من 0 إلى 1) ويظهر العنوان الصغير في السطر العلوي */
+.app-header{flex-wrap:wrap;row-gap:0}
+.app-header > .icon-btn[id$="back-btn"]{order:-2}
+.app-header:has(> .icon-btn[id$="back-btn"]:not([hidden])) .logo-mark{display:none}
+.app-header .titles{opacity:var(--hc,0);transition:opacity .12s linear}
+.app-header .hd-big{order:99;flex-basis:100%;overflow:hidden;max-height:calc(var(--hd-big-h,64px) * (1 - var(--hc,0)));opacity:calc(1 - var(--hc,0));padding-inline:2px}
+.app-header .hd-big b{display:block;font-size:22px;font-weight:800;line-height:1.35;padding-top:6px}
+.app-header .hd-big span{display:block;font-size:12.5px;color:#BFD8E8;line-height:1.5;padding-bottom:4px}
+.app-header.no-big .titles{opacity:1}.app-header.no-big .hd-big{display:none}
+/* صفحة التفاصيل الكاملة (اختيار «أ»): تنزلق من اليسار وتُغلق بالرجوع */
+.modal-overlay.is-page{background:var(--bg);align-items:stretch}
+.modal-overlay.is-page .modal-sheet{max-height:none;height:100%;width:100%;max-width:none;border-radius:0;padding:0;animation:pageIn .26s cubic-bezier(.2,.8,.2,1) both;overflow-y:auto}
+@keyframes pageIn{from{transform:translateX(-100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.modal-overlay.is-page .modal-sheet{animation:none}}
+.page-hd{position:sticky;top:0;z-index:2;background:var(--navy);color:#fff;padding:calc(10px + var(--safe-t)) max(16px,var(--safe-r)) 14px max(16px,var(--safe-l));box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.page-hd .icon-btn{margin-bottom:6px}
+.page-hd h2{font-size:22px;font-weight:800;line-height:1.35;color:#fff;margin:0}
+.page-hd small{display:block;font-size:12.5px;color:#BFD8E8}
+.page-body{padding:14px max(16px,var(--safe-r)) calc(24px + var(--safe-b)) max(16px,var(--safe-l))}
 /* حواف الهاتف: شريط التنقل بارتفاعه الكامل فوق مؤشر الرئيسية، والنوتش وحواف الشاشة الجانبية لا تغطي المحتوى */
 :root{--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px)}
 .bottom-nav{height:calc(var(--nav-h) + var(--safe-b));padding-inline:var(--safe-r) var(--safe-l)}
@@ -1858,7 +1880,7 @@ circle.ea-acc{fill:var(--teal);stroke:none}
 </div>
 <script type="module">
 /* ===================== إعدادات عامة ===================== */
-const APP_VERSION = '5.14.2';
+const APP_VERSION = '5.15.0';
 const DB_NAME = 'grcs_db';
 const DB_VERSION = 8;
 const STORES = ['persons','families','camps','users','messages','changelog','syncQueue','savedExports'];
@@ -3462,7 +3484,10 @@ const ModalLock = {
 };
 window.addEventListener('popstate', ()=>{ if(ModalLock.on){ try{ history.pushState({grcsLock:1}, ''); }catch(e){} } });
 document.addEventListener('keydown', e=>{ if(ModalLock.on && e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); } }, true);
-function openModal(innerHtml, {onClose, locked}={}){
+let _pagePopGuard = false;
+// زر الرجوع/السحب من الحافة يغلق صفحة التفاصيل الكاملة
+window.addEventListener('popstate', ()=>{ if(_pagePopGuard){ _pagePopGuard = false; return; } const m = document.getElementById('active-modal'); if(m && m.dataset.page) closeModal(true, true); });
+function openModal(innerHtml, {onClose, locked, page}={}){
   if(ModalLock.on && !locked){
     // أي نافذة أخرى أثناء القفل تُبنى بلا عرض — لا تكسر من يستدعيها ولا تغطي النافذة الإجبارية
     const ghost = document.createElement('div');
@@ -3471,20 +3496,22 @@ function openModal(innerHtml, {onClose, locked}={}){
   }
   closeModal(true);
   const overlay = document.createElement('div');
-  overlay.className = 'modal-overlay' + (locked ? ' is-locked' : '');
+  overlay.className = 'modal-overlay' + (locked ? ' is-locked' : '') + (page ? ' is-page' : '');
   overlay.id = 'active-modal';
-  overlay.innerHTML = `<div class="modal-sheet" role="dialog" aria-modal="true">${locked ? '' : '<div class="modal-handle"></div>'}${innerHtml}</div>`;
-  overlay.addEventListener('click', e=>{ if(e.target === overlay && !locked){ closeModal(); if(onClose) onClose(); }});
+  overlay.innerHTML = `<div class="modal-sheet" role="dialog" aria-modal="true">${locked || page ? '' : '<div class="modal-handle"></div>'}${innerHtml}</div>`;
+  overlay.addEventListener('click', e=>{ if(e.target === overlay && !locked && !page){ closeModal(); if(onClose) onClose(); }});
   document.getElementById('modal-host').appendChild(overlay);
-  if(!locked) enableSheetDrag(overlay, onClose);
+  if(page){ overlay.dataset.page = '1'; try{ history.pushState({grcsPage:1}, ''); }catch(_){} }
+  else if(!locked) enableSheetDrag(overlay, onClose);
   State._modalScrollY = window.scrollY || document.documentElement.scrollTop || 0;
   document.body.style.top = -State._modalScrollY + 'px';
   document.body.classList.add('modal-locked');
   return overlay;
 }
-function closeModal(force){
+function closeModal(force, fromPop){
   if(ModalLock.on && force !== true) return;
   const m = document.getElementById('active-modal');
+  if(m && m.dataset.page && !fromPop && history.state && history.state.grcsPage){ _pagePopGuard = true; try{ history.back(); }catch(_){ _pagePopGuard = false; } }
   if(m) m.remove();
   if(document.body.classList.contains('modal-locked')){
     document.body.classList.remove('modal-locked');
@@ -5669,8 +5696,10 @@ async function openPersonDetail(id, fromEl){
     </div>`;
   }).join('') : `<p class="caption">لا يوجد سجل تعديلات لهذا الفرد بعد</p>`;
 
+  const pdSub = [relationLabel ? relationLabel(p) : '', p.birthDate ? ageText(p) : '', 'أسرة من ' + State.personsCache.filter(x=>x.familyId && x.familyId === p.familyId).length].filter(Boolean).join(' · ');
   const html = `
-    <div class="modal-header"><h2>${esc(p.fullName)}</h2><button class="icon-btn" style="color:var(--ink);background:var(--surface-2)" id="pd-close"><i class="fa-solid fa-xmark"></i></button></div>
+    <header class="page-hd"><button class="icon-btn" id="pd-close" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button><h2>${esc(p.fullName)}</h2><small>${esc(pdSub)}</small></header>
+    <div class="page-body">
     ${criticalBadgesRow(p)}
     ${vulnHtml}
     ${await loginInfoHtml(p)}
@@ -5697,8 +5726,9 @@ async function openPersonDetail(id, fromEl){
       ${canEdit?'<button class="btn btn-outline" id="pd-tags"><i class="fa-solid fa-tags"></i> التصنيفات</button>':''}
       ${State.user.role === 'admin' ? '<button class="btn btn-outline" id="pd-move"><i class="fa-solid fa-right-left"></i> نقل الأسرة</button>' : ''}
       ${canDelete?'<button class="btn btn-danger" id="pd-delete"><i class="fa-solid fa-trash"></i> حذف</button>':''}
+    </div>
     </div>`;
-  const m = await vtMorph(fromEl, ()=>openModal(html));
+  const m = openModal(html, {page:true});
   countUpIn(m);
   const _benU = m.querySelector('[data-reveal]') ? await findBenUserForPerson(p) : null;
   if(_benU){
@@ -13378,6 +13408,33 @@ async function subscribeWebPush(){
   }
   refreshSettingsScreen();
 }
+/* ترتيب الإعدادات حسب المهمة (اختيار ساجد «ب»، مطابق للتطبيق): العمل اليومي، التحليل والإدارة،
+   البيانات والحماية، الحساب والتفضيلات، منطقة الخطر — الأقسام نفسها تُنقل بعناصرها وأحداثها كما هي */
+function groupSettingsByTask(body){
+  const r = State.user?.role, staff = r && r !== 'beneficiary', adminDel = r === 'admin' || r === 'delegate';
+  const map = {'معلومات المخيم':'work','مؤشر الهشاشة':'analysis','إشعارات Push':'analysis','الحد الأدنى للإصدار':'analysis','حماية البيانات':'analysis',
+    'المزامنة':'data','النسخ الاحتياطي':'data','الحماية من فقدان البيانات':'data','سجل التغييرات':'data','صيانة قاعدة البيانات':'data',
+    'المظهر':'account','الاستجابة والمزامنة':'data','تثبيت التطبيق':'account','إشعارات هذا الجهاز':'account','الحساب':'account','إدارة بيانات المخيم':'danger'};
+  const titles = {work:'العمل اليومي', analysis:'التحليل والإدارة', data:'البيانات والحماية', account:'الحساب والتفضيلات', danger:'منطقة الخطر'};
+  const groups = {}; Object.keys(titles).forEach(k=>groups[k]=[]);
+  body.querySelectorAll(':scope > .settings-section').forEach(sec=>{ const t = sec.querySelector('h3')?.textContent.trim() || ''; groups[map[t] || 'account'].push(sec); });
+  const row = (id, ic, t, sub)=>`<button type="button" class="acc-row" data-task="${id}"><span class="acc-ic"><i class="fa-solid ${ic}"></i></span><span class="acc-t"><b>${t}</b><small>${sub}</small></span><i class="fa-solid fa-chevron-left acc-chev"></i></button>`;
+  const work = staff ? `<div class="settings-section">${row('export','fa-file-excel','التصدير والكشوف','كشوف Excel للأفراد والأسر والتصنيفات')}${row('import','fa-file-arrow-up','الاستيراد','إضافة كشف من ملف وسجل الدفعات')}${adminDel ? row('quality','fa-shield-halved','مركز الجودة','النواقص والأخطاء والمتشابهون') + row('aid','fa-box-open','المساعدات','المستحقون والمستلمون') : ''}</div>` : '';
+  const tlog = '';
+  const credit = body.querySelector(':scope > .app-footer-credit');
+  const frag = document.createDocumentFragment();
+  const head = t=>{ const h = document.createElement('div'); h.className = 'set-task' + (t === titles.danger ? ' danger' : ''); h.textContent = t; return h; };
+  const html = h=>{ const d = document.createElement('div'); d.innerHTML = h; return [...d.children]; };
+  [['work', work], ['analysis', tlog], ['data',''], ['account',''], ['danger','']].forEach(([k, extra])=>{
+    const items = [...html(extra), ...groups[k]];
+    if(k === 'work') items.push(...groups.work.splice(0)); // معلومات المخيم بعد صفوف العمل
+    const uniq = [...new Set(items)];
+    if(!uniq.length) return;
+    frag.appendChild(head(titles[k])); uniq.forEach(e=>frag.appendChild(e));
+  });
+  body.insertBefore(frag, credit || null);
+  body.querySelectorAll('[data-task]').forEach(b=>b.addEventListener('click', ()=>({export:()=>nav('screen-export'), import:()=>nav('screen-import'), quality:()=>nav('screen-quality'), aid:()=>nav('screen-aid'), tlog:()=>openTransferLog()}[b.dataset.task]||(()=>{}))()));
+}
 function openSendNotificationComposer(prefill){
   const html = `<div class="modal-header"><h2>إرسال إشعار Push</h2>
       <button class="icon-btn" style="color:var(--ink);background:var(--surface-2)" id="pn-close"><i class="fa-solid fa-xmark"></i></button></div>
@@ -13536,6 +13593,7 @@ async function refreshSettingsScreen(){
   </div>
   <div class="app-footer-credit"><b>منظومة مخيمات النزوح</b>تطوير: المهندس ساجد العبادلة<br>الإصدار: v${APP_VERSION}</div>`;
   document.getElementById('settings-body').innerHTML = html;
+  groupSettingsByTask(document.getElementById('settings-body'));
 
   const syncBtn = document.getElementById('st-sync-now'); if(syncBtn) syncBtn.addEventListener('click', manualSyncNow);
   document.getElementById('st-backup').addEventListener('click', exportFullBackup);
@@ -15106,6 +15164,7 @@ window.GRCS_SELFTEST = ()=>SelfTest.run();
 
 async function boot(){
   const t0 = performance.now();
+  BigHeader.init();
   document.getElementById('login-ver').textContent = APP_VERSION;
   Conn.warm(); // تسخين الاتصال بالتوازي مع تهيئة القاعدة المحلية
   try{
@@ -15138,6 +15197,25 @@ const ErrLog = {
     try{ localStorage.setItem(this.K, JSON.stringify([e, ...l].slice(0,5))); }catch(_){}
   },
   text(){ return this.all().map(e=>`${e.t} · v${e.v}\n${e.m}\n${e.s}`).join('\n===\n'); }
+};
+/* الترويسة الكبيرة: نسخة كبيرة من العنوانين تحت السطر العلوي تتبعهما عند تغيّرهما، وتنطوي مع تمرير الصفحة */
+const BigHeader = {
+  init(){
+    document.querySelectorAll('.app-header').forEach(h=>{
+      if(h.querySelector('.hd-big')) return;
+      const t1 = h.querySelector('.titles .t1'), t2 = h.querySelector('.titles .t2');
+      if(!t1){ h.classList.add('no-big'); return; }
+      const big = document.createElement('div'); big.className = 'hd-big'; big.setAttribute('aria-hidden', 'true');
+      big.innerHTML = '<b></b><span></span>'; h.appendChild(big);
+      const sync = ()=>{ big.firstChild.textContent = t1.textContent; big.lastChild.textContent = t2 ? t2.textContent : ''; big.lastChild.hidden = !(t2 && t2.textContent.trim()); };
+      sync(); new MutationObserver(sync).observe(h.querySelector('.titles'), {subtree:true, childList:true, characterData:true});
+    });
+    let raf = 0;
+    const onScroll = ()=>{ if(raf) return; raf = requestAnimationFrame(()=>{ raf = 0;
+      const hc = Math.max(0, Math.min(1, (window.scrollY || 0) / 64));
+      document.documentElement.style.setProperty('--hc', hc.toFixed(3)); }); };
+    window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+  }
 };
 window.addEventListener('error', e=>{ console.error('خطأ غير متوقع في التطبيق:', e.error||e.message); ErrLog.add(e.message, e.error && e.error.stack); });
 window.addEventListener('unhandledrejection', e=>{ console.error('خطأ غير متوقع (Promise):', e.reason); ErrLog.add(e.reason && e.reason.message || e.reason, e.reason && e.reason.stack); });
