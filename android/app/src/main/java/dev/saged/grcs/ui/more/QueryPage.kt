@@ -57,7 +57,10 @@ fun QueryPage(auth: AuthState, data: DataRepo, onBack: () -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     fun toast(t: String) = android.widget.Toast.makeText(ctx, t, android.widget.Toast.LENGTH_LONG).show()
     val camps = remember { data.ctxCamps(auth).also { Query.camps = it } }
-    val persons = remember { camps.flatMap { c -> data.people.persons(c.first).onEach { if (it.optString("campId").isEmpty()) it.put("campId", c.first) } } }
+    // تحميل الأفراد خارج خيط الواجهة: الصفحة تفتح فوراً حتى مع كل المخيمات
+    val persons by androidx.compose.runtime.produceState(emptyList<org.json.JSONObject>()) {
+        value = withContext(Dispatchers.IO) { camps.flatMap { c -> data.people.persons(c.first).onEach { if (it.optString("campId").isEmpty()) it.put("campId", c.first) } } }
+    }
     var groups by remember { mutableStateOf(listOf(listOf(Cond("gender", "female")))) }
     var result by remember { mutableStateOf<QResult?>(null) }
     var saved by remember { mutableStateOf(data.savedQueries()) }
@@ -65,7 +68,7 @@ fun QueryPage(auth: AuthState, data: DataRepo, onBack: () -> Unit) {
     var saveName by remember { mutableStateOf("") }
     var delSaved by remember { mutableStateOf<Saved?>(null) }
     var busy by remember { mutableStateOf(false) }
-    LaunchedEffect(groups) { kotlinx.coroutines.delay(140); result = withContext(Dispatchers.Default) { Query.run(persons, groups) } }
+    LaunchedEffect(groups, persons) { kotlinx.coroutines.delay(140); result = withContext(Dispatchers.Default) { Query.run(persons, groups) } }
     fun setCond(gi: Int, ci: Int, c: Cond?) {
         groups = groups.mapIndexed { i, g -> if (i != gi) g else if (c == null) g.filterIndexed { j, _ -> j != ci } else g.mapIndexed { j, x -> if (j == ci) c else x } }
             .let { gs -> if (c == null && gs[gi].isEmpty() && gs.size > 1) gs.filterIndexed { i, _ -> i != gi } else gs }
