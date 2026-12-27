@@ -41,6 +41,7 @@ Output: no greetings or filler. Max 3 bullets of explanation. One-line summary b
 - Design work: load skill design-system first.
 - Sanitize all input, render with textContent, never innerHTML with data. Web Crypto for sensitive local data. Keep the CSP meta tight and add only the origins actually used.
 - Pre-delivery: contrast >= 4.5:1, touch targets >= 44px, visible focus, no emoji, inline SVG icons only.
+- System bars (standing rule, every UI build/review/polish, unprompted): follow sajed-brain/features/system-bars.md. No content under the status or navigation bar; solid top band (bandTop / --navy-d, darker than the header) and bottom band (surface); bar icons follow the band in light and dark. Android: SystemBarsFrame wraps the root in MainActivity, every edge-to-edge Dialog calls barIcons and keeps its bottom band outside the scroll. Web: body::before/::after bands with --safe-t/--safe-b. Prove with GRCS_BARS=1 (ShotTest) and SAFE=24,48 (shoot-web.js): last list item fully above the bottom band. `python3 tools/ui_audit.py .` must show حدود النظام: سليمة.
 
 ## Code hygiene
 - No comments that reveal AI authorship. No purposeless lines. Comments only when necessary, short Arabic.

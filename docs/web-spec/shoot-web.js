@@ -16,6 +16,8 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
     pg.on('pageerror', e => console.log('ERR', role, e.message.slice(0, 160)));
     await pg.addInitScript(t => { try { localStorage.setItem('grcs_theme', t); } catch (e) {} }, theme);
     await pg.goto('file://' + tmp); await pg.waitForFunction(() => window.__G, null, { timeout: 15000 }); await pg.waitForLoadState('networkidle').catch(() => {}); await ctx.setOffline(true);
+    // SAFE=24,48 يحاكي شريط الحالة وشريط التنقل (env(safe-area-inset-*))
+    if (process.env.SAFE) { const [t, bt] = process.env.SAFE.split(','); await pg.addStyleTag({ content: `html:root{--safe-t:${t}px;--safe-b:${bt}px}` }); }
     const shot = async n => { await pg.waitForTimeout(900); await pg.screenshot({ path: path.join(out, `${role}-${n}.png`) }); };
     if (role === 'admin') { await pg.waitForTimeout(2600); await pg.screenshot({ path: path.join(out, 'splash.png') }).catch(() => {}); await pg.evaluate(() => __G.nav('screen-login')); await shot('login'); }
     await pg.evaluate(async ({ fx, role }) => {
@@ -32,7 +34,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
     const full = async n => { await pg.waitForTimeout(700); await pg.screenshot({ path: path.join(out, `${role}-${n}-full.png`), fullPage: true }); };
     await full('home');
     const screens = { admin: ['camps-admin', 'messages-list', 'accounts-admin', 'settings', 'audit', 'quality', 'aid', 'similar', 'query', 'export'], delegate: ['persons', 'messages-list', 'export', 'settings', 'camp-info', 'person-form', 'import', 'rapid', 'quality', 'aid'], dataentry: ['persons', 'settings'], beneficiary: ['messages-list', 'settings'] }[role];
-    for (const s of screens) { await pg.evaluate(s => { try { __G.nav('screen-' + s); } catch (e) { console.log(e); } }, s); await shot(s); await full(s); }
+    for (const s of screens) { await pg.evaluate(s => { try { __G.nav('screen-' + s); } catch (e) { console.log(e); } }, s); await shot(s); await full(s); if (process.env.SAFE) { await pg.evaluate(() => window.scrollTo(0, 1e7)); await shot(s + '-end'); await pg.evaluate(() => window.scrollTo(0, 0)); } }
     if (role === 'delegate') {
       await pg.evaluate(() => __G.nav('screen-persons')); await pg.waitForTimeout(800);
       const card = await pg.$('#persons-scroll .person-card');

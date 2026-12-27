@@ -5,6 +5,9 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import com.github.takahirom.roborazzi.captureRoboImage
 import dev.saged.grcs.auth.AuthRepo
 import dev.saged.grcs.auth.AuthState
@@ -45,6 +48,9 @@ class ShotTest {
         n[idx].performClick(); settle(); return true
     }
 
+    /** GRCS_BARS=1 يحاكي شريط الحالة (24) وأزرار التنقل (48) كهاتف حقيقي. */
+    private fun bars() { if (System.getenv("GRCS_BARS") == null) return; rule.activity.runOnUiThread { androidx.core.view.WindowCompat.setDecorFitsSystemWindows(rule.activity.window, false) }; SystemBarsTest.fakeBars(rule.activity, 24, 48) }
+    @Test fun barsEnd() = run("delegate") { tap("الأفراد", -1); settle(10); val lists = rule.onAllNodes(androidx.compose.ui.test.hasScrollToIndexAction()); val big = lists.fetchSemanticsNodes().withIndex().maxBy { it.value.boundsInRoot.height }.index; lists[big].performTouchInput { repeat(12) { swipeUp() } }; settle(); shot("bars-persons-end"); tap("الإعدادات", -1); rule.onAllNodes(androidx.compose.ui.test.hasScrollAction())[0].performTouchInput { swipeUp(); swipeUp(); swipeUp() }; settle(); shot("bars-settings-end") }
     private fun run(role: String, content: (@androidx.compose.runtime.Composable (AuthState, DataRepo) -> Unit)? = null, steps: () -> Unit) {
         assumeTrue(out != null)
         val ctx = rule.activity.applicationContext
@@ -62,7 +68,8 @@ class ShotTest {
         rule.mainClock.autoAdvance = false
         // GRCS_FONT=2 يحاكي تكبير الخط من إعدادات الهاتف
         val fs = System.getenv("GRCS_FONT")?.toFloatOrNull() ?: 1f
-        rule.setContent { val d = androidx.compose.ui.platform.LocalDensity.current; androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, fs)) { GrcsTheme { if (content != null) content(auth, data) else AppShell(auth, data) {} } } }
+        rule.setContent { val d = androidx.compose.ui.platform.LocalDensity.current; androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, fs)) { GrcsTheme { dev.saged.grcs.ui.shell.SystemBarsFrame { if (content != null) content(auth, data) else AppShell(auth, data) {} } } } }
+        bars()
         settle(20); if (content == null) shot("$role-home"); if (System.getenv("GRCS_DUMP") != null) rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher("any") { it.boundsInRoot.top > 800f }).fetchSemanticsNodes().forEach { println("NODE ${it.boundsInRoot} ${it.config}") }; steps()
     }
 
