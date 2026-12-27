@@ -4,11 +4,11 @@
 
 <!-- repomap:auto:start (tools/repomap.py — لا تعدّل يدوياً) -->
 ## Code index (auto)
-> 162 ملفاً · 20581 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
-> الأكبر: worker.js 1000 · fixture.json 694 · home-b.html 632 · Kit.kt 581 · home-directions.html 548 · CatImport.kt 471 · BenHome.kt 467 · NatRef.kt 446
+> 164 ملفاً · 20761 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
+> الأكبر: worker.js 1000 · fixture.json 694 · home-b.html 632 · Kit.kt 585 · home-directions.html 548 · CatImport.kt 471 · BenHome.kt 467 · NatRef.kt 446
 
 ### ./
-- CLAUDE.md (65)
+- CLAUDE.md (75)
 - README.md (174)
 - manifest.json (44)
 - sw.js (84)
@@ -30,7 +30,7 @@
 - gender_lex.json (1)
 ### android/app/src/main/java/dev/saged/grcs/
 - GrcsApp.kt (13): GrcsApp
-- MainActivity.kt (106): MainActivity, Fg
+- MainActivity.kt (109): MainActivity, Fg
 ### android/app/src/main/java/dev/saged/grcs/auth/
 - AuthRepo.kt (139): AuthUser, AuthState, AuthException, AuthRepo
 - Http.kt (59): HttpResult, Http
@@ -38,7 +38,7 @@
 - SessionStore.kt (63): SessionStore, Session
 ### android/app/src/main/java/dev/saged/grcs/config/
 - Backend.kt (11): Backend
-- BrandConfig.kt (145): BrandConfig
+- BrandConfig.kt (147): BrandConfig
 ### android/app/src/main/java/dev/saged/grcs/data/
 - Accounts.kt (110): Accounts
 - Aid.kt (88): AidType, Aid
@@ -89,7 +89,7 @@
 - CampsScreen.kt (210): CampsScreen
 - CatsPage.kt (74): CatsPage
 ### android/app/src/main/java/dev/saged/grcs/ui/components/
-- Kit.kt (581): Modifier.cardShadow, QCard, IconTile, Conn, ConnState, ConnBadge, HeaderState +29
+- Kit.kt (585): Modifier.cardShadow, QCard, IconTile, Conn, ConnState, ConnBadge, HeaderState +29
 - QField.kt (175): QField, QSelect, PickSheet, FilterLabel, FilterLabelPlain, CheckRow, QChip +1
 - UpdateBar.kt (91): UpdateBar, UpdatePrompt
 ### android/app/src/main/java/dev/saged/grcs/ui/home/
@@ -141,7 +141,8 @@
 - TransferDialog.kt (74): TransferDialog
 ### android/app/src/main/java/dev/saged/grcs/ui/shell/
 - AppShell.kt (315): ShellState, Immersive, AppShell
-- GlobalSearch.kt (177): GlobalSearch
+- GlobalSearch.kt (178): GlobalSearch
+- SystemBars.kt (61): barIcons, SystemBarsFrame
 ### android/app/src/main/java/dev/saged/grcs/ui/theme/
 - Buzz.kt (31): Buzz
 - OklchMath.kt (41): OklchMath
@@ -166,7 +167,8 @@
 ### android/app/src/test/java/dev/saged/grcs/
 - LongShotTest.kt (79): LongShotTest
 - PaletteContrastTest.kt (35): PaletteContrastTest
-- ShotTest.kt (86): ShotTest
+- ShotTest.kt (93): ShotTest
+- SystemBarsTest.kt (58): SystemBarsTest
 ### android/app/src/test/java/dev/saged/grcs/data/
 - ArTextTest.kt (44): ArTextTest
 - ExportFilesTest.kt (15): ExportFilesTest
@@ -181,7 +183,7 @@
 - ARCHITECTURE.md (71)
 - NATIVE.md (40)
 - README.md (25)
-- repo-map.md (141)
+- repo-map.md (142)
 ### docs/archive/
 - NATIVE-PLAN.md (61)
 ### docs/web-spec/
@@ -193,7 +195,7 @@
 - gen-fa.py (17): ident
 - patch-font-metrics.py (10)
 - shoot-kt.sh (4)
-- shoot-web.js (47)
+- shoot-web.js (49)
 ### prototype/
 - home-b.html (632)
 - home-directions.html (548)
@@ -204,5 +206,5 @@
 - vd.py (96): num, circ, bbox, attrs, aname, render, parse +1
 ### tools/
 - repomap.py (151): files, symbols, build, main
-- ui_audit.py (110): kt_files, audit, top, render, main
+- ui_audit.py (141): kt_files, audit, system_bars, top, render, main
 <!-- repomap:auto:end -->
