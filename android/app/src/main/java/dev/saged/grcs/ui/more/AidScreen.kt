@@ -108,7 +108,9 @@ fun AidScreen(auth: AuthState, data: DataRepo, onBack: () -> Unit) {
     val nq = q.trim()
     val coll = remember { java.text.Collator.getInstance(Locale("ar")) }
     val shown = remember(rows, status, nq) { rows.filter { (status == "all" || (status == "got") == (it.entry != null)) && (nq.isEmpty() || it.p.optString("fullName").contains(nq) || it.p.optString("nationalId").contains(nq)) }.sortedWith { a, b -> coll.compare(a.p.optString("fullName"), b.p.optString("fullName")) } }
-    val heads = remember(rows) { rows.map { it.camp }.distinct().associateWith { c -> data.people.persons(c).filter { it.optBoolean("isFamilyHead") }.associateBy { it.optString("familyId") } } }
+    val heads by androidx.compose.runtime.produceState(emptyMap<String, Map<String, org.json.JSONObject>>(), rows) {
+        value = withContext(Dispatchers.IO) { rows.map { it.camp }.distinct().associateWith { c -> data.people.readOnly(c).filter { it.optBoolean("isFamilyHead") }.associateBy { it.optString("familyId") } } }
+    }
     fun bulk() = scope.launch {
         val list = shown
         withContext(Dispatchers.IO) {

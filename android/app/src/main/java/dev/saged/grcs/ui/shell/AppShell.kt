@@ -226,6 +226,7 @@ fun AppShell(auth: AuthState, data: DataRepo, onLogout: () -> Unit) {
             })
         if (ShellState.immersive == 0) dev.saged.grcs.ui.components.UpdateBar()
         dev.saged.grcs.ui.components.UpdatePrompt()
+        CrashNotice()
         // كما في الويب: الضغط على «الرئيسية» يُخرج المسؤول من المخيم، و«الأفراد» تبدأ من فلتر رب الأسرة
         if (navShown) NavBar(tabs, sel, if (tabs[sel] == Tab.Chat) 0 else unread) { i -> importing = false; ShellState.newPerson = false; if (tabs[i] == Tab.Home) { homeFilter = null; if (admin) ShellState.adminCamp = null }; sel = i }
     }
@@ -271,5 +272,24 @@ private fun NavBar(tabs: List<Tab>, sel: Int, unread: Int, onSelect: (Int) -> Un
                 }
             }
         }
+    }
+}
+
+/** بعد إغلاق مفاجئ: طمأنة بأن البيانات محفوظة على الهاتف، ونسخ التفاصيل لإرسالها للمطور. */
+@Composable
+private fun CrashNotice() {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var text by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { text = withContext(Dispatchers.IO) { dev.saged.grcs.data.CrashLog.unseen(ctx) } }
+    val t = text ?: return
+    val close = { dev.saged.grcs.data.CrashLog.markSeen(ctx); text = null }
+    dev.saged.grcs.ui.components.ConfirmSheet(
+        "أُغلق التطبيق بشكل غير متوقع في المرة السابقة. بياناتك محفوظة على الهاتف ولم يضع شيء. يمكنك نسخ تفاصيل العطل وإرسالها للمطور ليصلحه.",
+        title = "عاد التطبيق للعمل", okText = "نسخ التفاصيل", okKind = dev.saged.grcs.ui.components.BtnKind.Primary,
+        icon = dev.saged.grcs.ui.icons.Fa.ShieldHalved, cancelText = "حسناً", onCancel = close,
+    ) {
+        val cm = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        cm.setPrimaryClip(android.content.ClipData.newPlainText("GRCS crash", t))
+        close()
     }
 }

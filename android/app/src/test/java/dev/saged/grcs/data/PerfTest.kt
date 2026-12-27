@@ -64,4 +64,19 @@ class PerfTest {
         cache.put("c9", listOf(FamDoc("d1", "", "[{\"id\":\"a\"},{\"id\":\"b\"}]", "", "", "f1", "2")))
         assertTrue(cache.version("c9") > v2)
     }
+
+    /** العطل يُكتب قبل الإغلاق ويظهر مرة واحدة عند الفتح التالي، ويُحفظ آخر 5 فقط. */
+    @Test fun crashLogRecordsAndShowsOnce() {
+        val old = Thread.getDefaultUncaughtExceptionHandler()
+        try {
+            Thread.setDefaultUncaughtExceptionHandler(null)
+            CrashLog.install(ctx)
+            repeat(7) { i -> Thread.getDefaultUncaughtExceptionHandler()!!.uncaughtException(Thread.currentThread(), IllegalStateException("boom$i")) }
+            val u = CrashLog.unseen(ctx)
+            assertTrue(u != null && u.contains("boom6"))
+            assertEquals(5, CrashLog.all(ctx).size)
+            CrashLog.markSeen(ctx)
+            assertEquals(null, CrashLog.unseen(ctx))
+        } finally { Thread.setDefaultUncaughtExceptionHandler(old) }
+    }
 }

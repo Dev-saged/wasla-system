@@ -1858,7 +1858,7 @@ circle.ea-acc{fill:var(--teal);stroke:none}
 </div>
 <script type="module">
 /* ===================== إعدادات عامة ===================== */
-const APP_VERSION = '5.14.1';
+const APP_VERSION = '5.14.2';
 const DB_NAME = 'grcs_db';
 const DB_VERSION = 8;
 const STORES = ['persons','families','camps','users','messages','changelog','syncQueue','savedExports'];
@@ -3409,7 +3409,10 @@ async function openSyncDiag(){
         <button class="btn btn-primary" id="sd-run" ${State.online ? '' : 'disabled'}><i class="fa-solid fa-rotate"></i> إعادة المزامنة الآن</button>
         <button class="btn btn-outline" id="sd-probe"><i class="fa-solid fa-satellite-dish"></i> فحص الاتصال</button>
         <button class="btn btn-outline" id="sd-copy" style="grid-column:1/-1"><i class="fa-solid fa-copy"></i> نسخ تقرير التشخيص</button>
-      </div><div id="sd-probe-out" class="caption mt-8"></div>`;
+      </div><div id="sd-probe-out" class="caption mt-8"></div>
+      ${ErrLog.all().length ? `<div class="sd-sec">آخر الأخطاء على هذا الجهاز</div>${ErrLog.all().map(e=>`<div class="sd-q"><span>${esc(e.m)}</span><span>${esc(e.t)}</span></div>`).join('')}
+        <button class="btn btn-ghost btn-sm mt-8" id="sd-errcopy"><i class="fa-solid fa-copy"></i> نسخ سجل الأخطاء للمطور</button>` : ''}`;
+    body.querySelector('#sd-errcopy')?.addEventListener('click', async ()=>{ try{ await navigator.clipboard.writeText(ErrLog.text()); toast('نُسخ سجل الأخطاء', 'ok'); }catch(_){ toast('تعذّر النسخ', 'warn'); } });
     countUpIn(body); ringsIn(body);
     body.querySelector('#sd-run').addEventListener('click', async e=>{
       const b = e.currentTarget; b.disabled = true; b.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جارٍ المزامنة…';
@@ -15125,8 +15128,19 @@ async function boot(){
   if(restored){ await enterApp(); return; }
   nav('screen-login');
 }
-window.addEventListener('error', e=>{ console.error('خطأ غير متوقع في التطبيق:', e.error||e.message); });
-window.addEventListener('unhandledrejection', e=>{ console.error('خطأ غير متوقع (Promise):', e.reason); });
+/* سجل الأخطاء على الجهاز (آخر 5) — يظهر في «تشخيص المزامنة» مع نسخه للمطور، كسجل الأعطال في التطبيق */
+const ErrLog = {
+  K: 'grcs_errlog',
+  all(){ try{ return JSON.parse(localStorage.getItem(this.K) || '[]'); }catch(_){ return []; } },
+  add(msg, stack){
+    const e = { t: new Date().toISOString().slice(0,19).replace('T',' '), v: (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '?'), m: String(msg||'').slice(0,300), s: String(stack||'').slice(0,2000) };
+    const l = this.all(); if(l[0] && l[0].m === e.m) return;
+    try{ localStorage.setItem(this.K, JSON.stringify([e, ...l].slice(0,5))); }catch(_){}
+  },
+  text(){ return this.all().map(e=>`${e.t} · v${e.v}\n${e.m}\n${e.s}`).join('\n===\n'); }
+};
+window.addEventListener('error', e=>{ console.error('خطأ غير متوقع في التطبيق:', e.error||e.message); ErrLog.add(e.message, e.error && e.error.stack); });
+window.addEventListener('unhandledrejection', e=>{ console.error('خطأ غير متوقع (Promise):', e.reason); ErrLog.add(e.reason && e.reason.message || e.reason, e.reason && e.reason.stack); });
 
 /* ===================== PWA — تسجيل Service Worker + تثبيت + إشعارات تلقائية ===================== */
 let _deferredInstallPrompt = null;
