@@ -202,7 +202,23 @@ private fun Settings(auth: AuthState, data: DataRepo, onLogout: () -> Unit, go: 
                     Text("v${BuildConfig.VERSION_NAME}", Modifier.background(androidx.compose.ui.graphics.Color.White.copy(alpha = .12f), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 4.dp), color = androidx.compose.ui.graphics.Color.White, fontSize = 11.5.sp)
                 }
 
-                if (role != "dataentry") Group("المزامنة") {
+                // الترتيب حسب المهمة (اختيار ساجد «ب»): العمل اليومي، التحليل، البيانات والحماية، الحساب والتفضيلات، ثم منطقة الخطر
+                if (staff) Group("العمل اليومي") {
+                    NavRow(Fa.FileExcel, "التصدير والكشوف", "كشوف Excel للأفراد والأسر والتصنيفات") { go("export") }
+                    NavRow(Fa.FileArrowUp, "الاستيراد", "إضافة كشف من ملف وسجل الدفعات", last = !adminDel) { go("import") }
+                    if (adminDel) NavRow(Fa.ShieldHalved, "مركز الجودة", "النواقص والأخطاء والمتشابهون") { go("quality") }
+                    if (adminDel) NavRow(Fa.BoxOpen, "المساعدات", "المستحقون والمستلمون", last = role != "delegate") { go("aid") }
+                    if (role == "delegate") NavRow(Fa.Tent, "معلومات المخيم", "عرض وتعديل بيانات المخيم", last = true) { go("caminfo") }
+                }
+
+                if (role == "admin") Group("التحليل") {
+                    NavRow(Fa.ScaleBalanced, "مؤشر الهشاشة", "أوزان العوامل وحدود التصنيف — تُطبَّق على كل الأجهزة") { go("vuln") }
+                    NavRow(Fa.FilterCircleDollar, "منشئ الاستعلامات", "بحث مركّب بشروط محفوظة") { go("query") }
+                    NavRow(Fa.RightLeft, "سجل نقل الأسر", "حركة الأسر بين المخيمات", last = true) { go("tlog") }
+                }
+
+                if (staff) Group("البيانات والحماية") {
+                    if (role != "dataentry") {
                     Column(Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
                         SettingsRow("آخر مزامنة ناجحة", if (ConnState.lastSync == 0L) "لم تتم بعد" else fmt.format(Date(ConnState.lastSync)))
                         SettingsRow("عمليات بانتظار المزامنة", pending.toString(), last = true)
@@ -211,25 +227,16 @@ private fun Settings(auth: AuthState, data: DataRepo, onLogout: () -> Unit, go: 
                         Btn(if (syncing) "جارٍ المزامنة…" else "مزامنة مع المركز الآن", ::sync, Modifier.fillMaxWidth(), enabled = !syncing, icon = Fa.Rotate)
                         msg?.let { Caption(it, Modifier.padding(top = 8.dp)) }
                     }
-                    if (staff) NavRow(Fa.Rotate, "تشخيص المزامنة", "فحص حالة الاتصال والمؤشرات", last = true) { go("diag") }
-                }
-
-                if (staff) Group("النسخ والحماية") {
+                    if (staff) NavRow(Fa.Rotate, "تشخيص المزامنة", "فحص حالة الاتصال والمؤشرات") { go("diag") }
+                
+                    }
                     NavRow(Fa.BoxArchive, "النسخ الاحتياطي", lastBk?.let { "آخر نسخة ${fmt.format(Date(it))}" } ?: "تصدير نسخة كاملة أو استعادتها", last = !adminDel && role == "dataentry") { go("backup") }
                     if (adminDel) NavRow(Fa.TrashArrowUp, "سلة المحذوفات", "استرجاع ما حُذف بالخطأ", last = role == "dataentry") { go("trash") }
                     if (role != "dataentry") NavRow(Fa.ClockRotateLeft, "سجل التغييرات", "من غيّر ماذا ومتى", last = true) { go("audit") }
+                
                 }
 
-                if (role == "delegate" || role == "admin") Group("الإدارة") {
-                    if (role == "delegate") NavRow(Fa.Tent, "معلومات المخيم", "عرض وتعديل بيانات المخيم", last = true) { go("caminfo") }
-                    if (role == "admin") {
-                        NavRow(Fa.ScaleBalanced, "مؤشر الهشاشة", "أوزان العوامل وحدود التصنيف — تُطبَّق على كل الأجهزة") { go("vuln") }
-                        NavRow(Fa.FilterCircleDollar, "منشئ الاستعلامات", "بحث مركّب بشروط محفوظة") { go("query") }
-                        NavRow(Fa.RightLeft, "سجل نقل الأسر", "حركة الأسر بين المخيمات", last = true) { go("tlog") }
-                    }
-                }
-
-                Group("التفضيلات") {
+                Group("الحساب والتفضيلات") {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("المظهر", color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         dev.saged.grcs.ui.components.SegBtns(listOf("تلقائي" to Fa.CircleHalfStroke, "فاتح" to Fa.Sun, "داكن" to Fa.Moon), ThemePref.mode) { ThemePref.set(it) }
@@ -240,12 +247,12 @@ private fun Settings(auth: AuthState, data: DataRepo, onLogout: () -> Unit, go: 
                         Hair()
                         SwitchRow("صوت نقرة", "اختياري — يتوقف عند تفعيل «تقليل الحركة»", UiPrefs.click, last = true) { UiPrefs.updateClick(it) }
                     }
-                }
-
-                Group("الحساب والتطبيق") {
+                
+                    Column(Modifier.padding(horizontal = 14.dp)) { Hair() }
                     NavRow(Fa.Key, "تغيير كلمة المرور") { go("changepw") }
                     NavRow(Fa.Download, "التحديثات", "الإصدار الحالي v${BuildConfig.VERSION_NAME}", badge = if (up is dev.saged.grcs.data.UpState.None) null else "جديد") { go("update") }
                     NavRow(Fa.ArrowRightFromBracket, "تسجيل الخروج", tint = p.danger, last = true) { askLogout = true }
+                
                 }
 
                 if (role == "delegate" || role == "admin") Group("منطقة الخطر", p.danger) {

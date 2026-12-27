@@ -1,5 +1,8 @@
 package dev.saged.grcs.ui.components
 
+import kotlin.math.roundToInt
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import dev.saged.grcs.config.BrandConfig.Fixed
@@ -130,29 +133,58 @@ fun ConnBadge(state: Conn) {
     }
 }
 
-/** ترويسة كحلية ثابتة (app-header): زر رجوع اختياري، شعار متدرج بأيقونة الشاشة، عنوانان، أزرار، وشارة اتصال. */
+/** طيّ الترويسة الكبيرة مع التمرير (0 مفتوحة، 1 مطوية)؛ يحدّثه AppShell من تمرير المحتوى. */
+object HeaderState {
+    var collapse by androidx.compose.runtime.mutableFloatStateOf(0f)
+    /** ارتفاع سطر العنوان الكبير بالبكسل: مسافة الطيّ. */
+    var range = 0f
+}
+
+/**
+ * ترويسة كحلية (app-header) بعنوان كبير يصغر بالتمرير (اختيار ساجد «ب»): السطر العلوي فيه الرجوع في بداية السطر
+ * (أو شعار الشاشة) والأزرار في الطرف، وتحته العنوان الكبير والسطر الفرعي بعرض كامل فلا يُقصّ. عند النزول ينطوي
+ * العنوان الكبير ويظهر صغيراً في السطر العلوي. [large]=false للشاشات التي لها بطل خاص (الرئيسية).
+ */
 @Composable
-fun AppHeader(title: String, subtitle: String, conn: Conn? = ConnState.state, onBack: (() -> Unit)? = null, mark: ImageVector = Fa.PeopleRoof, backIcon: ImageVector = Fa.ArrowRight, endBack: (() -> Unit)? = null, search: Boolean = false, actions: @Composable RowScope.() -> Unit = {}) {
+fun AppHeader(title: String, subtitle: String, conn: Conn? = ConnState.state, onBack: (() -> Unit)? = null, mark: ImageVector = Fa.PeopleRoof, backIcon: ImageVector = Fa.ArrowRight, endBack: (() -> Unit)? = null, search: Boolean = false, large: Boolean = true, actions: @Composable RowScope.() -> Unit = {}) {
     remember { dev.saged.grcs.ui.motion.AutoStagger.screen(title) }
+    androidx.compose.runtime.LaunchedEffect(title) { HeaderState.collapse = 0f }
     val p = LocalPalette.current
-    Row(
-        Modifier.fillMaxWidth().shadow(4.dp).background(p.navy).statusBarsPadding()
-            .heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        if (onBack != null) HeaderBtn(backIcon, "رجوع", onBack) else Box(
-            Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)).background(Brush.linearGradient(listOf(p.tealL, p.navyL)))
-                .border(1.dp, Color.White.copy(alpha = .25f), RoundedCornerShape(9.dp)),
-            contentAlignment = Alignment.Center,
-        ) { Icon(mark, null, Modifier.size(19.dp), tint = Color.White) }
-        Column(Modifier.weight(1f)) {
-            Text(title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (subtitle.isNotEmpty()) Text(subtitle, color = Fixed.onNavyMute, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    val back = onBack ?: endBack
+    val c = if (large) HeaderState.collapse else 1f
+    Column(Modifier.fillMaxWidth().shadow(4.dp).background(p.navy).statusBarsPadding()) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (back != null) HeaderBtn(if (onBack != null) backIcon else Fa.ArrowRight, "رجوع", back) else Box(
+                Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)).background(Brush.linearGradient(listOf(p.tealL, p.navyL)))
+                    .border(1.dp, Color.White.copy(alpha = .25f), RoundedCornerShape(9.dp)),
+                contentAlignment = Alignment.Center,
+            ) { Icon(mark, null, Modifier.size(19.dp), tint = Color.White) }
+            // العنوان الصغير يظهر كلما انطوى الكبير
+            Column(Modifier.weight(1f).graphicsLayer { alpha = c }) {
+                Text(title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (subtitle.isNotEmpty()) Text(subtitle, color = Fixed.onNavyMute, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            if (search) HeaderBtn(Fa.MagnifyingGlass, "بحث شامل") { dev.saged.grcs.ui.shell.ShellState.search = true }
+            actions()
+            if (conn != null) ConnBadge(conn)
         }
-        if (search) HeaderBtn(Fa.MagnifyingGlass, "بحث شامل") { dev.saged.grcs.ui.shell.ShellState.search = true }
-        actions()
-        if (conn != null) ConnBadge(conn)
-        if (endBack != null) HeaderBtn(Fa.ArrowRight, "رجوع", endBack)
+        if (large) Column(
+            Modifier.fillMaxWidth().clipToBounds()
+                .layout { m, cs ->
+                    val pl = m.measure(cs)
+                    HeaderState.range = pl.height.toFloat()
+                    layout(pl.width, (pl.height * (1f - c)).roundToInt()) { pl.place(0, 0) }
+                }
+                .graphicsLayer { alpha = 1f - c }
+                .padding(start = 18.dp, end = 18.dp, bottom = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(title, color = Color.White, fontSize = 22.sp, lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (subtitle.isNotEmpty()) Text(subtitle, color = Fixed.onNavyMute, fontSize = 12.5.sp, lineHeight = 19.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 
@@ -513,3 +545,36 @@ fun Modifier.qcard(): Modifier = autoEntrance().cardShadow().clip(CardShape).bac
 /** زر إجراء صغير بصيغة الشريحة القديمة (نص، أساسي؟، إجراء). */
 @Composable
 fun QAct(text: String, primary: Boolean, onClick: () -> Unit) = Btn(text, onClick, kind = if (primary) BtnKind.Primary else BtnKind.Outline, small = true)
+
+/**
+ * صفحة تفاصيل كاملة تنزلق من جانب الشاشة (اختيار ساجد «أ» بدل النافذة المنبثقة): ترويستها بعنوان كبير، وتُغلق
+ * بزر الرجوع أو بالسحب من حافة الشاشة مع حركة تتبع الإصبع (الرجوع التنبّئي). تخفي شريط التنقل ما دامت مفتوحة.
+ */
+@Composable
+fun DetailPage(title: String, subtitle: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    val p = LocalPalette.current
+    val reduce = rememberReduceMotion()
+    androidx.compose.runtime.DisposableEffect(Unit) { dev.saged.grcs.ui.shell.ShellState.immersive++; onDispose { dev.saged.grcs.ui.shell.ShellState.immersive-- } }
+    val enter = remember { androidx.compose.animation.core.Animatable(if (reduce) 0f else 1f) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { enter.animateTo(0f, tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+    var drag by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    androidx.activity.compose.PredictiveBackHandler { progress ->
+        try { progress.collect { e -> drag = e.progress }; onBack() } catch (e: kotlinx.coroutines.CancellationException) { drag = 0f; throw e }
+    }
+    // بالعربية تدخل الصفحة الجديدة من اليسار وتخرج إليه
+    val dir = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1f else 1f
+    Column(
+        Modifier.fillMaxSize().graphicsLayer {
+            translationX = dir * size.width * (enter.value + drag * .3f)
+            alpha = 1f - drag * .25f
+        }.background(p.bg),
+    ) {
+        AppHeader(title, subtitle, conn = null, onBack = onBack)
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState())
+                .navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            content = content,
+        )
+    }
+}
